@@ -44,13 +44,19 @@ jobs:
       - name: Compile and package
         run: |
           set -o pipefail
-          if ! ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log; then
+          if ! ./gradlew build --no-daemon --stacktrace --console=plain 2>&1 | tee build.log; then
             {
               echo "## Build failed"
               echo '```'
               grep -nE "error:|warning:|FAILURE|What went wrong|Could not|Caused by|Unresolved" -A2 build.log | head -300
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            # Also surface each compiler error as a check annotation, so the failure is readable
+            # without downloading the raw log (annotations are served by the API, logs often are not).
+            grep -E "error:" build.log | head -25 | while IFS= read -r line; do
+              clean=$(printf '%s' "$line" | tr -d '\r' | tr -s ' ' | cut -c1-800)
+              echo "::error::${clean}"
+            done
             exit 1
           fi
           echo "--- compiler warnings ---"
