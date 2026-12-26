@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -74,7 +75,7 @@ public final class AbilityWheel {
 
     private static final String RESOURCE = "abilities.yml";
     private static final Set<WheelEffect> LIVE = ConcurrentHashMap.newKeySet();
-    private static final Map<java.util.UUID, Integer> PAGES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> PAGES = new ConcurrentHashMap<>();
 
     private static final Map<String, Color> SCHOOL_COLOURS = Map.of(
             "storm", Color.fromRGB(0x9FD8FF),

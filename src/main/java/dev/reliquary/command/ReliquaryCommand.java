@@ -250,8 +250,8 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         } else if (args.length > 1 && args[1].equalsIgnoreCase("prev")) {
             page = wheel.cyclePage(player, -1);
         } else {
-            page = wheel.setPage(player, parseInt(args.length > 1 ? args[1] : "1", 1));
-            wheel.setPage(player, page);
+            wheel.setPage(player, parseInt(args.length > 1 ? args[1] : "1", 1));
+            page = wheel.page(player.getUniqueId());
         }
         player.sendActionBar(Text.of("&bAbility page &f" + page + "&7/&f" + wheel.maxPage()));
     }
