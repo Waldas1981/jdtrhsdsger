@@ -2,10 +2,22 @@
 
 Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 26.4 / 26.4.1 ("Deep Freeze")**, Paper, Java 25.
 
-> **Status:** v0.1 — plugin source complete, Mjölnir implemented end to end, resource pack working.
-> **Nothing here has been compiled against `paper-api` or run on a server yet** — this build
-> environment has no JDK and no Maven access, so the first `./gradlew build` is a real test.
-> See [TESTING.md](TESTING.md) for the exact test steps.
+## Download
+
+**[Reliquary v0.1.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.1.0)**
+
+| Asset | What it is |
+|---|---|
+| `Reliquary-0.1.0.jar` | the plugin — drop it in `plugins/` |
+| `Reliquary-ResourcePack.zip` | the pack with the 16/32 px sprites and the 3D Mjölnir model |
+
+Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.4.1.build.91-beta`.
+The build step asserts the packaged `plugin.yml` (expanded version, main class, `api-version: '26.4'`),
+the entrypoint class and the class count — so a green check means the jar is structurally correct,
+not merely that `javac` exited 0.
+
+> **Status:** v0.1 — compiled successfully in CI. **It has not been run on a server yet.**
+> See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## What is in here
 
