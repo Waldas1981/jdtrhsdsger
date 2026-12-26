@@ -9,7 +9,7 @@ website: https://github.com/Waldas1981/jdtrhsdsger
 commands:
   reliquary:
     description: Reliquary admin and item commands
-    usage: /reliquary <give|info|reload|debug|pack|abilities|controls>
+    usage: /reliquary <give|info|reload|wheel|page|cast|abilities|controls|pack|doctor>
     aliases: [rel, relic]
   bounty:
     description: Post a price on a player's head, and collect it
