@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.14\.1'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.15\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -102,8 +102,11 @@ jobs:
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/MeteorTask.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/SummonTask.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/service/Spectacle.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/AbilityWheel.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/listener/WheelListener.class'
+          unzip -l "$JAR" | grep -q 'abilities.yml'
           unzip -l "$JAR" | grep -q 'dev/reliquary/listener/GenericItemListener.class'
-          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 50
+          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 52
           unzip -l "$JAR" | grep -q 'pack/Reliquary-ResourcePack.zip'
 
           # The bounty board has its own command and its own permission set; a player who cannot
@@ -114,6 +117,8 @@ jobs:
           grep -q '^  reliquary.bounty.admin:' /tmp/packaged-plugin.yml
           grep -q '^  reliquary.bounty.exempt:' /tmp/packaged-plugin.yml
           grep -q '^  reliquary.item.set:' /tmp/packaged-plugin.yml
+          grep -q '^  reliquary.wheel:' /tmp/packaged-plugin.yml
+          grep -q '^  reliquary.ability.\*:' /tmp/packaged-plugin.yml
           # Each ultimate has its own permission, and a permission that is not declared is a
           # permission nobody can grant: these four lines are load-bearing.
           for ult in summon ragnarok avatar meteor; do
@@ -175,6 +180,29 @@ jobs:
               geoms[geo] = item_id
           print(f'item set verified: {len(items)} items, {len(set(names))} unique names, '
                 f'{len(geoms)} unique geometries')
+          EOF
+          # The wheel is data: 60 abilities, 60 distinct binds, and every bind must be unique or a
+          # second ability silently never fires. This is the check that keeps "60 abilities" honest.
+          unzip -p "$JAR" abilities.yml > /tmp/packaged-abilities.yml
+          python3 - <<'EOF'
+          import pathlib, yaml
+
+          wheel = yaml.safe_load(pathlib.Path('/tmp/packaged-abilities.yml').read_text())['abilities']
+          assert len(wheel) == 60, f'expected 60 abilities, got {len(wheel)}'
+          binds = {}
+          for ability_id, row in wheel.items():
+              bind = (row['page'], row['slot'])
+              assert 1 <= bind[0] <= 64 and 1 <= bind[1] <= 9, f'{ability_id} has a bad bind {bind}'
+              assert bind not in binds, f'{ability_id} shares bind {bind} with {binds.get(bind)}'
+              binds[bind] = ability_id
+              assert row['kind'] in {'bolt', 'beam', 'nova', 'chain', 'quake', 'vortex', 'meteor',
+                                     'rain', 'shrine', 'surge'}, f'{ability_id} has a bad kind'
+              assert row['cooldown-ms'] >= 500, f'{ability_id} has a bad cooldown'
+          names = [row['name'] for row in wheel.values()]
+          assert len(set(names)) == len(names), 'two abilities share a display name'
+          pages = sorted({p for p, _ in binds})
+          print(f'ability wheel verified: {len(wheel)} abilities, {len(binds)} distinct binds, '
+                f'pages {pages}')
           EOF
           echo "jar contents verified"
 
@@ -282,53 +310,56 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.14.1
-          name: "Reliquary v0.14.1 — ultimates: the sky, the meteor, the avatar"
+          tag_name: v0.15.0
+          name: "Reliquary v0.15.0 — sixty abilities, sixty binds"
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.14.1** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.15.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
-            Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`: a real compilation against
-            `io.papermc.paper:paper-api:26.3.build.278-stable` on Temurin JDK 25.
+            A real compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` on Temurin JDK 25.
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
-            ## New in 0.14.0 — ultimates
+            ## Sixty abilities, sixty binds
 
-            Four abilities that change what the game looks like while they run. A plugin cannot add a shader,
-            a camera shake or a screen effect, so these are built out of the five levers that do exist: a
-            player's own weather, their own time of day, display entities, layered sound, and Adventure text.
+            Minecraft has about twenty raw inputs, so sixty abilities cannot each own a key - that is exactly how
+            "more abilities" usually ends up with half of them silently dead. The wheel solves it with a grid:
+            **page x slot**.
 
-            | Input | Ability | What happens |
-            |---|---|---|
-            | Sprint + F | **RAGNARÖK** | your client's sky turns to midnight downpour, six Mjölnir displays orbit you, lightning strikes enemies 2×/s for 12 s inside 18 blocks, a bar counts it down, and it ends with an eight-point barrage |
-            | Sneak + Sprint + F | **THUNDER AVATAR** | two stretched shard displays sweep behind your shoulders like wings, an electrical sheath wraps you, flight is granted, and everything within 5 blocks takes aura damage every half second |
-            | Sprint + Q | **METEOR** | Mjölnir falls 40 blocks onto what you are looking at, growing as it drops, trailing fire and sparks with the thunder getting louder — then the ground takes 14 damage in 6 blocks |
-            | F (no hammer in hand) | **SUMMON MJÖLNIR** | the hammer comes home: from mid-flight (the throw is cancelled), off the ground (a display arcs it back to your hand through a lightning trail), or out of your inventory |
+            - Hold any Reliquary item, **sneak**, and press a hotbar key **1-9** → casts the ability bound to that
+              slot on your current page.
+            - **Plain number keys still switch your hotbar.** The wheel only listens for sneak + number, so it
+              never eats inventory movement.
+            - `/reliquary page <1-7|next|prev>` switches page; `/reliquary wheel` lists the nine binds with their
+              numbers; `/reliquary cast <id>` casts by name.
+            - **60 abilities, 60 distinct binds.** The loader refuses to start a bind that two abilities claim,
+              and CI verifies it against `abilities.yml` before the jar is built - plus a check that no two
+              abilities share a name.
+            - Ten behaviours, parameterised per ability: `bolt`, `beam`, `nova`, `chain`, `quake`, `vortex`,
+              `meteor`, `rain`, `shrine`, `surge` - across six schools (storm, ember, void, verdant, frost,
+              gilded) with their own names and colours.
+            - Per-ability permissions: `reliquary.ability.<id>`, or `reliquary.ability.*` for the lot, plus
+              `reliquary.wheel` to use the wheel at all. All 60 are declared in `plugin.yml` (an undeclared
+              permission cannot be granted, which is how abilities end up doing nothing).
 
-            - All four are permission-gated (`reliquary.item.mjolnir.<name>`), cooldowned, config-driven and
-              listed in the item's lore, `/reliquary controls` and `/reliquary abilities`.
-            - Every sky change is per-player and restored when the storm ends, on quit, and on disable — a
-              reload cannot leave anyone in permanent night.
-            - Displays are non-persistent and swept on disable; nothing outlives the plugin.
-            - The item set's atlases are now **animated**: three frames, so trim and gems pulse instead of
-              sitting still.
+            ## On the hammer itself
+            The direct binds are unchanged and still work while you hold it: LMB Stormcharge, RMB Throw,
+            Sneak+RMB Stormcall, Sprint+RMB Leap, Sneak+LMB Slam, F Skyward, Sneak+F Dash, Q Ward, Sneak+Q Chain,
+            Sneak in air Dive, Sprint+F **Ragnarök**, Sneak+Sprint+F **Thunder Avatar**, Sprint+Q **Meteor**,
+            and F with no hammer in hand **Summons** it home. None of those collide with the wheel's sneak + 1-9.
 
-            ## Still in the box
-            - **60 items, 60 unique geometries** (CI fails the build if two share a mesh), six structural motifs
-              — storm forks, ember jags, void hooks and fractures, verdant leaf-tapers, frost facets, gilded
-              crowns — with per-item proportion jitter.
-            - The ten original Mjölnir abilities, Storm Marks, Storm HUD, bounties, charged aura, display-entity
-              VFX, 256×256 material atlases, and `/reliquary doctor` to prove the pack actually reached a client.
+            ## Also in the box
+            - **60 items, 60 unique geometries** (CI fails the build if two share a mesh), animated atlases.
+            - Ten Mjölnir abilities, Storm Marks, Storm HUD, bounties, charged aura, display-entity VFX,
+              256×256 material atlases, and `/reliquary doctor` to prove the pack reached a client.
 
             ## Install
-            1. Put `Reliquary-0.14.1.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
-            2. Start the server once to generate `config.yml` and `items.yml`.
-            3. That is it — the resource pack is inside the jar and `resource-pack.url` points at the rolling
-               `pack` asset, which never goes stale.
+            1. Put `Reliquary-0.15.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            2. Start the server once to generate `config.yml`, `items.yml` and `abilities.yml`.
+            3. That is it — the pack is inside the jar and `resource-pack.url` points at the rolling `pack` asset.
 
             `api-version: '26.3'` is a minimum, so this jar also loads on 26.4 / 26.4.1 servers.
             Resource pack format 97.1 (Minecraft 26.3), declared up to 104 so 26.4 clients accept it.

@@ -325,12 +325,14 @@ public final class ReliquaryConfig {
         public final Ragnarok ragnarok;
         public final Meteor meteor;
         public final Avatar avatar;
+        public final boolean wheelEnabled;
 
         private Mjolnir(boolean enabled, String model, String name, List<String> lore, double damageBonus,
                         Stormcharge stormcharge, ThrowSettings throwSettings, Stormcall stormcall,
                         boolean useSwapKey, boolean useDropKey, Skyward skyward, Dash dash, Ward ward,
                         Chain chain, Slam slam, Leap leap, Dive dive,
-                        Summon summon, Ragnarok ragnarok, Meteor meteor, Avatar avatar) {
+                        Summon summon, Ragnarok ragnarok, Meteor meteor, Avatar avatar,
+                        boolean wheelEnabled) {
             this.enabled = enabled;
             this.model = model;
             this.name = name;
@@ -352,6 +354,7 @@ public final class ReliquaryConfig {
             this.ragnarok = ragnarok;
             this.meteor = meteor;
             this.avatar = avatar;
+            this.wheelEnabled = wheelEnabled;
         }
 
         static Mjolnir load(FileConfiguration cfg, Logger log) {
@@ -417,7 +420,8 @@ public final class ReliquaryConfig {
                     Summon.load(cfg, log, base),
                     Ragnarok.load(cfg, log, base),
                     Meteor.load(cfg, log, base),
-                    Avatar.load(cfg, log, base));
+                    Avatar.load(cfg, log, base),
+                    cfg.getBoolean(base + "wheel-enabled", true));
         }
     }
 

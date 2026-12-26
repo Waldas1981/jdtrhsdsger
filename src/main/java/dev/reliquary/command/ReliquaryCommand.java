@@ -43,6 +43,9 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
             case "pack" -> pack(sender, args);
             case "controls" -> controls(sender);
             case "abilities" -> abilities(sender);
+            case "wheel" -> wheel(sender, args);
+            case "page" -> page(sender, args);
+            case "cast" -> cast(sender, args);
             case "doctor" -> doctor(sender);
             default -> help(sender, label);
         }
@@ -203,6 +206,83 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         new DoctorCommand(plugin).run(sender);
     }
 
+    /** {@code /reliquary wheel [page]} - the page's nine binds, and what each one does. */
+    private void wheel(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(Component.text("The wheel is per player.", NamedTextColor.RED));
+            return;
+        }
+        var wheel = plugin.wheel();
+        if (wheel.size() == 0) {
+            sender.sendMessage(Component.text("No abilities loaded - check abilities.yml.",
+                    NamedTextColor.RED));
+            return;
+        }
+        int page = args.length > 1 ? parseInt(args[1], wheel.page(player.getUniqueId())) : wheel.page(player.getUniqueId());
+        wheel.setPage(player, page);
+        sender.sendMessage(Component.text("Ability wheel - page " + page + "/" + wheel.maxPage(),
+                NamedTextColor.AQUA));
+        for (int slot = 1; slot <= 9; slot++) {
+            var ability = wheel.at(page, slot);
+            if (ability == null) {
+                continue;
+            }
+            sender.sendMessage(Component.text("  sneak + " + slot + "  ", NamedTextColor.WHITE)
+                    .append(Text.of(ability.name()))
+                    .append(Component.text("  " + ability.kind() + ", " + ability.damage()
+                            + " dmg, " + ability.radius() + " blocks, "
+                            + (ability.cooldownMs() / 1000.0) + "s", NamedTextColor.DARK_GRAY)));
+        }
+        sender.sendMessage(Component.text("/reliquary page next | /reliquary cast <id>",
+                NamedTextColor.DARK_GRAY));
+    }
+
+    /** {@code /reliquary page <1..n|next|prev>} - which page the sneak + slot binds use. */
+    private void page(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(Component.text("Pages are per player.", NamedTextColor.RED));
+            return;
+        }
+        var wheel = plugin.wheel();
+        int page;
+        if (args.length > 1 && args[1].equalsIgnoreCase("next")) {
+            page = wheel.cyclePage(player, 1);
+        } else if (args.length > 1 && args[1].equalsIgnoreCase("prev")) {
+            page = wheel.cyclePage(player, -1);
+        } else {
+            page = wheel.setPage(player, parseInt(args.length > 1 ? args[1] : "1", 1));
+            wheel.setPage(player, page);
+        }
+        player.sendActionBar(Text.of("&bAbility page &f" + page + "&7/&f" + wheel.maxPage()));
+    }
+
+    /** {@code /reliquary cast <id>} - the same ability, without the wheel. Admins and macros. */
+    private void cast(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage(Component.text("Only a player can cast.", NamedTextColor.RED));
+            return;
+        }
+        if (args.length < 2) {
+            sender.sendMessage(Component.text("Usage: /reliquary cast <ability id>", NamedTextColor.GRAY));
+            return;
+        }
+        var ability = plugin.wheel().byId(args[1]);
+        if (ability == null) {
+            sender.sendMessage(Component.text("No ability '" + args[1] + "'. Try /reliquary wheel.",
+                    NamedTextColor.RED));
+            return;
+        }
+        plugin.wheel().cast(player, player.getInventory().getItemInMainHand(), ability);
+    }
+
+    private static int parseInt(String value, int fallback) {
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException ex) {
+            return fallback;
+        }
+    }
+
     private void abilities(CommandSender sender) {
         var m = plugin.config().mjolnir;
         sender.sendMessage(Component.text("Mjölnir - 14 abilities", NamedTextColor.AQUA));
@@ -310,7 +390,7 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             return filter(List.of("give", "info", "reload", "debug", "pack", "controls", "abilities",
-                    "doctor"), args[0]);
+                    "doctor", "wheel", "page", "cast"), args[0]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("pack"))) {
             List<String> names = new ArrayList<>();
@@ -321,6 +401,23 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("give")) {
             return filter(plugin.items().ids(), args[2]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("page")) {
+            List<String> pages = new ArrayList<>(List.of("next", "prev"));
+            for (int page = 1; page <= plugin.wheel().maxPage(); page++) {
+                pages.add(String.valueOf(page));
+            }
+            return filter(pages, args[1]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("cast")) {
+            return filter(new ArrayList<>(plugin.wheel().ids()), args[1]);
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("wheel")) {
+            List<String> pages = new ArrayList<>();
+            for (int page = 1; page <= plugin.wheel().maxPage(); page++) {
+                pages.add(String.valueOf(page));
+            }
+            return filter(pages, args[1]);
         }
         if (args.length == 4 && args[0].equalsIgnoreCase("give")) {
             return filter(List.of("1", "2", "5"), args[3]);

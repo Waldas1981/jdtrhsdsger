@@ -1,6 +1,7 @@
 package dev.reliquary;
 
 import dev.reliquary.ability.ChargedAuraTask;
+import dev.reliquary.ability.AbilityWheel;
 import dev.reliquary.ability.GenericAbilities;
 import dev.reliquary.ability.GhostHammerTask;
 import dev.reliquary.ability.MarkRenderTask;
@@ -19,6 +20,7 @@ import dev.reliquary.listener.CombatListener;
 import dev.reliquary.listener.ControlsListener;
 import dev.reliquary.listener.DeathListener;
 import dev.reliquary.listener.GenericItemListener;
+import dev.reliquary.listener.WheelListener;
 import dev.reliquary.listener.JoinListener;
 import dev.reliquary.listener.MarkListener;
 import dev.reliquary.listener.PickupListener;
@@ -46,6 +48,7 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
     private final ItemRegistry items = new ItemRegistry();
     private final CustomItemCatalog customItems = new CustomItemCatalog(this);
+    private final AbilityWheel wheel = new AbilityWheel(this);
     private ReliquaryConfig config;
     private CooldownService cooldowns;
     private DisarmService disarm;
@@ -80,6 +83,7 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
         items.register(new Mjolnir(this));
         customItems.load(items); // 60 data-driven items from items.yml
+        wheel.load();            // 60 abilities with 60 distinct binds from abilities.yml
 
         this.packs = new PackServer(this);
         this.packs.start(config.resourcePack);
@@ -123,6 +127,7 @@ public final class ReliquaryPlugin extends JavaPlugin {
             floatingText.clearAll();
         }
         GenericAbilities.cancelAll(); // lingering zone fields
+        AbilityWheel.cancelAll();    // wheel meteors and lingering fields
         // Ultimates: displays must never outlive the plugin, and a player must never be left in a
         // storm-darkened sky by a reload.
         dev.reliquary.ability.RagnarokTask.cancelAll();
@@ -143,6 +148,7 @@ public final class ReliquaryPlugin extends JavaPlugin {
         manager.registerEvents(new ProtectionListener(this), this);
         manager.registerEvents(new MarkListener(this), this);
         manager.registerEvents(new GenericItemListener(this), this);
+        manager.registerEvents(new WheelListener(this), this);
     }
 
     /** Repeating work that must survive a {@code /reliquary reload}, so it is started exactly once. */
@@ -188,6 +194,7 @@ public final class ReliquaryPlugin extends JavaPlugin {
             bounties.reload(); // the board is a file, not config - but a reload should re-read it
         }
         customItems.load(items); // items.yml is a data file: re-read it on reload
+        wheel.load();            // and so is abilities.yml
         if (packs != null) {
             packs.start(config.resourcePack); // rebinds the port only if the listen address changed
         }
@@ -204,6 +211,10 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
     public CustomItemCatalog customItems() {
         return customItems;
+    }
+
+    public AbilityWheel wheel() {
+        return wheel;
     }
 
     public CooldownService cooldowns() {

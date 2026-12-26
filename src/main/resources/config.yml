@@ -1,4 +1,4 @@
-# Reliquary 0.14.1 - Mjolnir's ultimates (Ragnarok, Avatar, Meteor, Summon), 60 unique items
+# Reliquary 0.15.0 - Mjolnir's ultimates (Ragnarok, Avatar, Meteor, Summon), 60 unique items
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
@@ -178,6 +178,10 @@ items:
       speed: 1.4
       # After a throw you cannot use abilities for this long. This is the counterplay window.
       disarmed-ms: 3000
+
+    # The ability wheel: sneak + a hotbar key casts the ability bound to that slot on your current
+    # page. Plain number keys still switch the hotbar. 60 abilities live in abilities.yml.
+    wheel-enabled: true
 
     # ------------------------------------------------------------------ ultimates
     # Summon: F while Mjolnir is not in your hand. Cooldown is memory-only on purpose - a reclaim
