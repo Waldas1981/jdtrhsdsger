@@ -1,0 +1,164 @@
+# Reliquary — test plan
+
+Everything here has to run on **your** machine. This repo's build environment has no JDK, no
+Maven Central access and no Minecraft server, so the plugin has **never been compiled or run**.
+Treat the first `./gradlew build` as a real test, not a formality.
+
+Target: **Paper 26.4.1 build 91 (beta)** or newer, **Java 25**.
+
+---
+
+## 0. Build
+
+```bash
+./gradlew build          # -> build/libs/Reliquary-0.1.0.jar
+```
+
+Expected: `BUILD SUCCESSFUL`, jar in `build/libs/`.
+
+If Gradle cannot resolve `io.papermc.paper:paper-api:26.4.1-R0.1-SNAPSHOT`, pin an exact build in
+`build.gradle`:
+
+```groovy
+compileOnly 'io.papermc.paper:paper-api:26.4.1.build.91-beta'
+```
+
+Report back: the full `compileJava` output, including any `-Xlint` warnings.
+
+## 1. Server
+
+```bash
+mkdir mc-test && cd mc-test
+echo "eula=true" > eula.txt
+java -Xms2G -Xmx4G -jar paper.jar nogui     # Paper 26.4.1 build 91+
+```
+
+Copy `Reliquary-0.1.0.jar` into `plugins/`, restart.
+
+Expected console lines:
+
+```
+[Reliquary] Reliquary enabled | items=[mjolnir] | mjolnir model=reliquary:mjolnir_3d | disabled worlds=[]
+```
+
+Any stack trace at load is a real bug — paste it whole.
+
+## 2. Resource pack
+
+```bash
+python3 tools/build_resourcepack.py         # dist/Reliquary-ResourcePack.zip
+```
+
+Either put the zip in `.minecraft/resourcepacks/` and enable it, or host it and set
+`resource-pack.url` in `config.yml` (must be `https://`).
+
+Then:
+
+```
+/reliquary give <you> mjolnir
+```
+
+| Check | Expected |
+|---|---|
+| Item in hand | 3D navy hammer (from `minecraft-hammer.glb`), name **Mjölnir** in aqua, epic rarity name colour |
+| Inventory slot | same model at 16 px, legible silhouette |
+| Item frame / ground | 3D model, correct proportions |
+| Drop the pack, relog | plain vanilla **mace**, plugin still fully functional |
+| Face orientation | no mirrored or 90°-rotated faces on the head, gem on the correct face |
+
+If a face is mirrored/rotated, tell me which face and which element; the fix is a `uv` order change
+in `resourcepack/assets/reliquary/models/item/mjolnir_3d.json`.
+
+## 3. Worthiness
+
+| Step | Expected |
+|---|---|
+| Second account / second player tries to pick it up off the ground | "Mjölnir refuses you.", item stays on the ground |
+| Owner dies with the hammer | drops normally, "unclaimed for 60s" message to the owner |
+| Non-owner tries during the 60 s window | still refused |
+| Non-owner tries after 60 s | picks it up, server-wide broadcast "Mjölnir has chosen …", they become owner |
+| Owner tries to pick up their own dropped hammer | allowed immediately |
+
+## 4. Stormcharge (passive)
+
+Hit a mob three times with the item. Expected after the third hit:
+
+- action bar counts `Stormcharge 1/3`, `2/3`
+- third hit calls a **visual** lightning bolt on the victim
+- everything within 2 blocks takes 2 damage (the attacker does not)
+- **no fire** anywhere
+- charges reset to 0
+
+Then: wait 9 s without hitting, hit once → counter restarts at `1/3` (decay works).
+
+Throw the hammer at a mob → the throw damage must **not** add a charge (this is the
+`AbilityGuard` doing its job).
+
+## 5. Hammer Throw
+
+| Step | Expected |
+|---|---|
+| Right-click air | hammer flies out, spinning, up to 20 blocks |
+| Hit a mob on the way | 6 damage, knocked back, hammer returns to your hand |
+| Throw into a wall | returns early |
+| Right-click again immediately | "Disarmed for 2.9s" (grey action bar), no throw |
+| Sneak + right-click during the disarm window | Stormcall also refused |
+| After 7 s | throw available again |
+
+## 6. Stormcall
+
+| Step | Expected |
+|---|---|
+| Sneak + right-click at open ground | ring of electric sparks at the target for 1 s, then bolt, 3 dmg to players / 5 to mobs inside 3 blocks, Slowness II 1 s on players |
+| Same, standing under a roof / in a cave | "The storm needs open sky." and **no cooldown consumed** |
+| Target yourself | you take no damage |
+| Cast twice quickly | second one shows "Stormcall: 19.x s" |
+
+## 7. Exploit checks (the important ones)
+
+| Attack | Expected |
+|---|---|
+| Rename a vanilla mace to "Mjölnir" in an anvil | completely inert — no abilities, no glow, no 3D model |
+| Right-click once, check cooldown | only **one** cooldown is started (the double-fire bug) |
+| Right-click while holding a chest | chest does not open, ability fires once |
+| Relog during cooldown | cooldown **persists** (it is stored on the item) |
+| Drop + pick up your own hammer during cooldown | still on cooldown |
+| Give yourself a second Mjölnir via `/reliquary give` | each copy has its own cooldown — decide whether that is acceptable for your SMP |
+| Throw the hammer then quit | no orphaned `item_display` entity left behind |
+| `/reliquary reload` while a hammer is mid-flight | no exception in console |
+| `/stop` with a hammer mid-flight | no exception, entity cleaned up |
+
+## 8. Commands and permissions
+
+| Command | Expected |
+|---|---|
+| `/reliquary` | help text |
+| `/reliquary info` | plugin version, item list, disabled worlds |
+| `/reliquary give NotAPlayer mjolnir` | "No online player named …" |
+| `/reliquary give <you> nonexistent` | "Unknown item 'nonexistent'. Known: mjolnir" |
+| `/reliquary reload` | "Reliquary reloaded." |
+| `/reliquary debug` holding the hammer | `Held: type=MACE id=mjolnir owner=<uuid> charges=0 cd_throw=…` |
+| As a non-op: `/reliquary give …` | "You do not have permission." |
+
+## 9. What is verified in the repo vs. not
+
+**Machine-checked here (no game):**
+
+- `python3 tools/validate_plugin.py` — plugin.yml/config.yml valid, every permission used in code
+  is declared, every config path read exists, only JDK/Paper/Adventure/project imports, no
+  `System.out`, no empty catch blocks, package layout matches directories.
+- every `.java` file parses with a Java parser (syntax only, **not** type checking).
+- `python3 tools/validate_resourcepack.py` — pack format fields, item definitions, model
+  references, textures, uv ranges: 0 errors.
+- `python3 tools/preview_item_model.py` — the generated 3D model re-renders as the same hammer
+  through an independent renderer.
+
+**Never verified (needs your server):** compilation against `paper-api`, every runtime behaviour in
+sections 2–8, GUI/action-bar rendering, the 3D model's in-game face orientation, performance under
+load.
+
+## 10. Reporting
+
+Paste: the `gradlew build` output, the first 40 lines of the server log after `/reload`, a
+screenshot of the item in hand and in the inventory, and `/reliquary debug` while holding it.
+That is enough to fix almost anything in one pass.

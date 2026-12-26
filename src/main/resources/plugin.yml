@@ -1,0 +1,33 @@
+name: Reliquary
+version: '${version}'
+main: dev.reliquary.ReliquaryPlugin
+api-version: '26.4'
+authors: [Waldas1981]
+description: Custom items with abilities, and the hammer that owns the sky.
+website: https://github.com/Waldas1981/jdtrhsdsger
+
+commands:
+  reliquary:
+    description: Reliquary admin and item commands
+    usage: /reliquary <give|info|reload|debug>
+    aliases: [rel, relic]
+
+permissions:
+  reliquary.command.give:
+    description: Give Reliquary items to players
+    default: op
+  reliquary.command.reload:
+    description: Reload the Reliquary configuration
+    default: op
+  reliquary.command.debug:
+    description: Print item data and cooldowns for debugging
+    default: op
+  reliquary.item.mjolnir:
+    description: Use Mjolnir's abilities and lift it when worthy
+    default: true
+  reliquary.item.mjolnir.stormcall:
+    description: Use Mjolnir's Stormcall ability
+    default: true
+  reliquary.bypass.worthy:
+    description: Lift Mjolnir even when it has another owner
+    default: op

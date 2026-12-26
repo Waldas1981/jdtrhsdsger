@@ -1,0 +1,159 @@
+package dev.reliquary.ability;
+
+import dev.reliquary.ReliquaryPlugin;
+import dev.reliquary.config.ReliquaryConfig;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
+
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Animated hammer throw.
+ *
+ * <p>The hammer is rendered as an {@link ItemDisplay} entity carrying the real item stack, so every
+ * client sees the actual Mjölnir model flying - no packets, no client mods. It travels in a straight
+ * line until it hits a block or a living entity (or reaches max range), then home-returns to the
+ * thrower. The task cleans the display entity up on every exit path, including the thrower quitting.</p>
+ */
+public final class HammerThrowTask extends BukkitRunnable {
+
+    private static final int MAX_TICKS = 200;
+    private static final Set<HammerThrowTask> ACTIVE = ConcurrentHashMap.newKeySet();
+
+    private final ReliquaryPlugin plugin;
+    private final Player thrower;
+    private final ItemDisplay display;
+    private final Vector direction;
+    private final ReliquaryConfig.ThrowSettings settings;
+
+    private double travelled;
+    private boolean returning;
+    private int ticks;
+    private boolean cleanupDone;
+
+    public HammerThrowTask(ReliquaryPlugin plugin, Player thrower, ItemStack hammer,
+                           ReliquaryConfig.ThrowSettings settings) {
+        this.plugin = plugin;
+        this.thrower = thrower;
+        this.settings = settings;
+        this.direction = thrower.getEyeLocation().getDirection().clone().normalize();
+
+        Location start = thrower.getEyeLocation().clone().add(direction.clone().multiply(0.6D))
+                .subtract(0.0D, 0.2D, 0.0D);
+        ACTIVE.add(this);
+        this.display = thrower.getWorld().spawn(start, ItemDisplay.class, entity -> {
+            entity.setItemStack(hammer);
+            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GROUND);
+            entity.setTeleportDuration(1);
+        });
+    }
+
+    @Override
+    public void run() {
+        if (cleanupDone) {
+            cancel();
+            return;
+        }
+        if (!thrower.isOnline() || !display.isValid() || ++ticks > MAX_TICKS) {
+            dispose();
+            return;
+        }
+
+        Location current = display.getLocation();
+        current.setYaw(current.getYaw() + 45.0F); // spin
+
+        if (!returning) {
+            Location next = current.clone().add(direction.clone().multiply(settings.speed));
+            travelled += settings.speed;
+
+            if (!next.getBlock().isPassable()) {
+                returning = true;
+                next.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, next, 12, 0.3, 0.3, 0.3, 0.05);
+            } else {
+                display.teleport(next);
+                current = next;
+                LivingEntity hit = firstTarget(next);
+                if (hit != null) {
+                    strike(hit);
+                    returning = true;
+                }
+            }
+
+            if (travelled >= settings.range) {
+                returning = true;
+            }
+        } else {
+            Location hand = thrower.getEyeLocation().subtract(0.0D, 0.3D, 0.0D);
+            if (current.getWorld() != hand.getWorld()
+                    || current.distanceSquared(hand) < 2.25D) {
+                dispose();
+                return;
+            }
+            Vector step = hand.toVector().subtract(current.toVector()).normalize()
+                    .multiply(settings.speed * 1.5D);
+            display.teleport(current.clone().add(step));
+        }
+    }
+
+    private LivingEntity firstTarget(Location at) {
+        for (Entity entity : at.getWorld().getNearbyEntities(at, 1.2D, 1.2D, 1.2D)) {
+            if (entity.equals(thrower) || entity instanceof ItemDisplay || !(entity instanceof LivingEntity living)) {
+                continue;
+            }
+            if (living.isDead() || !living.isValid()) {
+                continue;
+            }
+            return living;
+        }
+        return null;
+    }
+
+    private void strike(LivingEntity target) {
+        plugin.guard().enter();
+        try {
+            if (settings.damage > 0) {
+                target.damage(settings.damage, thrower);
+            }
+            if (settings.knockback > 0) {
+                target.setVelocity(direction.clone().multiply(settings.knockback).setY(0.25D));
+            }
+            target.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, target.getLocation(), 20,
+                    0.4D, 0.6D, 0.4D, 0.1D);
+            thrower.sendActionBar(Component.text("Mjölnir found its mark.", NamedTextColor.AQUA));
+        } finally {
+            plugin.guard().exit();
+        }
+    }
+
+    private void dispose() {
+        cleanupDone = true;
+        ACTIVE.remove(this);
+        if (display.isValid()) {
+            display.remove();
+        }
+        cancel();
+    }
+
+    /** Called from the plugin on disable so no display entity is orphaned. */
+    public void forceCleanup() {
+        dispose();
+    }
+
+    /** Cancel every in-flight throw. Used from {@code onDisable}. */
+    public static void cancelAll() {
+        for (HammerThrowTask task : Set.copyOf(ACTIVE)) {
+            task.forceCleanup();
+        }
+        ACTIVE.clear();
+    }
+}

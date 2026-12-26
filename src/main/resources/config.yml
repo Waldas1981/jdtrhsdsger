@@ -1,0 +1,66 @@
+# Reliquary 0.1.0 - Mjolnir
+#
+# Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
+# plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
+
+# Worlds where Reliquary abilities are disabled entirely (e.g. a creative plot world).
+disabled-worlds: []
+
+# Sent to clients on join. Leave empty to disable. Must be a direct https link to a zip of
+# the resourcepack/ folder contents (pack.mcmeta at the archive root).
+resource-pack:
+  url: ''
+  prompt: '&bReliquary &7- custom items'
+
+# After the owner dies, Mjolnir is unclaimed for this long before anybody may lift it.
+worthy:
+  claim-window-ms: 60000
+
+items:
+  mjolnir:
+    enabled: true
+
+    # The item model from the resource pack. These are the models shipped in resourcepack/:
+    #   reliquary:mjolnir      16x16 flat sprite
+    #   reliquary:mjolnir_hd   32x32 flat sprite
+    #   reliquary:mjolnir_3d   true 3D cuboid model built from minecraft-hammer.glb (default)
+    #   reliquary:mjolnir_3d_steel  the same, in the GLB's original steel colours
+    model: 'reliquary:mjolnir_3d'
+
+    name: '&3Mjölnir'
+    lore:
+      - '&7Forged for the one who would hold the sky.'
+      - '&8Right-click: Hammer Throw'
+      - '&8Sneak + right-click: Stormcall'
+
+    # Extra melee damage on top of the mace's own attack damage.
+    damage-bonus: 1.0
+
+    stormcharge:
+      hits-required: 3
+      decay-ms: 8000
+      # Damage dealt to everything within radius of the victim when the charge releases.
+      bonus-damage: 2.0
+      radius: 2.0
+
+    throw:
+      cooldown-ms: 7000
+      range: 20.0
+      damage: 6.0
+      knockback: 0.8
+      # Blocks moved per tick while the hammer is in the air.
+      speed: 1.4
+      # After a throw you cannot use abilities for this long. This is the counterplay window.
+      disarmed-ms: 3000
+
+    stormcall:
+      cooldown-ms: 20000
+      range: 24
+      telegraph-ticks: 20
+      damage-players: 3.0
+      damage-mobs: 5.0
+      radius: 3.0
+      # Stormcall refuses to fire unless the target has open sky above it: no base-wrecking.
+      require-open-sky: true
+      # Never true by default: lightning that starts fires is a griefing vector.
+      ignite: false

@@ -2,13 +2,19 @@
 
 Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 26.4 / 26.4.1 ("Deep Freeze")**, Paper, Java 25.
 
-> **Status:** design complete, first art assets done, **plugin code not written yet**.
-> Nothing in this repository has been compiled against `paper-api` or run on a server — that step needs a machine with a JDK and Maven access.
+> **Status:** v0.1 — plugin source complete, Mjölnir implemented end to end, resource pack working.
+> **Nothing here has been compiled against `paper-api` or run on a server yet** — this build
+> environment has no JDK and no Maven access, so the first `./gradlew build` is a real test.
+> See [TESTING.md](TESTING.md) for the exact test steps.
 
 ## What is in here
 
 | Path | What it is |
 |---|---|
+| `src/main/java/dev/reliquary/` | **The plugin** (19 classes): Mjölnir item, ability engine, cooldowns, worthy-pickup, commands |
+| `src/main/resources/plugin.yml`, `config.yml` | Command/permission declarations and every balance value |
+| `build.gradle`, `gradlew` | Gradle 9.9.3 wrapper, Java 25 toolchain, `paper-api:26.4.1` |
+| `TESTING.md` | Step-by-step test matrix, including the exploit checks |
 | `docs/custom-items-design.md` | The design spec: verified 26.4/Paper facts, 18 items, core systems, bounty frame, anti-exploit checklist, roadmap |
 | `docs/images/` | Mjölnir art previews (3D model render, sprite sheet) |
 | `resourcepack/` | Working resource pack (format 104) with Mjölnir as a 16×16 sprite, a 32×32 HD sprite and a real 3D cuboid item model |
@@ -16,9 +22,31 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 | `tools/navy_atlas.py` | Re-colours the hammer atlas from steel to the Reliquary navy palette |
 | `tools/preview_item_model.py` | Renders a JSON item model to a PNG — offline QA without launching the game |
 | `tools/validate_resourcepack.py` | Validates `pack.mcmeta`, item definitions, models, textures and uvs |
+| `tools/validate_plugin.py` | Static checks: permissions declared, config paths real, imports clean, no `System.out`, package layout |
+| `tools/build_resourcepack.py` | Zips `resourcepack/` with `pack.mcmeta` at the archive root |
 | `minecraft-hammer.glb` | The source 3D model for Mjölnir |
 
-## Quick start (art only, no plugin yet)
+## Build and run the plugin
+
+```bash
+./gradlew build                 # -> build/libs/Reliquary-0.1.0.jar
+# drop the jar into plugins/ on Paper 26.4.1 (beta) + Java 25
+/reliquary give <player> mjolnir
+```
+
+Mjölnir in-game:
+
+| Input | Ability |
+|---|---|
+| Melee hit | **Stormcharge** — 3 charges, then a lightning bolt and 2 AoE damage |
+| Right-click | **Hammer Throw** — 20-block throw, 6 dmg + knockback, returns; 3 s disarm window |
+| Sneak + right-click | **Stormcall** — telegraphed lightning, needs open sky, 20 s cooldown |
+| Pickup by a non-owner | refused; after the owner dies it lies unclaimed for 60 s, then chooses a new owner |
+
+Permissions: `reliquary.command.give`, `.reload`, `.debug` (op), `reliquary.item.mjolnir`,
+`reliquary.item.mjolnir.stormcall` (true), `reliquary.bypass.worthy` (op).
+
+## Quick start (resource pack)
 
 ```bash
 # regenerate the Minecraft model + atlas from the GLB

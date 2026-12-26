@@ -1,0 +1,58 @@
+plugins {
+    id 'java'
+}
+
+group = 'dev.reliquary'
+version = '0.1.0'
+description = 'Reliquary - custom items, abilities and bounties for a Minecraft SMP (26.4)'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = uri('https://repo.papermc.io/repository/maven-public/')
+    }
+}
+
+dependencies {
+    // Pinned to the 26.4.1 API line. If this exact version fails to resolve, either bump the
+    // number (e.g. 26.4.1.build.91-beta) or use the range documented in the README.
+    compileOnly 'io.papermc.paper:paper-api:26.4.1-R0.1-SNAPSHOT'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:removal', '-parameters']
+}
+
+processResources {
+    def props = [version: project.version]
+    inputs.properties(props)
+    filteringCharset = 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand(props)
+    }
+}
+
+tasks.named('jar') {
+    archiveBaseName = 'Reliquary'
+    manifest {
+        attributes(
+            'Implementation-Title': 'Reliquary',
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+// Convenience: ./gradlew cleanBuild -> build/libs/Reliquary-0.1.0.jar
+tasks.register('cleanBuild') {
+    group = 'build'
+    description = 'Clean build that produces the plugin jar in build/libs'
+    dependsOn 'clean', 'build'
+}
