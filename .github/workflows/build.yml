@@ -262,6 +262,21 @@ jobs:
           fail_on_unmatched_files: true
           files: dist/Reliquary-ResourcePack.zip
           body: |
+            The rolling resource pack. This asset is overwritten on every release, so the URL
+            `resource-pack.url` points at never goes stale and nobody has to reinstall a pack.
+
+            **Reliquary v0.13.0** — see the versioned release for the jar and the full notes.
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.13.0
+          name: Reliquary v0.13.0 — sixty items, sixty unique shapes
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.jar
+            dist/*.zip
+          body: |
             **Reliquary v0.13.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`: a real compilation against
@@ -277,7 +292,7 @@ jobs:
             ## New in 0.13.0 — every shape is its own
 
             60 items, **60 unique geometries**. CI parses all sixty model files and fails the build if any two
-            of them share a mesh, so "sixty items" is checked rather than claimed.
+            share a mesh, so "sixty items" is checked rather than claimed.
 
             Six structural motifs, applied per archetype through named roles (`tip`, `blade`, `plate`, `shell`,
             `limb`, `guard`, `gem`) instead of hardcoded coordinates:
@@ -286,19 +301,19 @@ jobs:
             |---|---|
             | storm | every tip forks into two prongs with sparking gems above it; shields split into strips; the orb opens into a cage |
             | ember | blades widen and grow sawtooth teeth; shield rims sprout spikes; a glowing vent sits at the throat |
-            | void | points curl away from the spine; shields crack into two slid halves; the orb fractures and drifts apart; shards hang in the air |
+            | void | points curl off the spine; shields crack into two slid halves; the orb fractures and drifts apart; shards hang in the air |
             | verdant | blades rebuild as tapering leaf slabs with thorns on the slab that carries them, plus vine wraps on the grip |
             | frost | crystallographic steps: four graduated facets per end, icicles under the guard, a faceted collar |
             | gilded | widened guards with finials, medallions, pommel rings and a crown of studs floating over the head |
 
-            On top of that, every item gets its own proportion jitter, so the sixty are not six motifs stamped
-            onto ten shapes: element counts vary per item, and no two models share a silhouette.
+            Each item also gets its own proportion jitter, so the sixty are not six motifs stamped onto ten
+            shapes: element counts differ per item and no two silhouettes match.
 
             ## The set
             - Ten archetypes × six aspects, each with its own name, rarity, damage, radius, cooldown and lore.
             - Five ability behaviours, parameters per item: `bolt`, `burst`, `rush`, `leech`, `zone`.
-            - **Everything is data**: `plugins/Reliquary/items.yml` drives the whole set; `/reliquary reload`
-              re-reads it. Permissions: `reliquary.item.<id>` or `reliquary.item.set`.
+            - **Everything is data**: `plugins/Reliquary/items.yml` drives the set; `/reliquary reload` re-reads
+              it. Permissions: `reliquary.item.<id>` or `reliquary.item.set`.
             - All set damage runs through the same `StormDamage` path as the hammer, so Storm Marks, damage
               numbers and the discharge behave identically whatever you are holding.
 
