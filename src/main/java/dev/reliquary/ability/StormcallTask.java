@@ -1,6 +1,7 @@
 package dev.reliquary.ability;
 
 import dev.reliquary.ReliquaryPlugin;
+import dev.reliquary.service.StormDamage;
 import dev.reliquary.config.ReliquaryConfig;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -130,7 +131,7 @@ public final class StormcallTask extends BukkitRunnable {
                 boolean isPlayer = living instanceof Player;
                 double damage = isPlayer ? settings.damagePlayers : settings.damageMobs;
                 if (damage > 0) {
-                    living.damage(damage, caster);
+                    StormDamage.hurt(plugin, caster, living, damage);
                 }
                 if (isPlayer) {
                     living.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 20, 1, false, true, true));

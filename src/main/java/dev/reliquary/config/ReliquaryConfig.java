@@ -24,15 +24,17 @@ public final class ReliquaryConfig {
     public final long claimWindowMs;
     public final Mjolnir mjolnir;
     public final Bounties bounties;
+    public final Marks marks;
 
     private ReliquaryConfig(Set<String> disabledWorlds, ResourcePack resourcePack, Effects effects,
-                           long claimWindowMs, Mjolnir mjolnir, Bounties bounties) {
+                           long claimWindowMs, Mjolnir mjolnir, Bounties bounties, Marks marks) {
         this.disabledWorlds = disabledWorlds;
         this.resourcePack = resourcePack;
         this.effects = effects;
         this.claimWindowMs = claimWindowMs;
         this.mjolnir = mjolnir;
         this.bounties = bounties;
+        this.marks = marks;
     }
 
     public static ReliquaryConfig load(FileConfiguration cfg, Logger log) {
@@ -51,7 +53,8 @@ public final class ReliquaryConfig {
                 Effects.load(cfg, log),
                 clamp(log, "worthy.claim-window-ms", cfg.getLong("worthy.claim-window-ms", 60_000L), 0L, 604_800_000L),
                 mjolnir,
-                Bounties.load(cfg, log));
+                Bounties.load(cfg, log),
+                Marks.load(cfg, log));
     }
 
     public boolean abilitiesAllowedIn(String worldName) {
@@ -69,14 +72,19 @@ public final class ReliquaryConfig {
         /** Sparks crawling over the hammer while it holds a Stormcharge. */
         public final boolean chargedAura;
         public final int chargedAuraIntervalTicks;
+        /** The boss-bar HUD showing Stormcharge and the five inputs a player actually watches. */
+        public final boolean hud;
+        public final int hudIntervalTicks;
 
         private Effects(boolean particles, boolean sounds, int trailParticles, boolean chargedAura,
-                        int chargedAuraIntervalTicks) {
+                        int chargedAuraIntervalTicks, boolean hud, int hudIntervalTicks) {
             this.particles = particles;
             this.sounds = sounds;
             this.trailParticles = trailParticles;
             this.chargedAura = chargedAura;
             this.chargedAuraIntervalTicks = chargedAuraIntervalTicks;
+            this.hud = hud;
+            this.hudIntervalTicks = hudIntervalTicks;
         }
 
         static Effects load(FileConfiguration cfg, Logger log) {
@@ -87,7 +95,68 @@ public final class ReliquaryConfig {
                             cfg.getInt("effects.trail-particles", 3), 0L, 16L),
                     cfg.getBoolean("effects.charged-aura", true),
                     (int) clamp(log, "effects.charged-aura-interval-ticks",
-                            cfg.getInt("effects.charged-aura-interval-ticks", 10), 2L, 100L));
+                            cfg.getInt("effects.charged-aura-interval-ticks", 10), 2L, 100L),
+                    cfg.getBoolean("effects.hud", true),
+                    (int) clamp(log, "effects.hud-interval-ticks",
+                            cfg.getInt("effects.hud-interval-ticks", 20), 5L, 200L));
+        }
+    }
+
+    /**
+     * Storm Marks: the plugin's own debuff, not a potion effect.
+     *
+     * <p>A marked target takes {@code damage-per-stack} more damage per stack from every Mjolnir hit,
+     * up to {@code max-multiplier}, and a marked death discharges into {@code discharge-radius}. Marks
+     * decay on their own after {@code duration-ms} - there is no way to remove one, which is the
+     * point: you cannot milk a mark off, you can only outlast it.</p>
+     */
+    public static final class Marks {
+        public final boolean enabled;
+        public final int maxStacks;
+        public final long durationMs;
+        public final double damagePerStack;
+        public final double maxMultiplier;
+        public final boolean chainPreference;
+        public final boolean dischargeEnabled;
+        public final double dischargeRadius;
+        public final double dischargeDamage;
+        public final int dischargeCharge;
+
+        private Marks(boolean enabled, int maxStacks, long durationMs, double damagePerStack,
+                      double maxMultiplier, boolean chainPreference, boolean dischargeEnabled,
+                      double dischargeRadius, double dischargeDamage, int dischargeCharge) {
+            this.enabled = enabled;
+            this.maxStacks = maxStacks;
+            this.durationMs = durationMs;
+            this.damagePerStack = damagePerStack;
+            this.maxMultiplier = maxMultiplier;
+            this.chainPreference = chainPreference;
+            this.dischargeEnabled = dischargeEnabled;
+            this.dischargeRadius = dischargeRadius;
+            this.dischargeDamage = dischargeDamage;
+            this.dischargeCharge = dischargeCharge;
+        }
+
+        static Marks load(FileConfiguration cfg, Logger log) {
+            double perStack = clamp(log, "storm-marks.damage-per-stack",
+                    cfg.getDouble("storm-marks.damage-per-stack", 0.08D), 0.0D, 1.0D);
+            return new Marks(
+                    cfg.getBoolean("storm-marks.enabled", true),
+                    (int) clamp(log, "storm-marks.max-stacks",
+                            cfg.getInt("storm-marks.max-stacks", 3), 1L, 10L),
+                    clamp(log, "storm-marks.duration-ms",
+                            cfg.getLong("storm-marks.duration-ms", 6_000L), 500L, 60_000L),
+                    perStack,
+                    clamp(log, "storm-marks.max-multiplier",
+                            cfg.getDouble("storm-marks.max-multiplier", 1.35D), 1.0D, 3.0D),
+                    cfg.getBoolean("storm-marks.chain-preference", true),
+                    cfg.getBoolean("storm-marks.discharge-enabled", true),
+                    clamp(log, "storm-marks.discharge-radius",
+                            cfg.getDouble("storm-marks.discharge-radius", 4.0D), 1.0D, 12.0D),
+                    clamp(log, "storm-marks.discharge-damage",
+                            cfg.getDouble("storm-marks.discharge-damage", 3.0D), 0.0D, 20.0D),
+                    (int) clamp(log, "storm-marks.discharge-charge",
+                            cfg.getInt("storm-marks.discharge-charge", 1), 0L, 3L));
         }
     }
 

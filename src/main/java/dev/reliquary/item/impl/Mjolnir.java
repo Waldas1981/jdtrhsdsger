@@ -9,6 +9,7 @@ import dev.reliquary.config.ReliquaryConfig;
 import dev.reliquary.item.ItemKeys;
 import dev.reliquary.item.ItemTags;
 import dev.reliquary.item.ReliquaryItem;
+import dev.reliquary.service.StormDamage;
 import dev.reliquary.service.TimedFlags;
 import dev.reliquary.util.Text;
 import net.kyori.adventure.key.Key;
@@ -314,6 +315,12 @@ public final class Mjolnir implements ReliquaryItem {
 
         Location origin = player.getEyeLocation();
         List<LivingEntity> targets = StormArcs.nearby(player.getLocation(), cfg.radius, player);
+        if (cfg.maxTargets > 0 && plugin.config().marks.chainPreference) {
+            // Marked prey first: the chain is a finisher, so it should reach the target the player has
+            // already been working on rather than whichever mob happens to be nearest. Stable sort, so
+            // distance still decides between two marked or two unmarked targets.
+            targets.sort(java.util.Comparator.comparing(target -> !plugin.marks().isMarked(target)));
+        }
         if (targets.isEmpty()) {
             player.sendActionBar(Component.text("Nothing to chain to.", NamedTextColor.GRAY));
             return false;
@@ -336,7 +343,7 @@ public final class Mjolnir implements ReliquaryItem {
                     StormArcs.drawArc(from, to, 14, 0.35D);
                 }
                 if (damage > 0) {
-                    target.damage(damage, player);
+                    StormDamage.hurt(plugin, player, target, damage);
                 }
                 target.getWorld().strikeLightningEffect(target.getLocation());
                 from = to;
@@ -371,7 +378,7 @@ public final class Mjolnir implements ReliquaryItem {
                     continue;
                 }
                 if (cfg.damage > 0) {
-                    living.damage(cfg.damage, player);
+                    StormDamage.hurt(plugin, player, living, cfg.damage);
                 }
             }
             StormArcs.shockwave(centre, cfg.radius, cfg.knockback, player);
@@ -509,12 +516,12 @@ public final class Mjolnir implements ReliquaryItem {
                 if (entity.equals(attacker) || !(entity instanceof LivingEntity living) || living.equals(victim)) {
                     continue;
                 }
-                living.damage(cfg.bonusDamage, attacker);
+                StormDamage.hurt(plugin, attacker, living, cfg.bonusDamage);
             }
             // the victim takes the bonus separately so the main hit's own damage is not doubled
             // when the charge releases on the killing blow
             if (!victim.isDead()) {
-                victim.damage(cfg.bonusDamage, attacker);
+                StormDamage.hurt(plugin, attacker, victim, cfg.bonusDamage);
             }
         } finally {
             plugin.guard().exit();

@@ -132,6 +132,7 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("Model: " + plugin.config().mjolnir.model
                 + " | disarm: " + plugin.disarm().remainingMillis(player.getUniqueId()) + "ms",
                 NamedTextColor.GRAY));
+        sender.sendMessage(Component.text(plugin.marks().describe(), NamedTextColor.GRAY));
         sender.sendMessage(Component.text("Stormcharge config: "
                 + plugin.config().mjolnir.stormcharge.hitsRequired + " hits, "
                 + plugin.config().mjolnir.stormcharge.bonusDamage + " dmg", NamedTextColor.GRAY));
@@ -227,6 +228,15 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(line("Sneak (air)", "Storm Dive",
                 "dives at " + trim(m.dive.speed) + " and explodes on landing: " + trim(m.dive.damage)
                         + " damage in " + trim(m.dive.radius) + " blocks", m.dive.cooldownMs));
+        var marks = plugin.config().marks;
+        sender.sendMessage(line("Any hit", "Storm Mark",
+                marks.enabled
+                        ? "marks the target for " + seconds(marks.durationMs) + "s: +"
+                                + Math.round(marks.damagePerStack * 100) + "% hammer damage per stack (max "
+                                + marks.maxStacks + "), and a marked kill arcs "
+                                + trim(marks.dischargeDamage) + " damage into " + trim(marks.dischargeRadius)
+                                + " blocks"
+                        : "disabled on this server", 0L));
         sender.sendMessage(Component.text("Every ability has its own permission: reliquary.item.mjolnir.<name>",
                 NamedTextColor.DARK_GRAY));
     }

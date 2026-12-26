@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.7.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.7.0)**
+**[Reliquary v0.8.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.8.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.7.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.8.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.7 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.8 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## What is in here
@@ -81,7 +81,7 @@ path parsing, no directory listing, `GET` only.
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.7.0.jar (pack included)
+./gradlew build                 # -> build/libs/Reliquary-0.8.0.jar (pack included)
 # drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```
@@ -118,6 +118,42 @@ Permissions: commands `reliquary.command.{give,reload,debug,pack}` (op), item us
 `reliquary.item.mjolnir` plus one per ability — `reliquary.item.mjolnir.{stormcall,skyward,dash,ward,chain,slam,leap,dive}`
 (all `true` by default, so you can hand a player the hammer but not, say, the flight), and
 `reliquary.bypass.worthy` (op).
+
+## Storm Marks — a debuff the plugin invented
+
+The hammer's damage is not a vanilla enchantment bonus and its debuff is not a potion effect. Both
+are code:
+
+- **Every Mjolnir hit marks its target.** A mark is 3 stacks max, 6 s, refreshed by each hit, held in
+  the plugin's own memory — no `PotionEffect`, no enchantment, nothing in the target's inventory, and
+  nothing `/effect` can copy or milk can remove.
+- **Marked targets take +8% hammer damage per stack**, capped at 1.35x. Applied through one
+  `StormDamage.hurt(...)` door that all seven damage sites call, so the rule cannot be forgotten in one
+  ability and silently double another.
+- **Marked deaths discharge.** A marked enemy killed by a player arcs lightning into everything within
+  4 blocks (damage scales with stacks) and refunds Stormcharge to the killer. The discharge never
+  re-marks, so it cannot cascade into a farm-wide chain reaction.
+- **Chain Lightning prefers marked targets** before unmarked ones — the chain is a finisher, so it
+  reaches the target you were already working on.
+- **The mark is drawn, not granted**: a rotating ring of sparks above the target, one spark per stack,
+  phase-locked to the wall clock so two players fighting the same mob see the same ring.
+
+Everything is a config knob (`storm-marks.*`), it is off with `storm-marks.enabled: false`, and a
+mark costs zero bytes of world save — it dies with the server, which is exactly what it should do.
+
+## Storm HUD
+
+Ten abilities on one item is ten cooldowns to hold in your head. While the hammer is in hand, a boss
+bar shows Stormcharge and the readiness of `RMB`, `S+RMB`, `S+Q`, `F` and `AIR+S`:
+
+```
+Mjölnir | Stormcharge 2/3 | RMB ✓  S+RMB 12s  S+Q 4s  F ✓  AIR+S ✓
+```
+
+It is a real Adventure boss bar, so it does not fight the action bar (ability feedback still reads
+there), it is hidden the moment you hold something else, and it is torn down on quit and on
+`onDisable` — a leaked boss bar stays on a player's screen forever. `effects.hud` and
+`effects.hud-interval-ticks` control it.
 
 ## Bounties
 

@@ -1,6 +1,8 @@
 package dev.reliquary;
 
 import dev.reliquary.ability.ChargedAuraTask;
+import dev.reliquary.ability.MarkRenderTask;
+import dev.reliquary.ability.StormHudTask;
 import dev.reliquary.ability.HammerThrowTask;
 import dev.reliquary.bounty.BountyService;
 import dev.reliquary.command.BountyCommand;
@@ -13,6 +15,7 @@ import dev.reliquary.listener.CombatListener;
 import dev.reliquary.listener.ControlsListener;
 import dev.reliquary.listener.DeathListener;
 import dev.reliquary.listener.JoinListener;
+import dev.reliquary.listener.MarkListener;
 import dev.reliquary.listener.PickupListener;
 import dev.reliquary.listener.ProtectionListener;
 import dev.reliquary.listener.UseListener;
@@ -21,6 +24,7 @@ import dev.reliquary.service.CooldownService;
 import dev.reliquary.service.DisarmService;
 import dev.reliquary.service.FlightService;
 import dev.reliquary.service.PackServer;
+import dev.reliquary.service.StormMarks;
 import dev.reliquary.service.TimedFlags;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
@@ -43,6 +47,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
     private TimedFlags flags;
     private FlightService flight;
     private BountyService bounties;
+    private StormMarks marks;
+    private StormHudTask hud;
 
     @Override
     public void onEnable() {
@@ -56,6 +62,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
         this.config = ReliquaryConfig.load(getConfig(), getLogger());
         this.bounties = new BountyService(this);
         this.bounties.load();
+        this.marks = new StormMarks(this);
+        this.hud = new StormHudTask(this);
 
         items.register(new Mjolnir(this));
 
@@ -70,7 +78,9 @@ public final class ReliquaryPlugin extends JavaPlugin {
                 + " | mjolnir model=" + config.mjolnir.model
                 + " | resource pack=" + packs.describe()
                 + " | disabled worlds=" + config.disabledWorlds
-                + " | bounties=" + (config.bounties.enabled ? "on" : "off"));
+                + " | bounties=" + (config.bounties.enabled ? "on" : "off")
+                + " | storm marks=" + (config.marks.enabled ? "on" : "off")
+                + " | hud=" + (config.effects.hud ? "on" : "off"));
     }
 
     @Override
@@ -86,6 +96,12 @@ public final class ReliquaryPlugin extends JavaPlugin {
         if (bounties != null) {
             bounties.save(); // contracts were paid for - flush them before the server goes down
         }
+        if (marks != null) {
+            marks.clearAll(); // marks are volatile by design; never leave one half-rendered
+        }
+        if (hud != null) {
+            hud.hideAll(); // a boss bar outlives the plugin otherwise and stays on screen
+        }
     }
 
     private void registerListeners() {
@@ -97,12 +113,17 @@ public final class ReliquaryPlugin extends JavaPlugin {
         manager.registerEvents(new JoinListener(this), this);
         manager.registerEvents(new ControlsListener(this), this);
         manager.registerEvents(new ProtectionListener(this), this);
+        manager.registerEvents(new MarkListener(this), this);
     }
 
     /** Repeating work that must survive a {@code /reliquary reload}, so it is started exactly once. */
     private void startTasks() {
         long auraTicks = Math.max(2L, config.effects.chargedAuraIntervalTicks);
         getServer().getScheduler().runTaskTimer(this, new ChargedAuraTask(this), 20L, auraTicks);
+        // Marks render twice a second: fast enough to read as a spinning ring, slow enough to be free.
+        getServer().getScheduler().runTaskTimer(this, new MarkRenderTask(this), 20L, 10L);
+        getServer().getScheduler().runTaskTimer(this, hud, 40L,
+                Math.max(5L, config.effects.hudIntervalTicks));
         // Expiry sweep: once a minute is plenty for a contract lifetime measured in days.
         getServer().getScheduler().runTaskTimer(this, () -> bounties.expire(), 20L * 30L, 20L * 60L);
     }
@@ -174,6 +195,14 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
     public BountyService bounties() {
         return bounties;
+    }
+
+    public StormMarks marks() {
+        return marks;
+    }
+
+    public StormHudTask hud() {
+        return hud;
     }
 
     /** False in worlds listed under {@code disabled-worlds}. */

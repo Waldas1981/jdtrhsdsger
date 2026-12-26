@@ -1,6 +1,7 @@
 package dev.reliquary.ability;
 
 import dev.reliquary.ReliquaryPlugin;
+import dev.reliquary.service.StormDamage;
 import dev.reliquary.config.ReliquaryConfig;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -136,7 +137,7 @@ public final class HammerThrowTask extends BukkitRunnable {
         plugin.guard().enter();
         try {
             if (settings.damage > 0) {
-                target.damage(settings.damage, thrower);
+                StormDamage.hurt(plugin, thrower, target, settings.damage);
             }
             if (settings.knockback > 0) {
                 target.setVelocity(direction.clone().multiply(settings.knockback).setY(0.25D));

@@ -1,4 +1,4 @@
-# Reliquary 0.7.0 - Mjolnir, ten abilities, bounties
+# Reliquary 0.8.0 - Mjolnir, ten abilities, storm marks, bounties
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
@@ -43,6 +43,10 @@ effects:
   sounds: true
   # Particles per tick behind a thrown hammer (0 turns the trail off, 16 is a comet).
   trail-particles: 3
+  # The boss bar showing Stormcharge and the five inputs worth watching. Cosmetic, never gameplay.
+  hud: true
+  # How often the HUD redraws. 20 = once a second.
+  hud-interval-ticks: 20
   # Sparks crawling over the hammer while it is holding Stormcharge, so the charge state is visible.
   charged-aura: true
   # How often the aura ticks (20 = once a second, 2 = as fast as the server can spare).
@@ -74,6 +78,30 @@ bounties:
   broadcast: true
   # If false, players in a world listed under disabled-worlds cannot be posted as targets.
   allow-in-disabled-worlds: false
+
+# Storm Marks - the hammer's own debuff, not a potion effect and not an enchantment. Every Mjolnir hit
+# marks its target; a marked target takes more damage from the hammer, and a marked death arcs
+# lightning into everything nearby. Nothing in vanilla can express this, which is the point: it cannot
+# be milked off, copied with /effect, or scrubbed by dying.
+storm-marks:
+  enabled: true
+  # Maximum stacks on one target.
+  max-stacks: 3
+  # How long a mark (and all its stacks) survives without being refreshed.
+  duration-ms: 6000
+  # Extra damage per stack, as a fraction: 0.08 = +8% per stack from Mjolnir hits.
+  damage-per-stack: 0.08
+  # Hard ceiling on that bonus, so marks are pressure and not a one-shot.
+  max-multiplier: 1.35
+  # Chain Lightning jumps to marked targets before unmarked ones.
+  chain-preference: true
+  # The discharge: a marked enemy that dies to a player arcs into everything around it.
+  discharge-enabled: true
+  discharge-radius: 4.0
+  # Damage at full stacks; it scales down with fewer stacks and never re-marks, so it cannot cascade.
+  discharge-damage: 3.0
+  # Stormcharge granted to the killer per discharge (0 disables the reward).
+  discharge-charge: 1
 
 items:
   mjolnir:

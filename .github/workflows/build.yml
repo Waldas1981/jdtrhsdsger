@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.7\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.8\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -83,7 +83,12 @@ jobs:
           unzip -l "$JAR" | grep -q 'dev/reliquary/bounty/Bounty.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/command/BountyCommand.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/ChargedAuraTask.class'
-          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 26
+          unzip -l "$JAR" | grep -q 'dev/reliquary/service/StormMarks.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/service/StormDamage.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/StormHudTask.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/MarkRenderTask.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/listener/MarkListener.class'
+          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 30
           unzip -l "$JAR" | grep -q 'pack/Reliquary-ResourcePack.zip'
 
           # The bounty board has its own command and its own permission set; a player who cannot
@@ -98,6 +103,9 @@ jobs:
           unzip -p "$JAR" config.yml > /tmp/packaged-config.yml
           grep -q '^bounties:' /tmp/packaged-config.yml
           grep -q 'charged-aura: true' /tmp/packaged-config.yml
+          grep -q '^storm-marks:' /tmp/packaged-config.yml
+          grep -q '^  damage-per-stack:' /tmp/packaged-config.yml
+          grep -q '^  hud: true' /tmp/packaged-config.yml
           echo "jar contents verified"
 
           # The pack is inside the jar now, so "built in" is a fact CI checks, not a claim: the
@@ -186,15 +194,15 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.7.0
-          name: Reliquary v0.7.0 — bounties, storm aura, the supplied hammer
+          tag_name: v0.8.0
+          name: Reliquary v0.8.0 — Storm Marks, storm HUD, bounties
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.7.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.8.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
             compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
@@ -202,7 +210,7 @@ jobs:
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.7.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            1. Put `Reliquary-0.8.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `plugins/Reliquary/config.yml`.
             3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
                HTTP server (default port 8123) and offers it to players when they join.
@@ -227,7 +235,21 @@ jobs:
             - **Drawn sprites** — the flat `reliquary:mjolnir` / `mjolnir_hd` variants are pixel art
               now, not a downscaled render
 
-            ## New in 0.7.0 — bounties
+            ## New in 0.8.0 — Storm Marks (custom, not vanilla)
+            - **Storm Marks**: the hammer's own debuff. Every hit marks the target; marked targets take
+              +8% hammer damage per stack (3 stacks, capped at 1.35x). Nothing vanilla can express it -
+              it is not a potion effect, not an enchantment, cannot be milked off or copied with
+              `/effect`. Rendered as a rotating spark ring over the target, one spark per stack.
+            - **Discharge**: a marked enemy that dies to a player arcs lightning into everything within
+              4 blocks and refunds Stormcharge to the killer. It cannot cascade (discharge damage never
+              re-marks) and needs a player killer.
+            - **Chain Lightning now hunts marks**: it jumps to marked targets before unmarked ones.
+            - **Storm HUD**: a boss bar, only while the hammer is in hand, showing Stormcharge and the
+              readiness of RMB / S+RMB / S+Q / F / AIR+S. Cosmetic, gone the instant the hammer is not.
+            - Every point of Reliquary damage now goes through one `StormDamage` door, so the mark
+              multiplier cannot be forgotten at one of seven call sites.
+
+            ## 0.7.0 — bounties
             - `/bounty place <player> <levels>` — the levels leave the poster immediately and go to
               whoever lands the killing blow, so the board can never create currency
             - `/bounty`, `/bounty info <player>`, `/bounty mine`, `/bounty cancel <id>`

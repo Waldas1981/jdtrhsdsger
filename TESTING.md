@@ -170,6 +170,29 @@ player state, so test them on a throwaway account first.
 | `reliquary.bounty.exempt` on a player, then place on them | refused |
 | Hand-edit a broken entry into `bounties.yml` and restart | warning names how many entries were skipped, the rest load |
 
+## 2g. Storm Marks and the HUD
+
+| Test | Expected |
+|---|---|
+| Hit a mob once with Mjolnir | one spark appears above it; a second ring spark appears on the second hit, a third on the third |
+| Hit it a 4th and 5th time | the ring stays at 3 sparks (cap) and the mark duration refreshes |
+| Compare damage on hit 1 vs hit 3 | the third hit is clearly bigger (+16% at 2 stacks before it lands) |
+| Wait `duration-ms` | the ring disappears and the damage bonus is gone |
+| Kill a marked mob with 3 other mobs nearby | an arc jumps to each, they take damage, the killer's action bar says the mark discharged and Stormcharge went up |
+| Kill 3 marked mobs with the same discharge | no infinite cascade - discharge damage never applies new marks |
+| Kill a marked mob with a non-player (fall, lava, another mob) | no discharge, no charge |
+| Kill a marked mob in a `disabled-worlds` world | no discharge |
+| Stand in a group with Chain Lightning, mark one mob | the chain hits the marked mob first even if another is nearer |
+| `storm-marks.enabled: false` | no marks, no rings, no discharge; hammer damage unchanged |
+| `storm-marks.damage-per-stack: 0.02` and 3 stacks | the bonus is small but still applied |
+| Hold the hammer | the HUD bar appears with Stormcharge and five inputs |
+| Use an ability | that input flips to a red countdown, then back to a green tick |
+| Swap to another item | the bar disappears immediately |
+| Quit with the bar up and rejoin | no stale bar |
+| `/reload` (or plugin restart) with the bar up | the bar is removed, not left on screen |
+| `effects.hud: false` | no bar, everything else unchanged |
+| `/reliquary debug` with a marked mob nearby | prints `marks: 1 | ZOMBIE x2 (...ms)` |
+
 ## 2f. Charged aura and the model
 
 | Test | Expected |

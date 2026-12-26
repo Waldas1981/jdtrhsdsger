@@ -1,6 +1,7 @@
 package dev.reliquary.ability;
 
 import dev.reliquary.ReliquaryPlugin;
+import dev.reliquary.service.StormDamage;
 import dev.reliquary.config.ReliquaryConfig;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -90,7 +91,7 @@ public final class StormDiveTask extends BukkitRunnable {
         plugin.guard().enter();
         try {
             for (LivingEntity living : StormArcs.nearby(centre, settings.radius, player)) {
-                living.damage(settings.damage, player);
+                StormDamage.hurt(plugin, player, living, settings.damage);
             }
             StormArcs.shockwave(centre, settings.radius, settings.knockback, player);
         } finally {

@@ -55,6 +55,10 @@ public final class CombatListener implements Listener {
             return;
         }
 
+        // Every landed swing marks the target. Applied after the damage above so the hit that
+        // applies a mark does not also benefit from it - otherwise the ramp would start at stack 1.
+        plugin.marks().apply(victim, attacker.getUniqueId());
+
         mjolnir.addCharge(attacker, stack, victim);
         // addCharge mutates the stack's data; write it back so the client sees the new charges
         attacker.getInventory().setItemInMainHand(stack);
