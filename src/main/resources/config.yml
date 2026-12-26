@@ -1,4 +1,4 @@
-# Reliquary 0.12.0 - Mjolnir plus a 60-item set (10 archetypes x 6 aspects) from items.yml
+# Reliquary 0.13.0 - Mjolnir plus 60 items with 60 unique shapes (items.yml)
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).

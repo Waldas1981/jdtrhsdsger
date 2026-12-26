@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.12\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.13\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -130,7 +130,7 @@ jobs:
           # stop shipping.
           unzip -p "$JAR" items.yml > /tmp/packaged-items.yml
           python3 - <<'EOF'
-          import pathlib, yaml
+          import json, pathlib, yaml
 
           items = yaml.safe_load(pathlib.Path('/tmp/packaged-items.yml').read_text())['items']
           assert len(items) >= 60, f'only {len(items)} items in items.yml'
@@ -149,7 +149,19 @@ jobs:
           assert not missing, f'items point at models that do not exist: {sorted(set(missing))}'
           names = [row['name'] for row in items.values()]
           assert len(set(names)) == len(names), 'two items share a display name'
-          print(f'item set verified: {len(items)} items, {len(set(names))} unique names')
+
+          # Every item must have its own geometry. "60 items" would be a weak claim if six of them
+          # shared a mesh in six colours, so the shape of each model file is compared here.
+          geoms = {}
+          for item_id, row in items.items():
+              name = row['model'].split(':', 1)[1]
+              model = json.loads((models / f'{name}.json').read_text())
+              geo = tuple((tuple(e['from']), tuple(e['to'])) for e in model['elements'])
+              assert len(geo) >= 6, f'{item_id} has only {len(geo)} elements'
+              assert geo not in geoms, f'{item_id} has the same geometry as {geoms[geo]}'
+              geoms[geo] = item_id
+          print(f'item set verified: {len(items)} items, {len(set(names))} unique names, '
+                f'{len(geoms)} unique geometries')
           EOF
           echo "jar contents verified"
 
@@ -250,198 +262,56 @@ jobs:
           fail_on_unmatched_files: true
           files: dist/Reliquary-ResourcePack.zip
           body: |
-            **Reliquary v0.12.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.13.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
-            Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real compilation
-            against `io.papermc.paper:paper-api:26.3.build.278-stable` on Temurin JDK 25.
+            Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`: a real compilation against
+            `io.papermc.paper:paper-api:26.3.build.278-stable` on Temurin JDK 25.
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.12.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
-            2. Start the server once to generate `plugins/Reliquary/config.yml` and `plugins/Reliquary/items.yml`.
-            3. That is it. The resource pack lives **inside the jar** and `resource-pack.url` already points at
-               the rolling `pack` release asset, so clients fetch a URL that never goes stale and no player
-               installs anything by hand.
+            1. Put `Reliquary-0.13.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            2. Start the server once to generate `config.yml` and `items.yml`.
+            3. That is it: the resource pack is inside the jar and `resource-pack.url` points at the rolling
+               `pack` release asset, so clients fetch a permanent URL and nobody installs anything by hand.
 
-            ## New in 0.12.0 — sixty items
+            ## New in 0.13.0 — every shape is its own
 
-            Mjolnir is still item #1 and still the only bespoke one. Beside it there is now a **60-item set**,
-            generated as a matrix rather than hand-modelled one by one:
+            60 items, **60 unique geometries**. CI parses all sixty model files and fails the build if any two
+            of them share a mesh, so "sixty items" is checked rather than claimed.
 
-            | | storm | ember | void | verdant | frost | gilded |
-            |---|---|---|---|---|---|---|
-            | sword, greatsword, dagger, greataxe, spear, staff, scythe, bow, shield, orb | 10 items | 10 | 10 | 10 | 10 | 10 |
+            Six structural motifs, applied per archetype through named roles (`tip`, `blade`, `plate`, `shell`,
+            `limb`, `guard`, `gem`) instead of hardcoded coordinates:
 
-            Every item has its own 3D model, its own atlas palette, its own name and its own numbers. Six
-            aspects are six materials — electric steel and cyan trim for storm, molten orange for ember, violet
-            for void, living green for verdant, pale ice for frost, gold for gilded — so the set does not read
-            as one sword recoloured six times.
+            | Aspect | Structural language |
+            |---|---|
+            | storm | every tip forks into two prongs with sparking gems above it; shields split into strips; the orb opens into a cage |
+            | ember | blades widen and grow sawtooth teeth; shield rims sprout spikes; a glowing vent sits at the throat |
+            | void | points curl away from the spine; shields crack into two slid halves; the orb fractures and drifts apart; shards hang in the air |
+            | verdant | blades rebuild as tapering leaf slabs with thorns on the slab that carries them, plus vine wraps on the grip |
+            | frost | crystallographic steps: four graduated facets per end, icicles under the guard, a faceted collar |
+            | gilded | widened guards with finials, medallions, pommel rings and a crown of studs floating over the head |
 
-            - **Five ability behaviours**, parameters per item: `bolt` (aimed strike with chain hops), `burst`
-              (self-centred nova), `rush` (charged dash), `leech` (strike and heal), `zone` (lingering field).
-            - **Everything is data**: `items.yml` (written to the plugin folder on first start) carries material,
-              name, lore, model, rarity, ability, damage, radius, cooldown and melee bonus. Rebalance the set
-              without a recompile, then `/reliquary reload`.
-            - **`/reliquary give <player> <id>`** hands out any of them; `/reliquary info` lists every id.
-            - All set damage goes through the same `StormDamage` path as the hammer, so Storm Marks, floating
-              damage numbers and the discharge behave identically whatever you are holding.
-            - Permissions per item: `reliquary.item.<id>`. Cooldowns are stored on the stack and survive relog.
+            On top of that, every item gets its own proportion jitter, so the sixty are not six motifs stamped
+            onto ten shapes: element counts vary per item, and no two models share a silhouette.
 
-            ## The hammer (0.5.0 → 0.11.0)
-            - **Ten abilities, ten bindings** — LMB Stormcharge, RMB Throw, Sneak+RMB Stormcall, Sprint+RMB
-              Leap, Sneak+LMB Slam, F Skyward, Sneak+F Dash, Q Ward, Sneak+Q Chain, Sneak-in-air Dive. Each has
-              its own permission, cooldown and config block.
-            - **256x256 material atlas (64 px per material)** with a bevel depth that scales with the tile, and
-              brightness lifted per material so the navy plate is legible in a cave.
-            - **The pack is built in** — embedded in the jar, referenced by permanent URL, offered on join, and
-              `/reliquary doctor` proves from inside the server what each client did with it.
+            ## The set
+            - Ten archetypes × six aspects, each with its own name, rarity, damage, radius, cooldown and lore.
+            - Five ability behaviours, parameters per item: `bolt`, `burst`, `rush`, `leech`, `zone`.
+            - **Everything is data**: `plugins/Reliquary/items.yml` drives the whole set; `/reliquary reload`
+              re-reads it. Permissions: `reliquary.item.<id>` or `reliquary.item.set`.
+            - All set damage runs through the same `StormDamage` path as the hammer, so Storm Marks, damage
+              numbers and the discharge behave identically whatever you are holding.
 
-            ## 0.11.0 — the fix that mattered
-            The model was shipped **upside down** for three releases: the supplied GLB is authored head-down and
-            the preview tool had its Y axis inverted, so the docs agreed with the bug. Item model space is Y-up
-            (`item/handheld` rotates +Y toward the tool tip); the pipeline now mirrors the hammer, the previewer
-            renders the axis the game uses, and every item in the set is built Y-up from the start.
+            ## The hammer (still item #1)
+            - **Ten abilities, ten bindings**, each with its own permission, cooldown and config block.
+            - **256×256 material atlas (64 px per material)**, bevel depth scaled to the tile, per-material
+              brightness lift so the navy plate is legible in a cave.
+            - `/reliquary doctor` proves from inside the server that the pack exists, that the model id is in the
+              packaged zip, what URL clients get, and what each online client did with it.
+            - **Fixed in 0.11.0**: the hammer had shipped upside down. Item model space is Y-up and the preview
+              tool had its Y axis inverted, so the docs agreed with the bug. The pipeline now mirrors the
+              GLB-derived hammer and renders the axis the game uses.
 
             `api-version: '26.3'` is a minimum, so this jar also loads on 26.4 / 26.4.1 servers.
-            Resource pack format 97.1 (Minecraft 26.3), declared up to 104 so 26.4 clients accept it too.
+            Resource pack format 97.1 (Minecraft 26.3), declared up to 104 so 26.4 clients accept it.
             The jar has still not been started on a real server — `TESTING.md` lists exactly what to check first.
-      - name: Publish
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v0.12.0
-          name: Reliquary v0.12.0 — sixty items, six aspects, one matrix
-          prerelease: true
-          fail_on_unmatched_files: true
-          files: |
-            dist/*.jar
-            dist/*.zip
-          body: |
-            **Reliquary v0.11.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
-
-            Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
-            compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
-            the newest STABLE 26.3 build) on Temurin JDK 25.
-            It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
-
-            ## Install
-            1. Put `Reliquary-0.11.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
-            2. Start the server once to generate `plugins/Reliquary/config.yml`.
-            3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
-               HTTP server (default port 8123) and offers it to players when they join.
-
-            The zip attached below is that same embedded pack, for players who would rather install it
-            by hand, or for hosts that only expose one port (in which case put it on any https host and
-            set `resource-pack.url`).
-
-            ## Notes
-            - `/reliquary pack` prints the url clients are given and re-sends the pack to a player.
-            - If your host only forwards the Minecraft port, either `require-resource-pack` in
-              `server.properties` with a https `resource-pack.url`, or set
-              `items.mjolnir.model: ''` so the hammer just looks like a vanilla mace.
-
-            ## What's in it
-            - **Ten abilities, ten bindings** — see the table below; every one has its own
-              permission (`reliquary.item.mjolnir.<name>`), cooldown and config block
-            - **The pack is built in** — embedded in the jar, served by the plugin, offered on join
-            - **Textured and lit** — 32x32 material atlas (brushed metal, grain, gold studs, a gem
-              with a real glowing core), brightness lifted per material so the navy plate is legible
-              in a cave, and 2 px bevels with rim light on every face
-            - **Drawn sprites** — the flat `reliquary:mjolnir` / `mjolnir_hd` variants are pixel art
-              now, not a downscaled render
-
-            ## New in 0.11.0 — four times the texel density
-
-            The material atlas went from 128x128 (32 px per material) to **256x256 (64 px per
-            material)**. The hammer fills a third of a first-person screen, so 32 px tiles were being
-            magnified ~4x by the client and every bevel was a fat smear. The bevel depth now scales
-            with the tile (a 16th of it), so detail grows with resolution instead of flattening.
-            `validate_resourcepack.py` fails the build if an atlas drops below 256x256 again.
-
-            ## 0.10.0 — the resource pack finally arrives
-
-            The 0.9 and earlier builds offered the pack from a small HTTP server inside the plugin on
-            port 8123. On a managed host (one exposed port) clients can never reach that port, so the
-            client downloaded nothing and **every custom item rendered as a missing model**. That looks
-            like a broken texture; it was a delivery bug.
-
-            - `resource-pack.url` now defaults to a **rolling release asset with a permanent URL**:
-              `releases/download/pack/Reliquary-ResourcePack.zip`. It is overwritten on every build, so
-              the URL never goes stale and nothing has to be uploaded by hand.
-            - The built-in HTTP server is still there for self-hosted boxes: clear `url` and set
-              `resource-pack.embedded.enabled: true`.
-            - **`/reliquary doctor`** proves, from inside the server, that the pack exists, that the
-              configured model id is really inside the packaged zip, what URL is being handed out, that
-              the URL answers, and what each online client did with it (`successfully_loaded`,
-              `failed_download`, `declined`...).
-
-            Run `/reliquary doctor` first. If a player still sees a black item, its output names the
-            cause in one line.
-
-            ## 0.9.0 — display-entity VFX (still only a plugin, no client mod)
-
-            Nothing here needs a mod, a shader or a datapack. It is all Paper API + the bundled pack:
-
-            - **Ghost hammers** — spectral copies of Mjölnir orbit you while it holds Stormcharge, one
-              per charge, fullbright so they show in an unlit cave. They are `ItemDisplay` entities
-              driven by `transformation` + `teleport_duration`, so the client interpolates the motion
-              from 10 updates a second.
-            - **Damage numbers** — floating `TextDisplay` numbers over every hammer hit; white with a
-              `x3` stack count when the target is Storm Marked. Hard-capped at 48 on screen, one shared
-              task, removed after 16 ticks.
-            - **Composite particles** — a `ParticleFX` layer: dust helixes and tori with
-              `DUST_COLOR_TRANSITION`, a telegraph dome, and impact shards using `Particle.ITEM` so the
-              hammer shatters into pieces of *its own texture*. Everything scales with
-              `effects.fx-density`.
-            - Every display entity is non-persistent, silent, gravity-free, brightness-overridden and
-              removed on quit, swap, charge loss and `onDisable` — a leaked one is an invisible entity
-              that stays in the world forever.
-
-            ## 0.8.0 — Storm Marks (custom, not vanilla)
-            - **Storm Marks**: the hammer's own debuff. Every hit marks the target; marked targets take
-              +8% hammer damage per stack (3 stacks, capped at 1.35x). Nothing vanilla can express it -
-              it is not a potion effect, not an enchantment, cannot be milked off or copied with
-              `/effect`. Rendered as a rotating spark ring over the target, one spark per stack.
-            - **Discharge**: a marked enemy that dies to a player arcs lightning into everything within
-              4 blocks and refunds Stormcharge to the killer. It cannot cascade (discharge damage never
-              re-marks) and needs a player killer.
-            - **Chain Lightning now hunts marks**: it jumps to marked targets before unmarked ones.
-            - **Storm HUD**: a boss bar, only while the hammer is in hand, showing Stormcharge and the
-              readiness of RMB / S+RMB / S+Q / F / AIR+S. Cosmetic, gone the instant the hammer is not.
-            - Every point of Reliquary damage now goes through one `StormDamage` door, so the mark
-              multiplier cannot be forgotten at one of seven call sites.
-
-            ## 0.7.0 — bounties
-            - `/bounty place <player> <levels>` — the levels leave the poster immediately and go to
-              whoever lands the killing blow, so the board can never create currency
-            - `/bounty`, `/bounty info <player>`, `/bounty mine`, `/bounty cancel <id>`
-            - persists to `plugins/Reliquary/bounties.yml`, survives restarts and `/reload`
-            - expiry (a real sink), per-player cap, cooldown, target exemption permission
-            - a kill with Mjölnir in hand is announced as a storm claim, with lightning on the corpse
-            - **Charged aura** — the hammer crackles while it holds Stormcharge, harder as it fills
-            - `tools/verify_glb_source.py` runs in CI and re-parses `minecraft-hammer.glb` to prove the
-              shipped 3D model is still the supplied model (uniform scale, geometry complete)
-            - **Particles** — spark trail on the throw, storm swirl on activation, two-ring
-              telegraph plus a lightning column and impact ring on Stormcall, spark ring on
-              Stormcharge (all switchable via `effects.particles`)
-            - **Mjölnir** — mace-based relic rendering the 3D model generated from `minecraft-hammer.glb`
-            | Input | Ability | What it does |
-            |---|---|---|
-            | Left-click | Stormcharge | hits stack to 3, then lightning + AoE |
-            | Right-click | Hammer Throw | 20-block throw, 6 dmg, returns, 3 s disarm |
-            | Sneak + right-click | Stormcall | telegraphed strike, needs open sky |
-            | Sprint + right-click | Ride the Storm | long leap, no fall damage |
-            | Sneak + left-click | Ground Slam | shockwave damage + knockback |
-            | F | Skyward | 6 s of real flight, auto-revoked |
-            | Sneak + F | Thunder Dash | blink forward with i-frames |
-            | Q | Storm Ward | -65% incoming damage for 5 s |
-            | Sneak + Q | Chain Lightning | arcs through up to 3 enemies |
-            | Sneak in mid-air | Storm Dive | meteor dive, explosion on impact |
-            ` /reliquary controls` lists the bindings, `/reliquary abilities` lists each ability with
-            its numbers and current cooldown.
-            - **Worthy** pickup rules with a 60 s claim window after the owner dies
-            - cooldowns persist across relog (stored on the item)
-
-            `api-version: '26.3'` is a minimum, so this jar also loads on 26.4 / 26.4.1 servers.
-            Resource pack format 97.1 (Minecraft 26.3), declared up to 104 so 26.4 clients accept it too.
-            The jar has still not been started on a real server — `TESTING.md` lists exactly what to
-            check first.

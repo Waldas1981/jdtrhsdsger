@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.12.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.12.0)**
+**[Reliquary v0.13.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.13.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.12.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.13.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.12 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.13 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## Item is black / missing model? Run `/reliquary doctor`
@@ -66,7 +66,7 @@ Clear `resource-pack.url` and set `resource-pack.embedded.enabled: true`.
 | `tools/validate_plugin.py` | Static checks: permissions declared, config paths real, imports clean, no `System.out`, package layout |
 | `tools/build_resourcepack.py` | Zips `resourcepack/` with `pack.mcmeta` at the archive root (the Gradle `packZip` task does the same thing for the jar) |
 | `tools/texture_atlas.py` | Re-textures the 3D model: classifies every face colour into a material, paints a 64×64 pixel-art tile per material (brushed streaks, 2 px bevels, rim light, glowing gem) and remaps each face's UV onto it. Reads its colours from `tools/baseline/`, never from its own output, so running it twice changes nothing |
-| `tools/build_item_models.py` | Generates the **60-item set**: ten archetype shapes × six aspect palettes → 60 models, 6 atlases, 60 item definitions and `items.yml`. Re-run after editing a shape or a colour |
+| `tools/build_item_models.py` | Generates the **60-item set**: ten role-tagged archetype shapes → six structural motifs (fork/jag/hook/leaf/facet/crown) → per-item jitter → 60 distinct models, 6 atlases, 60 item definitions and `items.yml`. Re-run after editing a shape, a motif or a colour |
 | `tools/build_sprites.py` | Draws the flat `mjolnir` (16 px) and `mjolnir_hd` (32 px) sprites as pixel art - shapes, then an outline pass, then a clean 2× projection |
 | `tools/preview_item_model.py --detail N` | Renders a model with per-texel subdivision, so texture detail is visible without launching the game |
 | `minecraft-hammer.glb` | The source 3D model for Mjölnir |
@@ -126,9 +126,24 @@ each with its own 3D model, atlas palette, name and numbers.
 
 *Every one of the sixty, rendered from its actual model file by `tools/preview_item_model.py`.*
 
-Six aspects are six **materials**, not six tints: electric steel with cyan trim, molten orange,
-violet with pale highlights, living green, pale ice with white trim, and gold. Trim takes the
-aspect's own element colour, so nothing here reads as one sword recoloured six times.
+**60 items, 60 unique geometries.** CI parses all sixty model files and fails the build if any two
+share a mesh, so this is checked rather than claimed.
+
+Six aspects are six **materials** — electric steel with cyan trim, molten orange, violet, living
+green, pale ice, gold — and six **structural languages**, applied to every archetype through named
+roles (`tip`, `blade`, `plate`, `shell`, `limb`, `guard`, `gem`) rather than hardcoded coordinates:
+
+| Aspect | What it does to a shape |
+|---|---|
+| storm | forks every tip into two prongs with sparks above; splits shields into strips; opens the orb into a cage |
+| ember | widens blades and grows sawtooth teeth; spikes shield rims; a glowing vent at the throat |
+| void | curls points off the spine; cracks shields into two slid halves; fractures the orb; shards hang in the air |
+| verdant | rebuilds blades as tapering leaf slabs, thorns on the slab that carries them, vine wraps on the grip |
+| frost | crystallographic steps — four graduated facets per end, icicles under the guard, faceted collar |
+| gilded | widened guards with finials, medallions, pommel rings, a crown of studs over the head |
+
+Each item also gets its own proportion jitter, so the sixty are not six motifs stamped onto ten
+shapes: element counts differ per item and no two silhouettes match.
 
 | Behaviour | What it does |
 |---|---|

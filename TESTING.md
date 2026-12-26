@@ -192,7 +192,10 @@ player state, so test them on a throwaway account first.
 | `/reliquary info` | `Items (61): mjolnir, sword_storm, sword_ember, ...` - the hammer plus sixty |
 | `/reliquary give <you> sword_storm` | a sabre in hand with the **storm** palette: blue-grey blade, cyan trim, cyan gem, dark navy grip |
 | Same for `sword_frost` / `greataxe_ember` / `orb_gilded` | visibly different **materials**, not one blade in four tints: ice-blue with white trim, molten orange, gold |
-| Every one of the sixty in hand, one after another | 60 distinct 3D silhouettes/palettes, none rendering as a missing model or a flat vanilla item |
+| Every one of the sixty in hand, one after another | 60 **distinct silhouettes**, none rendering as a missing model or a flat vanilla item. Compare the six swords side by side: storm forked, ember jagged, void hooked, verdant leafed, frost faceted, gilded crowned |
+| The six bows in a row | all six read as bows, not as ladders: two limb clusters per bow, string meeting both tips |
+| The six shields in a row | storm split into strips, ember plated with rim spikes, void cracked into two halves, verdant stepped leaf plates, frost faceted, gilded framed with a boss |
+| Guess which aspect an item is from its shape alone, with the colour ignored | doable for every one — if not, the motif needs work, not the palette |
 | Right-click with each of the five behaviours (`bolt`, `burst`, `rush`, `leech`, `zone`) | bolt hits/chains what you look at; burst novas around you; rush launches you and damages on the way; leech hits and heals you; zone leaves a field that pulses three times |
 | Cast, then check the action bar | `Bolt in 3.9s` counting down; casting again before it ends does nothing |
 | Relog mid-cooldown | cooldown is still there (it is stored on the item stack, not in memory) |
