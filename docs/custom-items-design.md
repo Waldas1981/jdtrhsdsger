@@ -2,7 +2,7 @@
 
 **Working title:** `Reliquary` (plugin id `reliquary`) — a custom-item + bounty system for a survival multiplayer (SMP) server.
 **Target:** Minecraft Java **26.4 / 26.4.1** ("Deep Freeze"), Paper, **Java 25**.
-**Status of this document:** design only. No code has been written yet. Numbers below are *starting* balance values, all config-driven so they can be tuned after playtests.
+**Status of this document:** design + first art assets. No plugin code yet; Mjölnir's resource pack assets exist (§10). Numbers below are *starting* balance values, all config-driven so they can be tuned after playtests.
 
 ---
 
@@ -84,7 +84,7 @@ Tier = how hard it is to obtain, not just how strong. `T0` craftable by anyone, 
 |---|---|---|---|---|---|
 | **Rimecleaver** *(26.4 hero item)* | Netherite sword, attack speed 1.2, dmg 10 | Hit: **Freezing 3 s**; +15% dmg to already-frozen targets ("shatter") | **Glacial Fracture** — 5-block cone: Freezing 6 s, lays 5 temporary brittle-ice patches that revert after 8 s, 2 dmg to anyone standing on them | 20 s + 60 Focus | Leather boots hard-counter it; fire cancels Freezing; don't fight it standing still |
 | **Cinderwake Falchion** | Netherite sword | **Heat** 0–100 (+12/hit, −4/s): up to +25% damage | **Eruption** — needs Heat ≥60, consumes all: 4-block AoE, 6 dmg + fire 4 s; at full Heat you take 2 ♥ self-burn | 18 s | Bait the Eruption, then punish the self-burn; water |
-| **Thunderclap Maul** | Netherite axe, low speed, dmg 11 | Every 3rd hit: shockwave, knockback only, **no damage** | **Skyfall** — leap and slam: AoE knock-up + Slow I 1 s | 14 s | Shields block it; it deals no direct damage, so it's setup, not a win button |
+| **Mjölnir** *(Thor relic — full spec in §10)* | Mace | **Stormcharge** (3 stacks → lightning on hit), **Worthy** (only the owner may lift it) | **Hammer Throw** / **Stormcall** | 7 s / 20 s + 60 Focus | Shields, roofs (Stormcall needs open sky), and the 3 s disarmed window after a throw |
 | **Voidmark Daggers** | Iron sword, attack speed 2.4, dmg 4.5 | **Backstab:** +40% damage within a 120° rear arc | **Phase Step** — 8-block blink, costs 2 ♥ | 20 s | Costs health, can't blink into protected claims, loud + particle trail |
 | **Black Ice Crown** | Netherite helmet | **Immune to Freezing**; attackers get Slowness I 1 s (once per 3 s) | — | — | Take **+20% fire damage**; fire users hard-counter it |
 
@@ -104,7 +104,7 @@ Tier = how hard it is to obtain, not just how strong. `T0` craftable by anyone, 
 
 ### v2 candidates (designed, deliberately deferred)
 
-Manacles (root on a wanted player — strongest griefing/anti-fun risk, needs careful test), Beacon Sigil (rally point), Echo Stone (recall, needs combat-tag + claim checks), Set bonuses (2-piece frost/fire sets), Bounty-seeded loot tables.
+Thunderclap Maul (shockwave/knock-up hammer — Mjölnir now owns the hammer slot), Manacles (root on a wanted player — strongest griefing/anti-fun risk, needs careful test), Beacon Sigil (rally point), Echo Stone (recall, needs combat-tag + claim checks), Set bonuses (2-piece frost/fire sets), Bounty-seeded loot tables.
 
 ---
 
@@ -154,7 +154,7 @@ Manacles (root on a wanted player — strongest griefing/anti-fun risk, needs ca
 2. **v0.2 — Ability engine:** triggers, cooldowns, Focus HUD, rate limits, world/region guards; Bulwark Aegis + Grappleline.
 3. **v0.3 — Bounty core:** storage (SQLite/MySQL), `/bounty`, board GUI, escalation, claims, anti-farm, Compass hooks.
 4. **v0.4 — Progression & bosses:** Attunement, T2 items, Frostmaw mini-boss in Ice Caves (buff-equipped Frostbite with scripted phases; drops Ice Balls + Rimecleaver fragment).
-5. **v0.5 — Identity:** optional resource pack (format 104.0) with 16×16 sprites + `ITEM_MODEL` models, served by the plugin, versioned and bypassable.
+5. **v0.5 — Identity:** resource pack (format 104) with 16×16 sprites + `ITEM_MODEL` models, served by the plugin, versioned and bypassable. **Mjölnir art is already done (§10).**
 6. **v1.0 — Hardening:** full exploit test matrix, performance profiling (tick timings), docs (install, permissions, config, troubleshooting), security report.
 
 ---
@@ -169,6 +169,100 @@ Manacles (root on a wanted player — strongest griefing/anti-fun risk, needs ca
 
 ---
 
-## 9. Honest testing statement
+## 10. Mjölnir — the Thor relic (T3) *and* how the 3D model is delivered
+
+### 10.1 What the item is
+
+| Field | Value |
+|---|---|
+| Base item | `minecraft:mace` — the mace already has a fall-smash, which is exactly the weight a hammer should have |
+| Rarity / tier | T3 Relic, one per season, server-wide broadcast when it is found or claimed |
+| Attack | Mace defaults, −10% attack speed, no extra flat damage (power comes from abilities, not numbers) |
+| Visual | `item_model = reliquary:mjolnir` (flat 16×16) or `reliquary:mjolnir_3d` (true 3D cuboid model) |
+| Acquisition | Frostmaw (Ice Cave mini-boss) drop on the *third* kill of the season — deliberately a grind, one hammer only |
+
+**Passive — Stormcharge.** Every landed hit adds a charge (max 3, decays after 8 s). At 3 charges the next hit
+draws a real `World#strikeLightningEffect` on the victim plus 2 damage in a 2-block radius. No fire is placed:
+`strikeLightningEffect` is visual-only, so the hammer cannot burn a base down by accident.
+
+**Passive — Worthy.** The first player to pick Mjölnir up becomes its owner (stored on the item). Anyone else
+holding it takes Slowness I, cannot trigger abilities, and cannot pick it up from the ground. On the owner's death
+the hammer drops normally, keeps a 60 s "unclaimed" window where nobody can take it, then the next player to grab it
+becomes the new owner — the Thor rule, without a hard-coded permanent lock.
+
+**Active — Hammer Throw** (right-click, 7 s, no Focus). Throws the hammer up to 20 blocks for 6 damage + knockback,
+then it flies back. Implementation: a server-side `ItemDisplay` entity carrying the hammer item (visible to every
+client with no mods, unlike packets), ray-traced in 1-tick steps. It returns to the owner's hand after 1.2 s or on
+impact. While it is away you are **disarmed for 3 s** — that window is the entire counterplay.
+
+**Active — Stormcall** (sneak + right-click, 20 s + 60 Focus). After a 1 s particle telegraph, lightning strikes a
+targeted point within 24 blocks. Requires **open sky above the point** (block trace from y+256 down; any roof cancels
+it), so it is a field weapon and not a base-wrecking tool. Damage: 5 to mobs, 3 to players, Slowness II for 1 s, no
+fire. Mobs and blocks are untouched by the bolt unless they are in the 2-block damage radius.
+
+**Counterplay summary.** Shields stop the throw; roofs stop Stormcall; the telegraph is visible and the strike point
+is fixed once cast; the disarmed window is punishable; the mace's own smash attack needs a fall. And because real
+lightning ignites, **Mjölnir is the natural counter to Rimecleaver** — fire cancels Freezing.
+
+### 10.2 Why the `.glb` could not simply be dropped in
+
+Vanilla Java Edition **cannot load glTF/`.glb` models** — items render from either a flat texture or a JSON model
+made of cuboid `elements`, and there is no file path in the game that reads `.glb`, `.obj` or `.fbx`. That is a hard
+engine limitation, not a choice. `minecraft-hammer.glb` therefore stays in the repo as the **source of truth**, and
+two real Minecraft deliverables are generated from it:
+
+1. **Inventory sprite** (`mjolnir`, 16×16) — the model is rasterised offline in an orthographic 3/4 view with
+   nearest-neighbour atlas sampling, then reduced to pixel art per material (steel → navy ramp, gold, wood, gem) with
+   a darkened rim, so it reads at Minecraft's real item size.
+2. **True 3D item model** (`mjolnir_3d`) — every box in the GLB is extracted (43 cuboids), converted to Minecraft
+   model space and written as a JSON model with per-face uvs from the GLB's own atlas. This is the closest vanilla
+   gets to a real 3D hammer: it has genuine depth in the hand, in item frames and on the ground.
+
+Both are regenerated from the GLB by committed tooling — nothing was hand-painted or eyeballed:
+
+```
+tools/glb_to_item_model.py   minecraft-hammer.glb -> JSON cuboid model + atlas PNG
+tools/navy_atlas.py          steel atlas -> Reliquary navy atlas
+tools/preview_item_model.py  renders a JSON model to a PNG (offline QA, no game needed)
+tools/validate_resourcepack.py  checks pack.mcmeta, item definitions, models, textures
+```
+
+### 10.3 Resource pack layout (`resourcepack/`, format 104)
+
+```
+resourcepack/
+├── pack.mcmeta                                  {"pack_format":104,"min_format":104,"max_format":104}
+├── pack.png
+└── assets/reliquary/
+    ├── items/        mjolnir.json · mjolnir_hd.json · mjolnir_3d.json · mjolnir_3d_steel.json
+    ├── models/item/  mjolnir.json (item/handheld) · mjolnir_hd.json · mjolnir_3d.json (43 elements) · mjolnir_3d_steel.json
+    └── textures/item/ mjolnir.png (16×16) · mjolnir_hd.png (32×32) · mjolnir_atlas.png · mjolnir_atlas_steel.png
+```
+
+Pick the look with the item component — no plugin rebuild needed:
+
+```
+/give @s minecraft:mace[minecraft:item_model="reliquary:mjolnir"]      # flat
+/give @s minecraft:mace[minecraft:item_model="reliquary:mjolnir_hd"]   # 32 px
+/give @s minecraft:mace[minecraft:item_model="reliquary:mjolnir_3d"]   # 3D, navy
+```
+
+**Install:** drop `resourcepack/` into `.minecraft/resourcepacks/` (or zip its *contents* and host it; the plugin
+will serve it via `Player#setResourcePack` later). Players who decline the pack still see a normal mace — the plugin
+must therefore never depend on the pack for gameplay cues.
+
+### 10.4 Verified vs. still-to-check
+
+**Verified here (offline, deterministic):** GLB parses as glTF 2.0 (16 meshes, 6 materials, 1 atlas); all 43 boxes are
+axis-aligned with 8 corners each; the model JSON is valid; every face references an existing texture; every uv is in
+range; the pack validator passes with 0 warnings; the cuboid model re-renders as the same hammer from a second,
+independent renderer (the preview tool) — geometry and uv rectangles are therefore self-consistent.
+
+**Cannot be verified without the game:** how Minecraft's per-face uv orientation lines up with the GLB's quads (a face
+may be mirrored or rotated 90°), the in-hand `item/handheld` display transform, and whether the navy atlas reads well
+under 26.4's lighting. These are the first three things to check on your test server, and each is a one-line fix
+(`uv` order or `display` block) once we see a screenshot.
+
+## 11. Honest testing statement
 
 Nothing in this document has been compiled or run — this is a design document, and this sandbox has **no JDK, no Maven Central access and no Minecraft server**, so I cannot compile against `paper-api` here or boot a server. When code starts, I will verify what is genuinely verifiable here (structure, configs, YAML/JSON, static cross-checks, syntax parsing) and everything that needs the real game — abilities, damage values, GUI behaviour, packet-level effects — will be listed explicitly as **needs in-game verification on your server**, with step-by-step test instructions and `/reliquary debug` output for you to paste back.
