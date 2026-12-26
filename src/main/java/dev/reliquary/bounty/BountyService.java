@@ -98,7 +98,7 @@ public final class BountyService {
     public int totalFor(UUID target) {
         int total = 0;
         for (Bounty bounty : forTarget(target)) {
-            total += bounty.rewardLevels;
+            total += bounty.rewardLevels();
         }
         return total;
     }
