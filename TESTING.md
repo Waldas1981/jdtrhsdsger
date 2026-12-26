@@ -184,6 +184,27 @@ player state, so test them on a throwaway account first.
 | Self-hosted box: clear `url`, `embedded.enabled: true`, set `public-host` | doctor reports **built-in server** with the right url and sha1 |
 | `/reliquary doctor` with 3 players online | one status line per player, no blocking (the probe is async and the server keeps ticking) |
 
+## 2k. Ultimates (0.14.0)
+
+| Test | Expected |
+|---|---|
+| Sprint + F with Mjolnir in hand | **Ragnarök**: your own screen goes to midnight + rain, thunderclaps, six hammers orbit you, enemies within 18 blocks get struck twice a second, a red bar counts 12 s down |
+| Watch another player cast Ragnarök | **your** sky does not change — the storm sky is per-player |
+| Let Ragnarök end, or `/reload`, or log out mid-storm | sky and time are back to normal; no displays left behind (`/kill @e[type=item_display]` returns nothing of ours) |
+| Look up during Ragnarök | the orbiting hammers move smoothly (client interpolation), not teleporting |
+| Sneak + Sprint + F | **Avatar**: two shard "wings" appear behind the shoulders and sweep, flight is granted, nearby mobs take aura damage every 0.5 s |
+| Fly out of range during Avatar | aura stops hitting; flight is still taken back when the timer ends |
+| Sprint + Q looking at a block | **Meteor**: a hammer grows as it falls from 40 blocks, fire/spark trail, thunder rising; impact damages in 6 blocks and leaves a crater ring |
+| Sprint + Q looking at the sky | the meteor lands along your look vector instead of failing |
+| Press F with no hammer in hand, hammer on the ground 10 blocks away | the hammer lifts off and arcs into your hand through a lightning trail; the ground item is gone |
+| Press F while the hammer is mid-throw | the throw ends early, the disarm clears, the hammer is in hand |
+| Press F with another player's hammer on the ground beyond `summon.range` | nothing happens, no theft, no error |
+| Press F repeatedly | cooldown message, no duplicate items (inventory count stays 1) |
+| `/reliquary abilities` | 14 entries, all four ultimates with their numbers and cooldowns |
+| Grant only `reliquary.item.mjolnir.ragnarok` | Ragnarök works, the other three refuse with the permission named |
+| Cast any ultimate in a `disabled-worlds` world | refused |
+| Disable the plugin mid-Ragnarök | sky restored, displays removed, no console errors |
+
 ## 2j. The sixty-item set (0.12.0)
 
 | Test | Expected |

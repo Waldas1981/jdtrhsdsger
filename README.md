@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.13.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.13.0)**
+**[Reliquary v0.14.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.14.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.13.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.14.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.13 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.14 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## Item is black / missing model? Run `/reliquary doctor`
@@ -182,6 +182,24 @@ items:
 Permissions: each item is gated by `reliquary.item.<id>`, or grant `reliquary.item.set` for the whole
 set. Everything the set does runs through the same `StormDamage` path as the hammer, so Storm Marks,
 damage numbers and the discharge behave the same whatever you are holding.
+
+## The ultimates (0.14.0)
+
+A plugin cannot add a shader, a camera shake or a screen effect — Bukkit has no such API. What it
+*can* do is change a single player's client: their weather, their time of day, their title, their
+boss bar, and the display entities in front of them. That is enough to make the sky change.
+
+| Input | Ability | What happens |
+|---|---|---|
+| Sprint + F | **RAGNARÖK** | the caster's sky turns to midnight downpour (restored afterwards), six Mjölnir displays orbit them, lightning strikes enemies 2×/s for 12 s within 18 blocks, a bar counts it down, and it ends with an eight-point barrage |
+| Sneak + Sprint + F | **THUNDER AVATAR** | two stretched shard displays sweep behind the shoulders as wings, an electrical sheath wraps the body, flight is granted, and anything within 5 blocks takes aura damage every half second |
+| Sprint + Q | **METEOR** | Mjölnir falls 40 blocks onto the aimed point, growing as it drops, trailing fire and sparks with the thunder rising — 14 damage in 6 blocks on impact |
+| F with no hammer in hand | **SUMMON MJÖLNIR** | calls the hammer home from mid-flight, off the ground (a display arcs it back through a lightning trail) or out of your own inventory |
+
+Every one is permission-gated (`reliquary.item.mjolnir.<name>`), cooldowned, config-driven, and
+listed in the item's lore, `/reliquary controls` and `/reliquary abilities`. Sky changes are
+per-player and restored on expiry, on quit and on disable; displays are non-persistent and swept on
+disable. The item set's atlases are animated (three frames) so trim and gems pulse.
 
 ## The ten abilities
 
