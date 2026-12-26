@@ -119,6 +119,20 @@ Permissions: commands `reliquary.command.{give,reload,debug,pack}` (op), item us
 (all `true` by default, so you can hand a player the hammer but not, say, the flight), and
 `reliquary.bypass.worthy` (op).
 
+### What it actually looks like
+
+![Mjolnir at hand scale in daylight, at cave light level, and at hotbar size](docs/images/mjolnir_lighting_check.png)
+
+Left: held in daylight. Middle: the same model multiplied down to roughly light level 3, i.e. a
+cave with no torch. Right: how the 3D model reads when it is squeezed into a 16 px hotbar slot.
+
+Read that honestly: the daylight view is good, the cave view is dark, and at hotbar size the 3D
+model is a blob - which is exactly why the flat `mjolnir` / `mjolnir_hd` sprite variants exist and
+why "make it look cool" cannot come from the texture alone. Minecraft item models have no emissive
+channel, so the gem cannot actually glow; the bright core in the texture and the particle effects
+are the whole budget. What sells the hammer in play is motion - the spark trail, the crackling
+charge, the mark ring, the discharge - not the pixels.
+
 ## Storm Marks — a debuff the plugin invented
 
 The hammer's damage is not a vanilla enchantment bonus and its debuff is not a potion effect. Both
