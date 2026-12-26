@@ -71,6 +71,9 @@ Then:
 | Face orientation | no mirrored or 90°-rotated faces on the head, gem on the correct face |
 | Texture detail | brushed streaks on the metal, grain on the handle, gold studs at the corners, gem glows brighter at its centre - not one flat colour per face |
 | Both variants | `mjolnir_3d_steel` is the same shapes in steel greys (set `items.mjolnir.model` and `/reliquary reload`) |
+| Brightness in a cave | the plate is still readable by torchlight - if it reads as a black blob, raise `LIFT['metal']` in `tools/texture_atlas.py` and rebuild |
+| Gem | the teal centre has a visibly brighter core, not a flat square |
+| Flat sprite variants | `items.mjolnir.model: 'reliquary:mjolnir'` (16 px) and `'reliquary:mjolnir_hd'` (32 px) show drawn pixel art that matches the 3D palette, not a blurry downscale |
 
 If a face is mirrored/rotated, tell me which face and which element; the fix is a `uv` order change
 in `resourcepack/assets/reliquary/models/item/mjolnir_3d.json`.

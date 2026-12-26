@@ -38,14 +38,21 @@ TILE = 32            # 32x32 px per material = 4x4 uv units, 2 px per model unit
 # UV size of one tile, in Minecraft's 0..16 uv space
 TILE_UV = TILE / (ATLAS / 16.0)
 
+# The colours are always read from the pristine glTF-derived atlases in tools/baseline, never from
+# this tool's own output: otherwise every run would brighten the model again and the tool would stop
+# being idempotent (the pack sha1 - and therefore every client's cache - depends on that).
 VARIANTS = {
     'mjolnir_3d': {
         'model': MODELS / 'mjolnir_3d.json',
         'texture': TEXTURES / 'mjolnir_atlas.png',
+        'baseline': ROOT / 'tools' / 'baseline' / 'mjolnir_atlas.png',
+        'baseline_model': ROOT / 'tools' / 'baseline' / 'mjolnir_3d.json',
     },
     'mjolnir_3d_steel': {
         'model': MODELS / 'mjolnir_3d_steel.json',
         'texture': TEXTURES / 'mjolnir_atlas_steel.png',
+        'baseline': ROOT / 'tools' / 'baseline' / 'mjolnir_atlas_steel.png',
+        'baseline_model': ROOT / 'tools' / 'baseline' / 'mjolnir_3d_steel.json',
     },
 }
 
@@ -146,18 +153,24 @@ def paint_wood(base, rng: random.Random):
 
 
 def paint_gem(base, rng: random.Random):
-    """Gem: bright core, darker rim, and a couple of sparkle pixels."""
+    """Gem: a glow centred where the faces actually sample.
+
+    Every face anchors its uv rectangle at its tile's top-left corner, so the bright core has to
+    live there - a radial gradient centred in the middle of the tile would be sampled as the dark
+    rim and the gem would read as a flat teal square. (Learned the hard way: the first version put
+    a gold setting around the tile and every gem face sampled the setting.)
+    """
     img = Image.new('RGBA', (TILE, TILE))
     px = img.load()
-    cx, cy = (TILE - 1) / 2, (TILE - 1) / 2
-    maxd = math.hypot(cx, cy)
+    core_x, core_y = TILE * 0.22, TILE * 0.22
+    reach = TILE * 0.75
     for x in range(TILE):
         for y in range(TILE):
-            d = math.hypot(x - cx, y - cy) / maxd
-            glow = 1.35 - 0.75 * d
-            px[x, y] = shade(base, glow + rng.uniform(-0.02, 0.02)) + (255,)
+            d = math.hypot(x - core_x, y - core_y) / reach
+            glow = max(0.45, 1.95 - 1.45 * d)
+            px[x, y] = shade(base, glow + rng.uniform(-0.015, 0.015)) + (255,)
     for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
-        px[int(cx) + dx, int(cy) + dy] = shade(base, 1.65) + (255,)
+        px[int(core_x) + dx, int(core_y) + dy] = shade(base, 2.6) + (255,)
     return img
 
 
@@ -172,16 +185,34 @@ def paint_accent(base, rng: random.Random):
 
 
 def bevel(img: Image.Image, base):
-    """1 px light top/left, 1 px dark bottom/right - the trick every vanilla block texture uses."""
+    """A 2 px bevel plus a rim light: what makes a cuboid read as a forged object rather than a slab."""
     px = img.load()
-    light = shade(base, 1.14) + (255,)
-    dark = shade(base, 0.78) + (255,)
+    edge_light = shade(base, 1.30) + (255,)
+    inner_light = shade(base, 1.10) + (255,)
+    inner_dark = shade(base, 0.86) + (255,)
+    edge_dark = shade(base, 0.66) + (255,)
     for i in range(TILE):
-        px[i, 0] = light
-        px[0, i] = light
-        px[i, TILE - 1] = dark
-        px[TILE - 1, i] = dark
+        px[i, 0] = edge_light
+        px[0, i] = edge_light
+        px[i, TILE - 1] = edge_dark
+        px[TILE - 1, i] = edge_dark
+    for i in range(1, TILE - 1):
+        px[i, 1] = inner_light
+        px[1, i] = inner_light
+        px[i, TILE - 2] = inner_dark
+        px[TILE - 2, i] = inner_dark
 
+
+# Brightness lift per material. The navy metal comes straight out of the glTF at #3b355c, which
+# reads as a black blob at night; +28% keeps the colour but makes the shape legible in a cave.
+LIFT = {
+    'metal': 1.30,
+    'gold': 1.10,
+    'steel': 1.06,
+    'wood': 1.14,
+    'gem': 1.0,
+    'accent': 1.12,
+}
 
 PAINTERS = {
     'metal': paint_metal,
@@ -226,8 +257,21 @@ def sample_colour(atlas: Image.Image, uv) -> tuple[int, int, int, int]:
 
 def build(variant: str, check_only: bool) -> dict:
     cfg = VARIANTS[variant]
-    model = json.loads(cfg['model'].read_text())
-    atlas_in = Image.open(cfg['texture']).convert('RGBA')
+    if not cfg['baseline'].is_file():
+        raise SystemExit(f"missing baseline atlas {cfg['baseline']} - it is the pristine glTF colour "
+                         f'source this tool always starts from')
+    model = json.loads(cfg['baseline_model'].read_text())
+    atlas_in = Image.open(cfg['baseline']).convert('RGBA')
+
+    # The live model must still be the same geometry, otherwise this tool would quietly throw away
+    # somebody's shape edit. Fail loudly instead.
+    if cfg['model'].is_file():
+        live = json.loads(cfg['model'].read_text())
+        live_geo = [(e['from'], e['to']) for e in live.get('elements', [])]
+        base_geo = [(e['from'], e['to']) for e in model['elements']]
+        if live_geo != base_geo:
+            raise SystemExit(f"{cfg['model'].name} geometry differs from the baseline - update "
+                             f"tools/baseline/{cfg['baseline_model'].name} deliberately first")
 
     # 1. classify every face by the colour the glTF baked into it
     faces: list[tuple[dict, str, str, tuple[int, int, int]]] = []
@@ -244,14 +288,14 @@ def build(variant: str, check_only: bool) -> dict:
     for kind, colours in classes.items():
         bases[kind] = tuple(sum(c[i] for c in colours) // len(colours) for i in range(3))
 
-    # 3. paint the tiles
+    # 3. paint the tiles (brightness lifted per material first)
     atlas_out = Image.new('RGBA', (ATLAS, ATLAS), (0, 0, 0, 0))
     for index, kind in enumerate(MATERIALS):
         base = bases.get(kind)
         if base is None:
             continue
         rng = random.Random(f'reliquary:{variant}:{kind}')
-        tile = PAINTERS[kind](base, rng)
+        tile = PAINTERS[kind](shade(base, LIFT.get(kind, 1.0)), rng)
         atlas_out.paste(tile, tile_origin(index))
 
     # 4. remap every face onto its tile, keeping texel density constant
