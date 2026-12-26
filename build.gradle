@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.reliquary'
-version = '0.1.0'
+version = '0.2.0'
 description = 'Reliquary - custom items, abilities and bounties for a Minecraft SMP (26.4)'
 
 java {
@@ -41,8 +41,27 @@ processResources {
     }
 }
 
+// The resource pack is packaged INTO the plugin jar (pack/Reliquary-ResourcePack.zip) so the plugin
+// can serve it itself. Timestamps and file order are pinned so identical sources always produce an
+// identical sha1 - clients then keep their cached copy instead of re-downloading on every build.
+tasks.register('packZip', Zip) {
+    group = 'build'
+    description = 'Zips resourcepack/ into the archive that is embedded in the plugin jar'
+    from(layout.projectDirectory.dir('resourcepack'))
+    exclude '.DS_Store', '**/.DS_Store', '**/*.bak'
+    archiveFileName = 'Reliquary-ResourcePack.zip'
+    destinationDirectory = layout.buildDirectory.dir('generated/pack')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    includeEmptyDirs = false
+}
+
 tasks.named('jar') {
     archiveBaseName = 'Reliquary'
+    dependsOn tasks.named('packZip')
+    from(tasks.named('packZip').flatMap { it.archiveFile }) {
+        into 'pack'
+    }
     manifest {
         attributes(
             'Implementation-Title': 'Reliquary',

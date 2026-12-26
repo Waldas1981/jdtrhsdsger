@@ -38,7 +38,9 @@ Copy `Reliquary-0.1.0.jar` into `plugins/`, restart.
 Expected console lines:
 
 ```
-[Reliquary] Reliquary enabled | items=[mjolnir] | mjolnir model=reliquary:mjolnir_3d | disabled worlds=[]
+[Reliquary] Resource pack: serving the built-in pack (28774 bytes, sha1 3f2c…) on 0.0.0.0:8123/reliquary/pack.zip
+[Reliquary] Resource pack url sent to clients: http://<your-ip>:8123/reliquary/pack.zip
+[Reliquary] Reliquary enabled | items=[mjolnir] | mjolnir model=reliquary:mjolnir_3d | resource pack=embedded, … | disabled worlds=[]
 ```
 
 Any stack trace at load is a real bug — paste it whole.
@@ -46,11 +48,12 @@ Any stack trace at load is a real bug — paste it whole.
 ## 2. Resource pack
 
 ```bash
-python3 tools/build_resourcepack.py         # dist/Reliquary-ResourcePack.zip
+python3 tools/build_resourcepack.py         # dist/Reliquary-ResourcePack.zip (same files Gradle embeds)
 ```
 
 Either put the zip in `.minecraft/resourcepacks/` and enable it, or host it and set
-`resource-pack.url` in `config.yml` (must be `https://`).
+`resource-pack.url` in `config.yml` (must be `https://`). By default no url is needed at all: the
+pack ships inside the jar and the plugin serves it itself (see the delivery section below).
 
 Then:
 
@@ -68,6 +71,31 @@ Then:
 
 If a face is mirrored/rotated, tell me which face and which element; the fix is a `uv` order change
 in `resourcepack/assets/reliquary/models/item/mjolnir_3d.json`.
+
+## 2b. Built-in pack delivery (new in 0.2.0)
+
+The pack is inside the jar and the plugin serves it. Nothing to upload - but the port has to be
+reachable, which is the part that differs per host.
+
+| Step | Expected |
+|---|---|
+| Start with default config | console shows `serving the built-in pack (… bytes, sha1 …)` and a url line |
+| Open that url from another machine | downloads the zip; `/` shows a short info page |
+| Join with a client that never had the pack | download prompt appears, accepting yields the 3D hammer |
+| Accept, then rejoin | no second download (url id is derived from the sha1, so the client keeps its copy) |
+| Decline the prompt | console logs `-> DECLINED`; gameplay is unaffected |
+| Firewall off port 8123, rejoin | console logs `-> FAILED_DOWNLOAD` with the url - that is the diagnostic working, not a new bug |
+| `/reliquary pack` | one line: mode, byte size, url, sha1 |
+| `/reliquary pack <player>` | pack is re-offered to that player |
+| Change `resource-pack.embedded.port`, `/reliquary reload` | new port serves, old port refuses connections |
+| `/reliquary reload` twice in a row | no `BindException`, still serving |
+| `/stop` | port 8123 stops listening (the plugin releases it) |
+| `resource-pack.url` set to an https zip | that url is used instead; the embedded server does not start |
+| Host that only exposes the game port | set `public-host` to the name players connect to, or use `resource-pack.url` |
+
+Known-unverified: this code has **never been started**, so treat every row above as untested until
+you run it. The HTTP layer uses only `com.sun.net.httpserver` from JDK 25 (`GET` only, one in-memory
+byte array, no file access).
 
 ## 3. Worthiness
 

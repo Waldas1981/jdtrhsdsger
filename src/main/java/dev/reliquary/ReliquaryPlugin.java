@@ -13,6 +13,7 @@ import dev.reliquary.listener.UseListener;
 import dev.reliquary.service.AbilityGuard;
 import dev.reliquary.service.CooldownService;
 import dev.reliquary.service.DisarmService;
+import dev.reliquary.service.PackServer;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -30,6 +31,7 @@ public final class ReliquaryPlugin extends JavaPlugin {
     private CooldownService cooldowns;
     private DisarmService disarm;
     private AbilityGuard guard;
+    private PackServer packs;
 
     @Override
     public void onEnable() {
@@ -42,20 +44,24 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
         items.register(new Mjolnir(this));
 
+        this.packs = new PackServer(this);
+        this.packs.start(config.resourcePack);
+
         registerListeners();
         registerCommand();
 
         getLogger().info("Reliquary enabled | items=" + items.ids()
                 + " | mjolnir model=" + config.mjolnir.model
+                + " | resource pack=" + packs.describe()
                 + " | disabled worlds=" + config.disabledWorlds);
-        if (config.resourcePackUrl.isBlank()) {
-            getLogger().info("resource-pack.url is empty: players must install resourcepack/ themselves.");
-        }
     }
 
     @Override
     public void onDisable() {
         HammerThrowTask.cancelAll(); // never orphan an ItemDisplay entity on /reload or shutdown
+        if (packs != null) {
+            packs.stop(); // release the pack port immediately so a restart can bind it again
+        }
     }
 
     private void registerListeners() {
@@ -82,6 +88,9 @@ public final class ReliquaryPlugin extends JavaPlugin {
     public ReliquaryConfig reloadAll() {
         reloadConfig();
         this.config = ReliquaryConfig.load(getConfig(), getLogger());
+        if (packs != null) {
+            packs.start(config.resourcePack); // rebinds the port only if the listen address changed
+        }
         return this.config;
     }
 
@@ -103,6 +112,10 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
     public AbilityGuard guard() {
         return guard;
+    }
+
+    public PackServer packs() {
+        return packs;
     }
 
     /** False in worlds listed under {@code disabled-worlds}. */

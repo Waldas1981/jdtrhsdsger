@@ -9,7 +9,7 @@ website: https://github.com/Waldas1981/jdtrhsdsger
 commands:
   reliquary:
     description: Reliquary admin and item commands
-    usage: /reliquary <give|info|reload|debug>
+    usage: /reliquary <give|info|reload|debug|pack>
     aliases: [rel, relic]
 
 permissions:
@@ -21,6 +21,9 @@ permissions:
     default: op
   reliquary.command.debug:
     description: Print item data and cooldowns for debugging
+    default: op
+  reliquary.command.pack:
+    description: Inspect the built-in resource pack server and re-send the pack
     default: op
   reliquary.item.mjolnir:
     description: Use Mjolnir's abilities and lift it when worthy

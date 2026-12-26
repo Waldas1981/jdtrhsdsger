@@ -35,6 +35,9 @@ warnings: list[str] = []
 
 ALLOWED_IMPORT_PREFIXES = (
     'java.', 'javax.',
+    # jdk.httpserver ships with every JDK 25 - it is how the plugin serves the bundled resource
+    # pack without adding a web-server dependency. No download, no shading.
+    'com.sun.net.httpserver.',
     'org.bukkit.', 'io.papermc.', 'com.destroystokyo.',
     'net.kyori.', 'org.jetbrains.annotations.',
     'dev.reliquary.',

@@ -4,26 +4,26 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.1.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.1.0)**
+**[Reliquary v0.2.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.2.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.1.0.jar` | the plugin — drop it in `plugins/` |
-| `Reliquary-ResourcePack.zip` | the pack with the 16/32 px sprites and the 3D Mjölnir model |
+| `Reliquary-0.2.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.4.1.build.91-beta`.
 The build step asserts the packaged `plugin.yml` (expanded version, main class, `api-version: '26.4'`),
-the entrypoint class and the class count — so a green check means the jar is structurally correct,
-not merely that `javac` exited 0.
+the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
+file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.1 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.2 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## What is in here
 
 | Path | What it is |
 |---|---|
-| `src/main/java/dev/reliquary/` | **The plugin** (19 classes): Mjölnir item, ability engine, cooldowns, worthy-pickup, commands |
+| `src/main/java/dev/reliquary/` | **The plugin** (20 classes): Mjölnir item, ability engine, cooldowns, worthy-pickup, built-in pack server, commands |
 | `src/main/resources/plugin.yml`, `config.yml` | Command/permission declarations and every balance value |
 | `build.gradle`, `gradlew` | Gradle 9.9.3 wrapper, Java 25 toolchain, `paper-api:26.4.1` |
 | `TESTING.md` | Step-by-step test matrix, including the exploit checks |
@@ -35,28 +35,47 @@ not merely that `javac` exited 0.
 | `tools/preview_item_model.py` | Renders a JSON item model to a PNG — offline QA without launching the game |
 | `tools/validate_resourcepack.py` | Validates `pack.mcmeta`, item definitions, models, textures and uvs |
 | `tools/validate_plugin.py` | Static checks: permissions declared, config paths real, imports clean, no `System.out`, package layout |
-| `tools/build_resourcepack.py` | Zips `resourcepack/` with `pack.mcmeta` at the archive root |
+| `tools/build_resourcepack.py` | Zips `resourcepack/` with `pack.mcmeta` at the archive root (the Gradle `packZip` task does the same thing for the jar) |
 | `minecraft-hammer.glb` | The source 3D model for Mjölnir |
 
-## Do I need the resource pack?
+## The resource pack is built in
 
-**For gameplay: no.** Every mechanic - Stormcharge, Hammer Throw, Stormcall, Worthy, cooldowns,
-permissions - is server-side and works with a completely vanilla client.
+There is nothing to upload and no web server to install. `./gradlew build` zips `resourcepack/` and
+puts it **inside** the plugin jar at `pack/Reliquary-ResourcePack.zip`; on enable the plugin reads
+that file, hashes it and serves it from a small HTTP server it starts itself
+(`com.sun.net.httpserver`, part of JDK 25 - no shading, no extra dependency). Every player who joins
+is offered the pack, and because the url id is derived from the pack's sha1 a client that already has
+it does not download it again.
 
-**For looks: yes, otherwise set `model: ''`.** The item carries `minecraft:item_model =
-reliquary:mjolnir_3d`; a client without the pack cannot resolve that model and renders the
-magenta/black *missing model* texture. Two ways to avoid that:
+```
+[Reliquary] Resource pack: serving the built-in pack (28774 bytes, sha1 3f2c…) on 0.0.0.0:8123
+[Reliquary] Resource pack url sent to clients: http://203.0.113.10:8123/reliquary/pack.zip
+```
+
+`/reliquary pack` prints that state again, and `/reliquary pack <player>` re-sends it.
+
+**The one thing that can break:** players must be able to reach that host and port. A managed host
+that only forwards 25565, or a machine behind NAT/Docker, will hand clients an unreachable url -
+which shows up in the console as `FAILED_DOWNLOAD` for that player. Your options:
 
 | Situation | What to do |
 |---|---|
-| Players will install the pack | leave `model: 'reliquary:mjolnir_3d'` |
-| Server serves the pack | set `resource-pack.url` in `config.yml`, or the vanilla `resource-pack=` in `server.properties` |
-| Nobody wants the pack | set `items.mjolnir.model: ''` - the item becomes a normal-looking mace with the same abilities |
+| VPS with all ports open | nothing - the default just works |
+| Behind NAT / Docker / proxy | set `resource-pack.embedded.public-host` (a hostname, or a full `https://` url if you proxy it) |
+| Host only exposes the game port | host the attached zip anywhere over https and set `resource-pack.url` |
+| Nobody wants the pack | `resource-pack.enabled: false` **and** `items.mjolnir.model: ''` - the hammer becomes a normal-looking mace |
+
+Gameplay never depends on the pack: a player who declines still hits things with a working hammer,
+they just see a plain mace (or the magenta *missing model* texture if `model` still names one, which
+is why `model: ''` goes with `enabled: false`).
+
+The HTTP server only ever serves one in-memory byte array plus a tiny info page: no file reads, no
+path parsing, no directory listing, `GET` only.
 
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.1.0.jar
+./gradlew build                 # -> build/libs/Reliquary-0.2.0.jar (pack included)
 # drop the jar into plugins/ on Paper 26.4.1 (beta) + Java 25
 /reliquary give <player> mjolnir
 ```
@@ -70,7 +89,7 @@ Mjölnir in-game:
 | Sneak + right-click | **Stormcall** — telegraphed lightning, needs open sky, 20 s cooldown |
 | Pickup by a non-owner | refused; after the owner dies it lies unclaimed for 60 s, then chooses a new owner |
 
-Permissions: `reliquary.command.give`, `.reload`, `.debug` (op), `reliquary.item.mjolnir`,
+Permissions: `reliquary.command.give`, `.reload`, `.debug`, `.pack` (op), `reliquary.item.mjolnir`,
 `reliquary.item.mjolnir.stormcall` (true), `reliquary.bypass.worthy` (op).
 
 ## Quick start (resource pack)

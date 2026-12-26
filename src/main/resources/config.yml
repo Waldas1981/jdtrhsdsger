@@ -6,11 +6,33 @@
 # Worlds where Reliquary abilities are disabled entirely (e.g. a creative plot world).
 disabled-worlds: []
 
-# Sent to clients on join. Leave empty to disable. Must be a direct https link to a zip of
-# the resourcepack/ folder contents (pack.mcmeta at the archive root).
+# The resource pack is BUILT INTO the plugin: the jar contains the pack and the plugin serves it
+# from a small HTTP server, so there is nothing to upload and no extra software to run. Players are
+# offered it on join. '/reliquary pack' shows the url and re-sends it.
 resource-pack:
+  enabled: true
+
+  # Optional escape hatch: if you would rather host the zip yourself (or your host only exposes one
+  # port), set the direct https url here. It takes priority over the built-in server.
   url: ''
+
   prompt: '&bReliquary &7- custom items'
+
+  # true disconnects players who decline the pack. Keep false on a survival server - the pack only
+  # changes how items look, never what they do.
+  force: false
+
+  embedded:
+    enabled: true
+    # Where the built-in web server listens. 0.0.0.0 means every interface.
+    bind-address: '0.0.0.0'
+    # A second port for the pack. If it is already taken, change it here.
+    port: 8123
+    # The address PLAYERS can reach. Leave empty to auto-detect from server.properties / the local
+    # address, which is right on most VPSes but wrong behind NAT, Docker or a managed host.
+    # A full url starting with http(s):// is used as-is (handy behind a reverse proxy doing https).
+    public-host: ''
+    path: '/reliquary/pack.zip'
 
 # After the owner dies, Mjolnir is unclaimed for this long before anybody may lift it.
 worthy:

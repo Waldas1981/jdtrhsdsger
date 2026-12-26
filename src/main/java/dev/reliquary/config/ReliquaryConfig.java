@@ -1,5 +1,7 @@
 package dev.reliquary.config;
 
+import dev.reliquary.util.Text;
+import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.ArrayList;
@@ -17,16 +19,14 @@ import java.util.logging.Logger;
 public final class ReliquaryConfig {
 
     public final Set<String> disabledWorlds;
-    public final String resourcePackUrl;
-    public final String resourcePackPrompt;
+    public final ResourcePack resourcePack;
     public final long claimWindowMs;
     public final Mjolnir mjolnir;
 
-    private ReliquaryConfig(Set<String> disabledWorlds, String resourcePackUrl, String resourcePackPrompt,
+    private ReliquaryConfig(Set<String> disabledWorlds, ResourcePack resourcePack,
                            long claimWindowMs, Mjolnir mjolnir) {
         this.disabledWorlds = disabledWorlds;
-        this.resourcePackUrl = resourcePackUrl;
-        this.resourcePackPrompt = resourcePackPrompt;
+        this.resourcePack = resourcePack;
         this.claimWindowMs = claimWindowMs;
         this.mjolnir = mjolnir;
     }
@@ -39,24 +39,96 @@ public final class ReliquaryConfig {
             }
         }
 
-        String packUrl = cfg.getString("resource-pack.url", "");
-        if (packUrl != null && !packUrl.isBlank() && !packUrl.startsWith("https://")) {
-            log.warning("resource-pack.url must start with https:// - clients will reject it otherwise. Disabling.");
-            packUrl = "";
-        }
-
         Mjolnir mjolnir = Mjolnir.load(cfg, log);
 
         return new ReliquaryConfig(
                 worlds,
-                packUrl == null ? "" : packUrl.trim(),
-                cfg.getString("resource-pack.prompt", ""),
+                ResourcePack.load(cfg, log),
                 clamp(log, "worthy.claim-window-ms", cfg.getLong("worthy.claim-window-ms", 60_000L), 0L, 604_800_000L),
                 mjolnir);
     }
 
     public boolean abilitiesAllowedIn(String worldName) {
         return worldName != null && !disabledWorlds.contains(worldName.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /**
+     * Everything about getting the pack to the client.
+     *
+     * <p>The pack ships inside the jar, so the default is {@code embedded}: Reliquary starts its own
+     * tiny HTTP server and advertises that url. Setting {@code resource-pack.url} switches to an
+     * externally hosted pack instead, which is the right choice when the server cannot open a
+     * second port (most managed hosts).</p>
+     */
+    public static final class ResourcePack {
+        public final boolean enabled;
+        public final String externalUrl;
+        public final Component prompt;
+        public final boolean force;
+        public final boolean embedded;
+        public final String bindAddress;
+        public final int port;
+        public final String publicHost;
+        public final String path;
+
+        private ResourcePack(boolean enabled, String externalUrl, Component prompt, boolean force,
+                             boolean embedded, String bindAddress, int port, String publicHost, String path) {
+            this.enabled = enabled;
+            this.externalUrl = externalUrl;
+            this.prompt = prompt;
+            this.force = force;
+            this.embedded = embedded;
+            this.bindAddress = bindAddress;
+            this.port = port;
+            this.publicHost = publicHost;
+            this.path = path;
+        }
+
+        static ResourcePack load(FileConfiguration cfg, Logger log) {
+            boolean enabled = cfg.getBoolean("resource-pack.enabled", true);
+
+            String external = cfg.getString("resource-pack.url", "");
+            if (external == null) {
+                external = "";
+            }
+            external = external.trim();
+            if (!external.isEmpty() && !external.startsWith("https://")) {
+                log.warning("resource-pack.url must start with https:// - clients reject it otherwise. "
+                        + "Ignoring it and using the built-in pack server instead.");
+                external = "";
+            }
+
+            boolean force = cfg.getBoolean("resource-pack.force", false);
+            if (force) {
+                log.warning("resource-pack.force is true: players who decline the pack are disconnected "
+                        + "from the server. Set it to false unless the pack is genuinely required.");
+            }
+
+            String bind = cfg.getString("resource-pack.embedded.bind-address", "0.0.0.0");
+            if (bind == null || bind.isBlank()) {
+                bind = "0.0.0.0";
+            }
+
+            String publicHost = cfg.getString("resource-pack.embedded.public-host", "");
+            String path = cfg.getString("resource-pack.embedded.path", "/reliquary/pack.zip");
+
+            return new ResourcePack(
+                    enabled,
+                    external,
+                    Text.of(cfg.getString("resource-pack.prompt", "")),
+                    force,
+                    cfg.getBoolean("resource-pack.embedded.enabled", true),
+                    bind.trim(),
+                    (int) clamp(log, "resource-pack.embedded.port",
+                            cfg.getInt("resource-pack.embedded.port", 8123), 1L, 65_535L),
+                    publicHost == null ? "" : publicHost.trim(),
+                    path == null || path.isBlank() ? "/reliquary/pack.zip" : path.trim());
+        }
+
+        /** True when clients will be sent something, whatever the source. */
+        public boolean deliverable() {
+            return enabled && (!externalUrl.isBlank() || embedded);
+        }
     }
 
     public static final class Mjolnir {

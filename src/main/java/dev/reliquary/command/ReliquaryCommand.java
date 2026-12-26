@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** {@code /reliquary give|info|reload|debug}. */
+/** {@code /reliquary give|info|reload|debug|pack}. */
 public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
 
     private final ReliquaryPlugin plugin;
@@ -39,6 +39,7 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
             case "info" -> info(sender);
             case "reload" -> reload(sender);
             case "debug" -> debug(sender);
+            case "pack" -> pack(sender, args);
             default -> help(sender, label);
         }
         return true;
@@ -130,6 +131,34 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
                 + plugin.config().mjolnir.stormcall.cooldownMs + "ms cd", NamedTextColor.GRAY));
     }
 
+    /** {@code /reliquary pack [player]} - where the pack comes from, and re-send it on demand. */
+    private void pack(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("reliquary.command.pack")) {
+            sender.sendMessage(Component.text("You do not have permission.", NamedTextColor.RED));
+            return;
+        }
+        var packs = plugin.packs();
+        sender.sendMessage(Component.text("Resource pack: " + packs.describe(), NamedTextColor.AQUA));
+        if (!packs.url().isBlank()) {
+            sender.sendMessage(Component.text(packs.url(), NamedTextColor.GRAY));
+        }
+
+        if (args.length >= 2) {
+            Player target = Bukkit.getPlayerExact(args[1]);
+            if (target == null) {
+                sender.sendMessage(Component.text("No online player named " + args[1] + ".", NamedTextColor.RED));
+                return;
+            }
+            if (!packs.available()) {
+                sender.sendMessage(Component.text("There is no pack to send - see the console line above.",
+                        NamedTextColor.RED));
+                return;
+            }
+            packs.send(target);
+            sender.sendMessage(Component.text("Re-sent the pack to " + target.getName() + ".", NamedTextColor.GREEN));
+        }
+    }
+
     private void help(CommandSender sender, String label) {
         sender.sendMessage(Component.text("Reliquary", NamedTextColor.AQUA)
                 .append(Component.text(" - custom items for the SMP", NamedTextColor.GRAY)));
@@ -137,14 +166,15 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("/" + label + " info", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " reload", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " debug", NamedTextColor.WHITE));
+        sender.sendMessage(Component.text("/" + label + " pack [player]", NamedTextColor.WHITE));
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("give", "info", "reload", "debug"), args[0]);
+            return filter(List.of("give", "info", "reload", "debug", "pack"), args[0]);
         }
-        if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
+        if (args.length == 2 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("pack"))) {
             List<String> names = new ArrayList<>();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 names.add(player.getName());

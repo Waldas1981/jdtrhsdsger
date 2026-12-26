@@ -65,16 +65,55 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.1\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.2\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.4'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
           unzip -l "$JAR" | grep -q 'dev/reliquary/ReliquaryPlugin.class'
-          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 19
+          unzip -l "$JAR" | grep -q 'dev/reliquary/service/PackServer.class'
+          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 20
+          unzip -l "$JAR" | grep -q 'pack/Reliquary-ResourcePack.zip'
           echo "jar contents verified"
 
-      - name: Package resource pack
-        run: python3 tools/build_resourcepack.py
+          # The pack is inside the jar now, so "built in" is a fact CI checks, not a claim: the
+          # embedded zip must exist, contain pack.mcmeta at its root, and match resourcepack/ 1:1.
+          unzip -p "$JAR" pack/Reliquary-ResourcePack.zip > /tmp/embedded-pack.zip
+          python3 - <<'EOF'
+          import hashlib, pathlib, zipfile
+
+          embedded = zipfile.ZipFile('/tmp/embedded-pack.zip')
+          names = {n for n in embedded.namelist() if not n.endswith('/')}
+          src = pathlib.Path('resourcepack')
+          expected = {p.relative_to(src).as_posix() for p in src.rglob('*')
+                      if p.is_file() and '__pycache__' not in p.as_posix()}
+          print(f'embedded pack: {len(names)} files')
+          print('embedded sha1:', hashlib.sha1(pathlib.Path('/tmp/embedded-pack.zip').read_bytes()).hexdigest())
+          missing, extra = expected - names, names - expected
+          assert not missing, f'missing from embedded pack: {sorted(missing)}'
+          assert not extra, f'unexpected in embedded pack: {sorted(extra)}'
+          assert 'pack.mcmeta' in names, 'pack.mcmeta must be at the archive root'
+          assert embedded.read('pack.mcmeta').decode().strip().startswith('{'), 'pack.mcmeta is not JSON'
+          built = pathlib.Path('build/generated/pack/Reliquary-ResourcePack.zip')
+          assert built.is_file(), 'Gradle packZip did not produce the standalone zip'
+          assert hashlib.sha1(built.read_bytes()).hexdigest() == \
+                 hashlib.sha1(pathlib.Path('/tmp/embedded-pack.zip').read_bytes()).hexdigest(), \
+                 'embedded pack differs from build/generated/pack/Reliquary-ResourcePack.zip'
+          print('embedded resource pack verified against resourcepack/ sources')
+          EOF
+          echo "pack contents verified"
+
+      - name: Cross-check the standalone pack builder
+        run: |
+          # tools/build_resourcepack.py is still used locally; make sure it still agrees with the
+          # sources so nobody ships two different packs.
+          python3 tools/build_resourcepack.py
+          python3 - <<'EOF'
+          import zipfile
+          a = {n for n in zipfile.ZipFile('dist/Reliquary-ResourcePack.zip').namelist() if not n.endswith('/')}
+          b = {n for n in zipfile.ZipFile('build/generated/pack/Reliquary-ResourcePack.zip').namelist() if not n.endswith('/')}
+          assert a == b, f'python and gradle packs disagree: {sorted(a ^ b)}'
+          print(f'both pack builders agree on {len(a)} files')
+          EOF
 
       - name: Upload jar
         uses: actions/upload-artifact@v4
@@ -87,7 +126,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Reliquary-ResourcePack
-          path: dist/*.zip
+          # The very file that is embedded in the jar, so what you download by hand is what the
+          # plugin serves to your players.
+          path: build/generated/pack/*.zip
           if-no-files-found: error
 
   release:
@@ -120,28 +161,38 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
-          name: Reliquary v0.1.0 — Mjölnir
+          tag_name: v0.2.0
+          name: Reliquary v0.2.0 — the resource pack is built in
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.1.0** — custom items for a Minecraft SMP on **Paper 26.4.1 / Java 25**.
+            **Reliquary v0.2.0** — custom items for a Minecraft SMP on **Paper 26.4.1 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
             compilation against `io.papermc.paper:paper-api:26.4.1.build.91-beta` on Temurin JDK 25.
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.1.0.jar` in `plugins/` on Paper 26.4.1 (beta) or newer, Java 25.
+            1. Put `Reliquary-0.2.0.jar` in `plugins/` on Paper 26.4.1 (beta) or newer, Java 25.
             2. Start the server once to generate `plugins/Reliquary/config.yml`.
-            3. Install `Reliquary-ResourcePack.zip` on the client (or host it and set
-               `resource-pack.url` in the config).
-            4. `/reliquary give <player> mjolnir`
+            3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
+               HTTP server (default port 8123) and offers it to players when they join.
+
+            The zip attached below is that same embedded pack, for players who would rather install it
+            by hand, or for hosts that only expose one port (in which case put it on any https host and
+            set `resource-pack.url`).
+
+            ## Notes
+            - `/reliquary pack` prints the url clients are given and re-sends the pack to a player.
+            - If your host only forwards the Minecraft port, either `require-resource-pack` in
+              `server.properties` with a https `resource-pack.url`, or set
+              `items.mjolnir.model: ''` so the hammer just looks like a vanilla mace.
 
             ## What's in it
+            - **The pack is built in** — embedded in the jar, served by the plugin, offered on join
             - **Mjölnir** — mace-based relic rendering the 3D model generated from `minecraft-hammer.glb`
             - **Stormcharge** passive: 3 hits -> lightning bolt + AoE damage
             - **Hammer Throw**: ItemDisplay projectile, 6 dmg + knockback, returns, 3 s disarm window
@@ -150,3 +201,5 @@ jobs:
             - cooldowns persist across relog (stored on the item)
 
             Resource pack requires Minecraft Java **26.4 / 26.4.1** (resource pack format 104).
+            The jar has still not been started on a real server — `TESTING.md` lists exactly what to
+            check first.
