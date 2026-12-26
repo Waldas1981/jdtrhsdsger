@@ -198,6 +198,65 @@ def check_code_hygiene():
             warnings.append(f'{rel}: printStackTrace is not useful to server admins - log a message instead')
 
 
+
+# Particles that raise IllegalArgumentException at runtime when spawned without their data argument.
+# This is not a compile error, which is exactly why it shipped once: DRAGON_BREATH crashed every
+# tick of Meteor on a live server. spawnParticle(Particle, Location, count, x, y, z, extra) is seven
+# arguments; the data overload adds an eighth.
+DATA_REQUIRED_PARTICLES = {
+    'DUST', 'DUST_COLOR_TRANSITION', 'ITEM', 'BLOCK', 'BLOCK_MARKER', 'FALLING_DUST', 'VIBRATION',
+    'SCULK_CHARGE', 'SHRIEK', 'ENTITY_EFFECT', 'FLASH', 'DRAGON_BREATH', 'TRAIL',
+}
+
+
+def _split_args(text):
+    """Split a Java argument list on top-level commas."""
+    args, depth, current = [], 0, []
+    for char in text:
+        if char in '([{':
+            depth += 1
+        elif char in ')]}':
+            depth -= 1
+        if char == ',' and depth == 0:
+            args.append(''.join(current).strip())
+            current = []
+        else:
+            current.append(char)
+    if ''.join(current).strip():
+        args.append(''.join(current).strip())
+    return args
+
+
+def check_particle_data(java_sources):
+    """Every spawnParticle for a data-requiring particle must pass that data."""
+    import re
+
+    for path, source in java_sources:
+        for match in re.finditer(r'spawnParticle\s*\(', source):
+            start = match.end()
+            depth, index = 1, start
+            while index < len(source) and depth:
+                if source[index] == '(':
+                    depth += 1
+                elif source[index] == ')':
+                    depth -= 1
+                index += 1
+            args = _split_args(source[start:index - 1])
+            if not args:
+                continue
+            first = args[0].split('.')[-1]
+            if first in DATA_REQUIRED_PARTICLES and len(args) < 8:
+                line = source[:match.start()].count('\n') + 1
+                errors.append(f'{path}:{line}: Particle.{first} needs its data argument '
+                              f'(add the 8th argument to spawnParticle) - it throws at runtime '
+                              f'otherwise')
+
+
+def read_java_sources():
+    root = Path(__file__).resolve().parent.parent / 'src' / 'main' / 'java'
+    return [(str(p.relative_to(root.parent.parent)), p.read_text()) for p in sorted(root.rglob('*.java'))]
+
+
 def main() -> int:
     plugin = load_yaml(RES / 'plugin.yml')
     config = load_yaml(RES / 'config.yml')
@@ -210,6 +269,7 @@ def main() -> int:
     check_commands(plugin, sources)
     check_config_paths(config)
     check_code_hygiene()
+    check_particle_data(read_java_sources())
 
     for warn in warnings:
         print(f'WARN  {warn}')

@@ -93,7 +93,10 @@ public final class MeteorTask extends BukkitRunnable {
             if (plugin.config().effects.particles) {
                 at.getWorld().spawnParticle(Particle.FLAME, at, 8, 0.35D, 0.35D, 0.35D, 0.02D);
                 at.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, at, 10, 0.5D, 0.5D, 0.5D, 0.12D);
-                at.getWorld().spawnParticle(Particle.DRAGON_BREATH, at, 4, 0.3D, 0.3D, 0.3D, 0.01D);
+                // DRAGON_BREATH requires a Float data argument in this API. It threw
+                // "missing required data class java.lang.Float" on every tick in production, so the
+                // comet tail uses data-free particles instead.
+                at.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, at, 4, 0.3D, 0.3D, 0.3D, 0.01D);
             }
             if (ticks % 5 == 0) {
                 Spectacle.thunder(plugin, caster, 0.4f + (float) progress);

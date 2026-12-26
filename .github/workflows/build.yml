@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.15\.1'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.15\.2'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -310,57 +310,45 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.15.1
-          name: "Reliquary v0.15.1 — sixty abilities, sixty binds"
+          tag_name: v0.15.2
+          name: "Reliquary v0.15.2 — Meteor crash fix"
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.15.1** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.15.2** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             A real compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` on Temurin JDK 25.
-            It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
-            ## Sixty abilities, sixty binds
+            ## Fixed — Meteor crashed the tick loop
 
-            Minecraft has about twenty raw inputs, so sixty abilities cannot each own a key - that is exactly how
-            "more abilities" usually ends up with half of them silently dead. The wheel solves it with a grid:
-            **page x slot**.
+            `Particle.DRAGON_BREATH` requires a `Float` data argument in this API. The meteor's comet tail
+            called it with the seven-argument form, so every tick threw:
 
-            - Hold any Reliquary item, **sneak**, and press a hotbar key **1-9** → casts the ability bound to that
-              slot on your current page.
-            - **Plain number keys still switch your hotbar.** The wheel only listens for sneak + number, so it
-              never eats inventory movement.
-            - `/reliquary page <1-7|next|prev>` switches page; `/reliquary wheel` lists the nine binds with their
-              numbers; `/reliquary cast <id>` casts by name.
-            - **60 abilities, 60 distinct binds.** The loader refuses to start a bind that two abilities claim,
-              and CI verifies it against `abilities.yml` before the jar is built - plus a check that no two
-              abilities share a name.
-            - Ten behaviours, parameterised per ability: `bolt`, `beam`, `nova`, `chain`, `quake`, `vortex`,
-              `meteor`, `rain`, `shrine`, `surge` - across six schools (storm, ember, void, verdant, frost,
-              gilded) with their own names and colours.
-            - Per-ability permissions: `reliquary.ability.<id>`, or `reliquary.ability.*` for the lot, plus
-              `reliquary.wheel` to use the wheel at all. All 60 are declared in `plugin.yml` (an undeclared
-              permission cannot be granted, which is how abilities end up doing nothing).
+                java.lang.IllegalArgumentException: missing required data class java.lang.Float
+                    at org.bukkit.craftbukkit.CraftParticle.createParticleParam(...)
+                    at dev.reliquary.ability.MeteorTask.run(MeteorTask.java:96)
 
-            ## On the hammer itself
-            The direct binds are unchanged and still work while you hold it: LMB Stormcharge, RMB Throw,
-            Sneak+RMB Stormcall, Sprint+RMB Leap, Sneak+LMB Slam, F Skyward, Sneak+F Dash, Q Ward, Sneak+Q Chain,
-            Sneak in air Dive, Sprint+F **Ragnarök**, Sneak+Sprint+F **Thunder Avatar**, Sprint+Q **Meteor**,
-            and F with no hammer in hand **Summons** it home. None of those collide with the wheel's sneak + 1-9.
+            That is a runtime exception, not a compile error, which is exactly why it reached a live server. The
+            tail now uses `SOUL_FIRE_FLAME`, which needs no data.
 
-            ## Also in the box
-            - **60 items, 60 unique geometries** (CI fails the build if two share a mesh), animated atlases.
-            - Ten Mjölnir abilities, Storm Marks, Storm HUD, bounties, charged aura, display-entity VFX,
-              256×256 material atlases, and `/reliquary doctor` to prove the pack reached a client.
+            **Regression guard:** `tools/validate_plugin.py` now parses every `spawnParticle(...)` call and fails
+            the build when a data-requiring particle (`DUST`, `DUST_COLOR_TRANSITION`, `ITEM`, `BLOCK`, `FLASH`,
+            `SHRIEK`, `SCULK_CHARGE`, `ENTITY_EFFECT`, `VIBRATION`, `FALLING_DUST`, `TRAIL`, `DRAGON_BREATH`) is
+            used without its data argument. I verified the check fires by planting a violation and watching it
+            fail, then removing it.
+
+            ## Everything else in the box
+            - **60 abilities, 60 distinct binds** (page × slot: sneak + hotbar key; plain keys still switch the
+              hotbar), 60 items with 60 unique geometries, ultimates (Ragnarök, Thunder Avatar, Meteor, Summon),
+              Storm Marks, Storm HUD, bounties, display-entity VFX, animated atlases, `/reliquary doctor`.
 
             ## Install
-            1. Put `Reliquary-0.15.1.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
-            2. Start the server once to generate `config.yml`, `items.yml` and `abilities.yml`.
-            3. That is it — the pack is inside the jar and `resource-pack.url` points at the rolling `pack` asset.
+            1. Put `Reliquary-0.15.2.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            2. Restart. `config.yml`, `items.yml` and `abilities.yml` are written if missing; your edits are kept.
+            3. The pack is inside the jar and `resource-pack.url` points at the rolling `pack` asset.
 
             `api-version: '26.3'` is a minimum, so this jar also loads on 26.4 / 26.4.1 servers.
             Resource pack format 97.1 (Minecraft 26.3), declared up to 104 so 26.4 clients accept it.
-            The jar has still not been started on a real server — `TESTING.md` lists exactly what to check first.
