@@ -32,8 +32,12 @@ ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / 'resourcepack' / 'assets' / 'reliquary' / 'models' / 'item'
 TEXTURES = ROOT / 'resourcepack' / 'assets' / 'reliquary' / 'textures' / 'item'
 
-ATLAS = 128          # atlas is 128x128 px = 16x16 uv units, 8 px per uv unit
-TILE = 32            # 32x32 px per material = 4x4 uv units, 2 px per model unit
+# 64 px per material tile. The hammer fills a third of a first-person screen, so at 32 px each
+# material face was being magnified roughly 4x by the client and every bevel was a fat 2 px smear.
+# Doubling the tile doubles the texel density for ~4x the file size of a texture that is still under
+# 100 KB - the cheapest visual upgrade there is, and it needs no shape change.
+ATLAS = 256          # atlas is 256x256 px = 16x16 uv units, 16 px per uv unit
+TILE = 64            # 64x64 px per material = 4x4 uv units, 4 px per model unit
 
 # UV size of one tile, in Minecraft's 0..16 uv space
 TILE_UV = TILE / (ATLAS / 16.0)
@@ -185,22 +189,31 @@ def paint_accent(base, rng: random.Random):
 
 
 def bevel(img: Image.Image, base):
-    """A 2 px bevel plus a rim light: what makes a cuboid read as a forged object rather than a slab."""
+    """A bevel plus a rim light: what makes a cuboid read as a forged object rather than a slab.
+
+    The bevel depth scales with the tile (16th of it), so the same code produces a 2 px bevel at
+    32 px and a 4 px one at 64 px. A fixed 2 px bevel at 64 px would read as a hairline and the
+    hammer would look flatter the higher the resolution went - the opposite of the point.
+    """
     px = img.load()
+    depth = max(2, TILE // 16)
     edge_light = shade(base, 1.30) + (255,)
     inner_light = shade(base, 1.10) + (255,)
     inner_dark = shade(base, 0.86) + (255,)
     edge_dark = shade(base, 0.66) + (255,)
     for i in range(TILE):
-        px[i, 0] = edge_light
-        px[0, i] = edge_light
-        px[i, TILE - 1] = edge_dark
-        px[TILE - 1, i] = edge_dark
-    for i in range(1, TILE - 1):
-        px[i, 1] = inner_light
-        px[1, i] = inner_light
-        px[i, TILE - 2] = inner_dark
-        px[TILE - 2, i] = inner_dark
+        for d in range(depth):
+            shade_out = shade(base, 1.30 - 0.06 * d) + (255,)
+            shade_in = shade(base, 0.66 + 0.05 * d) + (255,)
+            px[i, d] = shade_out
+            px[d, i] = shade_out
+            px[i, TILE - 1 - d] = shade_in
+            px[TILE - 1 - d, i] = shade_in
+    for i in range(depth, TILE - depth):
+        px[i, depth] = inner_light
+        px[depth, i] = inner_light
+        px[i, TILE - 1 - depth] = inner_dark
+        px[TILE - 1 - depth, i] = inner_dark
 
 
 # Brightness lift per material. The navy metal comes straight out of the glTF at #3b355c, which

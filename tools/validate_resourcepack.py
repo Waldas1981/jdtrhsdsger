@@ -165,6 +165,12 @@ def check_textures():
             warnings.append(f'{png.name}: mode {img.mode} (RGBA expected for items)')
         if png.name != 'pack.png' and (img.width & (img.width - 1) or img.height & (img.height - 1)):
             warnings.append(f'{png.name}: {img.width}x{img.height} is not a power of two')
+        # The material atlases are the model's whole surface. Regression guard: at 128 px the hammer
+        # was magnified so hard in first person that every bevel smeared, so anything smaller than
+        # 256 px is treated as a mistake rather than a style choice.
+        if 'atlas' in png.name and (img.width < 256 or img.height < 256):
+            errors.append(f'{png.name}: {img.width}x{img.height} is below the 256x256 atlas floor '
+                          f'(regenerate with tools/texture_atlas.py)')
 
 
 def main() -> int:

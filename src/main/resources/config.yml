@@ -1,4 +1,4 @@
-# Reliquary 0.10.0 - Mjolnir, ten abilities, storm marks, bounties, VFX, working pack delivery
+# Reliquary 0.11.0 - Mjolnir, ten abilities, storm marks, bounties, VFX, 64px textures
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).

@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.10\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.11\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -227,15 +227,15 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.10.0
-          name: Reliquary v0.10.0 — the pack now actually reaches the client
+          tag_name: v0.11.0
+          name: Reliquary v0.11.0 — 64 px textures that actually reach the client
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.10.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.11.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
             compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
@@ -243,7 +243,7 @@ jobs:
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.10.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            1. Put `Reliquary-0.11.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `plugins/Reliquary/config.yml`.
             3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
                HTTP server (default port 8123) and offers it to players when they join.
@@ -268,7 +268,15 @@ jobs:
             - **Drawn sprites** — the flat `reliquary:mjolnir` / `mjolnir_hd` variants are pixel art
               now, not a downscaled render
 
-            ## New in 0.10.0 — the resource pack finally arrives
+            ## New in 0.11.0 — four times the texel density
+
+            The material atlas went from 128x128 (32 px per material) to **256x256 (64 px per
+            material)**. The hammer fills a third of a first-person screen, so 32 px tiles were being
+            magnified ~4x by the client and every bevel was a fat smear. The bevel depth now scales
+            with the tile (a 16th of it), so detail grows with resolution instead of flattening.
+            `validate_resourcepack.py` fails the build if an atlas drops below 256x256 again.
+
+            ## 0.10.0 — the resource pack finally arrives
 
             The 0.9 and earlier builds offered the pack from a small HTTP server inside the plugin on
             port 8123. On a managed host (one exposed port) clients can never reach that port, so the

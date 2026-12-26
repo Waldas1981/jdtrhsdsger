@@ -20,8 +20,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -29,8 +29,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -38,8 +38,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -47,8 +47,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -56,8 +56,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -65,8 +65,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -89,8 +89,8 @@
           "uv": [
             4.0,
             4.0,
-            4.625,
-            4.25
+            4.562,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -98,8 +98,8 @@
           "uv": [
             4.0,
             4.0,
-            4.625,
-            4.25
+            4.562,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -107,8 +107,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.625
+            0.562,
+            0.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -116,8 +116,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.625
+            0.562,
+            0.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -125,8 +125,8 @@
           "uv": [
             4.0,
             4.0,
-            4.625,
-            4.25
+            4.562,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -134,8 +134,8 @@
           "uv": [
             4.0,
             4.0,
-            4.625,
-            4.25
+            4.562,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -158,8 +158,8 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
-            2.625
+            8.312,
+            2.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -167,8 +167,8 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
-            2.625
+            8.312,
+            2.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -176,8 +176,8 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
-            0.25
+            8.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -185,8 +185,8 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
-            0.25
+            8.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -194,8 +194,8 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
-            2.625
+            8.312,
+            2.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -203,8 +203,8 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
-            2.625
+            8.312,
+            2.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -296,7 +296,7 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
+            8.312,
             0.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -305,7 +305,7 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
+            8.312,
             0.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -314,8 +314,8 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
-            0.25
+            8.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -323,8 +323,8 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
-            0.25
+            8.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -332,7 +332,7 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
+            8.312,
             0.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -341,7 +341,7 @@
           "uv": [
             8.0,
             0.0,
-            8.25,
+            8.312,
             0.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -365,8 +365,8 @@
           "uv": [
             0.0,
             0.0,
-            0.375,
-            0.25
+            0.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -374,8 +374,8 @@
           "uv": [
             0.0,
             0.0,
-            0.375,
-            0.25
+            0.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -383,8 +383,8 @@
           "uv": [
             0.0,
             0.0,
-            0.375,
-            0.375
+            0.438,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -392,8 +392,8 @@
           "uv": [
             0.0,
             0.0,
-            0.375,
-            0.375
+            0.438,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -401,8 +401,8 @@
           "uv": [
             0.0,
             0.0,
-            0.375,
-            0.25
+            0.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -410,8 +410,8 @@
           "uv": [
             0.0,
             0.0,
-            0.375,
-            0.25
+            0.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -434,8 +434,8 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
-            0.25
+            0.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -443,8 +443,8 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
-            0.25
+            0.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -452,8 +452,8 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
-            4.25
+            4.312,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -461,8 +461,8 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
-            0.25
+            0.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -470,8 +470,8 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
-            0.25
+            0.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -479,8 +479,8 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
-            0.25
+            0.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -503,8 +503,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.25
+            4.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -512,8 +512,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.25
+            4.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -521,8 +521,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.375
+            4.438,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -530,8 +530,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.375
+            4.438,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -539,8 +539,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.25
+            4.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -548,8 +548,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.25
+            4.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -572,8 +572,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -581,8 +581,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -590,8 +590,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -599,8 +599,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -608,8 +608,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -617,8 +617,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -641,8 +641,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.25
+            4.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -650,8 +650,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.25
+            4.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -659,8 +659,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.375
+            4.438,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -668,8 +668,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.375
+            4.438,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -677,8 +677,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.25
+            4.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -686,8 +686,8 @@
           "uv": [
             4.0,
             0.0,
-            4.375,
-            0.25
+            4.438,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -710,8 +710,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -719,8 +719,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -728,8 +728,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -737,8 +737,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -746,8 +746,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -755,8 +755,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -779,8 +779,8 @@
           "uv": [
             4.0,
             4.0,
-            4.625,
-            4.25
+            4.562,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -788,8 +788,8 @@
           "uv": [
             4.0,
             4.0,
-            4.625,
-            4.25
+            4.562,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -797,8 +797,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.625
+            0.562,
+            0.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -806,8 +806,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.625
+            0.562,
+            0.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -815,8 +815,8 @@
           "uv": [
             4.0,
             4.0,
-            4.625,
-            4.25
+            4.562,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -824,8 +824,8 @@
           "uv": [
             4.0,
             4.0,
-            4.625,
-            4.25
+            4.562,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -935,7 +935,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -944,7 +944,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -953,7 +953,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -962,7 +962,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1004,7 +1004,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             0.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1013,7 +1013,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             0.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1022,7 +1022,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1031,7 +1031,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1056,7 +1056,7 @@
             4.0,
             4.0,
             5.125,
-            5.25
+            5.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1065,7 +1065,7 @@
             4.0,
             4.0,
             5.125,
-            5.25
+            5.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1073,7 +1073,7 @@
           "uv": [
             4.0,
             4.0,
-            4.375,
+            4.438,
             5.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1082,7 +1082,7 @@
           "uv": [
             4.0,
             4.0,
-            4.375,
+            4.438,
             5.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1091,8 +1091,8 @@
           "uv": [
             4.0,
             4.0,
-            4.375,
-            5.25
+            4.438,
+            5.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1100,8 +1100,8 @@
           "uv": [
             4.0,
             4.0,
-            4.375,
-            5.25
+            4.438,
+            5.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -1142,7 +1142,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1151,7 +1151,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1160,7 +1160,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1169,7 +1169,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1211,7 +1211,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1220,7 +1220,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1229,7 +1229,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1238,7 +1238,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1262,7 +1262,7 @@
           "uv": [
             4.0,
             4.0,
-            4.75,
+            4.688,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1271,7 +1271,7 @@
           "uv": [
             4.0,
             4.0,
-            4.75,
+            4.688,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1280,8 +1280,8 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
-            4.75
+            4.125,
+            4.688
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1289,8 +1289,8 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
-            4.75
+            4.125,
+            4.688
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1298,7 +1298,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1307,7 +1307,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1349,7 +1349,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1358,7 +1358,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1367,7 +1367,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1376,7 +1376,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1418,7 +1418,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             0.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1427,7 +1427,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             0.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1436,7 +1436,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1445,7 +1445,7 @@
           "uv": [
             0.0,
             0.0,
-            0.25,
+            0.125,
             1.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1470,7 +1470,7 @@
             4.0,
             4.0,
             5.125,
-            5.25
+            5.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1479,7 +1479,7 @@
             4.0,
             4.0,
             5.125,
-            5.25
+            5.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1487,7 +1487,7 @@
           "uv": [
             4.0,
             4.0,
-            4.375,
+            4.438,
             5.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1496,7 +1496,7 @@
           "uv": [
             4.0,
             4.0,
-            4.375,
+            4.438,
             5.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1505,8 +1505,8 @@
           "uv": [
             4.0,
             4.0,
-            4.375,
-            5.25
+            4.438,
+            5.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1514,8 +1514,8 @@
           "uv": [
             4.0,
             4.0,
-            4.375,
-            5.25
+            4.438,
+            5.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -1556,7 +1556,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1565,7 +1565,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1574,7 +1574,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1583,7 +1583,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1625,7 +1625,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1634,7 +1634,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1643,7 +1643,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1652,7 +1652,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             5.0
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1676,7 +1676,7 @@
           "uv": [
             4.0,
             4.0,
-            4.75,
+            4.688,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1685,7 +1685,7 @@
           "uv": [
             4.0,
             4.0,
-            4.75,
+            4.688,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1694,8 +1694,8 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
-            4.75
+            4.125,
+            4.688
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1703,8 +1703,8 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
-            4.75
+            4.125,
+            4.688
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1712,7 +1712,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1721,7 +1721,7 @@
           "uv": [
             4.0,
             4.0,
-            4.25,
+            4.125,
             4.875
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
@@ -1745,8 +1745,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.25
+            0.562,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1754,8 +1754,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.25
+            0.562,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1763,8 +1763,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.625
+            0.562,
+            0.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1772,8 +1772,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.625
+            0.562,
+            0.562
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1781,8 +1781,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.25
+            0.562,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1790,8 +1790,8 @@
           "uv": [
             0.0,
             0.0,
-            0.625,
-            0.25
+            0.562,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -1814,8 +1814,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1823,8 +1823,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1832,8 +1832,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1841,8 +1841,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1850,8 +1850,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1859,8 +1859,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -1883,8 +1883,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.375
+            4.125,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1892,8 +1892,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.375
+            4.125,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1901,8 +1901,8 @@
           "uv": [
             4.0,
             0.0,
-            4.625,
-            0.25
+            4.562,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1910,8 +1910,8 @@
           "uv": [
             4.0,
             0.0,
-            4.625,
-            0.25
+            4.562,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1919,8 +1919,8 @@
           "uv": [
             4.0,
             0.0,
-            4.625,
-            0.375
+            4.562,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1928,8 +1928,8 @@
           "uv": [
             4.0,
             0.0,
-            4.625,
-            0.375
+            4.562,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -1952,8 +1952,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1961,8 +1961,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1970,8 +1970,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1979,8 +1979,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1988,8 +1988,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -1997,8 +1997,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2021,8 +2021,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2030,8 +2030,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2039,8 +2039,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2048,8 +2048,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2057,8 +2057,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2066,8 +2066,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2090,8 +2090,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.375
+            4.125,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2099,8 +2099,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.375
+            4.125,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2108,8 +2108,8 @@
           "uv": [
             4.0,
             0.0,
-            4.625,
-            0.25
+            4.562,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2117,8 +2117,8 @@
           "uv": [
             4.0,
             0.0,
-            4.625,
-            0.25
+            4.562,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2126,8 +2126,8 @@
           "uv": [
             4.0,
             0.0,
-            4.625,
-            0.375
+            4.562,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2135,8 +2135,8 @@
           "uv": [
             4.0,
             0.0,
-            4.625,
-            0.375
+            4.562,
+            0.438
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2159,8 +2159,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2168,8 +2168,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2177,8 +2177,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2186,8 +2186,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2195,8 +2195,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2204,8 +2204,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2228,8 +2228,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2237,8 +2237,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2246,8 +2246,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2255,8 +2255,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2264,8 +2264,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2273,8 +2273,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.312,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2297,8 +2297,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.125,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2306,8 +2306,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.125,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2315,8 +2315,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.312,
+            4.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2324,8 +2324,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.312,
+            4.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2333,8 +2333,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.312,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2342,8 +2342,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.312,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2366,8 +2366,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.125,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2375,8 +2375,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.125,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2384,8 +2384,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.312,
+            4.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2393,8 +2393,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.312,
+            4.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2402,8 +2402,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.312,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2411,8 +2411,8 @@
           "uv": [
             0.0,
             4.0,
-            0.25,
-            4.25
+            0.312,
+            4.312
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2435,8 +2435,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2444,8 +2444,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2453,8 +2453,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2462,8 +2462,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2471,8 +2471,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2480,8 +2480,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2504,8 +2504,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2513,8 +2513,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2522,8 +2522,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2531,8 +2531,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2540,8 +2540,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2549,8 +2549,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2573,8 +2573,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2582,8 +2582,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2591,8 +2591,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2600,8 +2600,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2609,8 +2609,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2618,8 +2618,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2642,8 +2642,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2651,8 +2651,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2660,8 +2660,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2669,8 +2669,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2678,8 +2678,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2687,8 +2687,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2711,8 +2711,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2720,8 +2720,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2729,8 +2729,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2738,8 +2738,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2747,8 +2747,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2756,8 +2756,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2780,8 +2780,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2789,8 +2789,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2798,8 +2798,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2807,8 +2807,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2816,8 +2816,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2825,8 +2825,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2849,8 +2849,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2858,8 +2858,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2867,8 +2867,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2876,8 +2876,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2885,8 +2885,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2894,8 +2894,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }
@@ -2918,8 +2918,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2927,8 +2927,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2936,8 +2936,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2945,8 +2945,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2954,8 +2954,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         },
@@ -2963,8 +2963,8 @@
           "uv": [
             4.0,
             0.0,
-            4.25,
-            0.25
+            4.125,
+            0.125
           ],
           "texture": "reliquary:item/mjolnir_atlas_steel"
         }

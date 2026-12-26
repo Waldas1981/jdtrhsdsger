@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.10.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.10.0)**
+**[Reliquary v0.11.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.11.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.10.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.11.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.10 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.11 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## Item is black / missing model? Run `/reliquary doctor`
@@ -65,7 +65,7 @@ Clear `resource-pack.url` and set `resource-pack.embedded.enabled: true`.
 | `tools/validate_resourcepack.py` | Validates `pack.mcmeta`, item definitions, models, textures and uvs |
 | `tools/validate_plugin.py` | Static checks: permissions declared, config paths real, imports clean, no `System.out`, package layout |
 | `tools/build_resourcepack.py` | Zips `resourcepack/` with `pack.mcmeta` at the archive root (the Gradle `packZip` task does the same thing for the jar) |
-| `tools/texture_atlas.py` | Re-textures the 3D model: classifies every face colour into a material, paints a 32×32 pixel-art tile per material (brushed streaks, 2 px bevels, rim light, glowing gem) and remaps each face's UV onto it. Reads its colours from `tools/baseline/`, never from its own output, so running it twice changes nothing |
+| `tools/texture_atlas.py` | Re-textures the 3D model: classifies every face colour into a material, paints a 64×64 pixel-art tile per material (brushed streaks, 2 px bevels, rim light, glowing gem) and remaps each face's UV onto it. Reads its colours from `tools/baseline/`, never from its own output, so running it twice changes nothing |
 | `tools/build_sprites.py` | Draws the flat `mjolnir` (16 px) and `mjolnir_hd` (32 px) sprites as pixel art - shapes, then an outline pass, then a clean 2× projection |
 | `tools/preview_item_model.py --detail N` | Renders a model with per-texel subdivision, so texture detail is visible without launching the game |
 | `minecraft-hammer.glb` | The source 3D model for Mjölnir |
@@ -107,7 +107,7 @@ path parsing, no directory listing, `GET` only.
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.10.0.jar (pack included)
+./gradlew build                 # -> build/libs/Reliquary-0.11.0.jar (pack included)
 # drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```
