@@ -283,7 +283,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.14.0
-          name: Reliquary v0.14.0 — ultimates: the sky, the meteor, the avatar
+          name: "Reliquary v0.14.0 — ultimates: the sky, the meteor, the avatar"
           prerelease: true
           fail_on_unmatched_files: true
           files: |
