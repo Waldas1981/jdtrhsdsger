@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build plugin jar (Java 25 / Paper 26.4.1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Static checks (no game needed)
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyyaml pillow 2>/dev/null \
+            || python3 -m pip install --quiet pyyaml pillow
+          python3 tools/validate_plugin.py
+          python3 tools/validate_resourcepack.py
+
+      - name: Compile and package
+        run: ./gradlew build --no-daemon --stacktrace
+
+      - name: Show jar contents
+        run: |
+          JAR=$(ls build/libs/*.jar | head -n1)
+          echo "jar: $JAR"
+          unzip -l "$JAR"
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reliquary-jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Upload resource pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reliquary-ResourcePack
+          path: resourcepack/**
+          if-no-files-found: error
