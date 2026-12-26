@@ -7,6 +7,7 @@ import dev.reliquary.ability.StormHudTask;
 import dev.reliquary.ability.HammerThrowTask;
 import dev.reliquary.bounty.BountyService;
 import dev.reliquary.command.BountyCommand;
+import dev.reliquary.command.DoctorCommand;
 import dev.reliquary.command.ReliquaryCommand;
 import dev.reliquary.config.ReliquaryConfig;
 import dev.reliquary.item.ItemRegistry;
@@ -53,6 +54,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
     private StormHudTask hud;
     private GhostHammerTask ghosts;
     private FloatingTextService floatingText;
+    /** Last {@code ResourcePackStatusEvent} per player, so {@code /reliquary doctor} can report it. */
+    private final java.util.Map<java.util.UUID, String> packStatuses = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Override
     public void onEnable() {
@@ -226,6 +229,17 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
     public FloatingTextService floatingText() {
         return floatingText;
+    }
+
+    /** Remembers what a client did with the resource pack (join listener calls this). */
+    public void rememberPackStatus(java.util.UUID player, String status) {
+        packStatuses.put(player, status);
+    }
+
+    /** Last known pack status for a player, or {@code unknown} if they have not answered yet. */
+    public String packStatus(java.util.UUID player) {
+        String status = packStatuses.get(player);
+        return status == null ? "UNKNOWN" : status;
     }
 
     /** False in worlds listed under {@code disabled-worlds}. */

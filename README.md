@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.9.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.9.0)**
+**[Reliquary v0.10.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.10.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.9.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.10.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,8 +18,34 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.9 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.10 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
+
+## Item is black / missing model? Run `/reliquary doctor`
+
+That symptom is almost never a texture problem - it means the client never received the pack. Since
+0.10.0 the plugin can prove every link in that chain from inside the running server:
+
+```
+/reliquary doctor
+```
+
+It prints: which pack mode is active and the exact URL clients are given, whether that URL answers
+from the server (real HTTP probe, run off-thread), whether `items.mjolnir.model` actually exists
+inside the packaged zip, and what each online client did with the pack (`successfully_loaded`,
+`failed_download`, `declined`, ...). One of those four lines is always the cause.
+
+**Pack delivery, and why 0.9 and earlier failed on managed hosts.** The old default served the pack
+from a small HTTP server inside the plugin on port 8123. On FalixNodes / Pterodactyl only the game
+port is exposed, so clients could never fetch it - they downloaded nothing and rendered a missing
+model. The default is now a **rolling release asset with a permanent URL**:
+
+```
+https://github.com/Waldas1981/jdtrhsdsger/releases/download/pack/Reliquary-ResourcePack.zip
+```
+
+The `pack` release is overwritten on every build, so the URL never goes stale. Self-hosting instead?
+Clear `resource-pack.url` and set `resource-pack.embedded.enabled: true`.
 
 ## What is in here
 
@@ -81,7 +107,7 @@ path parsing, no directory listing, `GET` only.
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.9.0.jar (pack included)
+./gradlew build                 # -> build/libs/Reliquary-0.10.0.jar (pack included)
 # drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```

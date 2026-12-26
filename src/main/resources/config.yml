@@ -1,4 +1,4 @@
-# Reliquary 0.9.0 - Mjolnir, ten abilities, storm marks, bounties, display-entity VFX
+# Reliquary 0.10.0 - Mjolnir, ten abilities, storm marks, bounties, VFX, working pack delivery
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
@@ -12,9 +12,16 @@ disabled-worlds: []
 resource-pack:
   enabled: true
 
-  # Optional escape hatch: if you would rather host the zip yourself (or your host only exposes one
-  # port), set the direct https url here. It takes priority over the built-in server.
-  url: ''
+  # Direct https url clients download the pack from. It takes priority over the built-in server.
+  #
+  # The default points at a ROLLING release asset that is overwritten on every build, so this url
+  # never goes stale - which is why it works out of the box on a managed host (FalixNodes, Pterodactyl,
+  # anything that only exposes the game port). Clients cannot reach a second port on those hosts, so
+  # the built-in server below cannot be used there.
+  #
+  # Self-hosting instead? Set this to '' and turn resource-pack.embedded.enabled to true, then set
+  # embedded.public-host to a hostname players can reach on embedded.port.
+  url: 'https://github.com/Waldas1981/jdtrhsdsger/releases/download/pack/Reliquary-ResourcePack.zip'
 
   prompt: '&bReliquary &7- custom items'
 
@@ -23,7 +30,9 @@ resource-pack:
   force: false
 
   embedded:
-    enabled: true
+    # Off by default: it listens on its own port, which a managed host will not expose. Turn it on
+    # (and clear url above) if you run a VPS or a proxy that forwards the port.
+    enabled: false
     # Where the built-in web server listens. 0.0.0.0 means every interface.
     bind-address: '0.0.0.0'
     # A second port for the pack. If it is already taken, change it here.

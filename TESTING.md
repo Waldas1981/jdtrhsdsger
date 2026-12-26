@@ -170,6 +170,20 @@ player state, so test them on a throwaway account first.
 | `reliquary.bounty.exempt` on a player, then place on them | refused |
 | Hand-edit a broken entry into `bounties.yml` and restart | warning names how many entries were skipped, the rest load |
 
+## 2i. Pack delivery (do this before judging any visual)
+
+| Test | Expected |
+|---|---|
+| Fresh install on the managed host, join | `/reliquary doctor` reports **pack mode: external url**, the `/releases/download/pack/...` url, and `url probe: reachable: HTTP 200/302` |
+| Open that url in a browser | it downloads `Reliquary-ResourcePack.zip` |
+| Join with the pack | `pack status per player` shows `successfully_loaded` |
+| Item in hand | the 3D hammer, textured - not a black/missing model |
+| Decline the pack prompt | status shows `declined`, item is a vanilla mace-looking item, no crash, gameplay unaffected |
+| Point `resource-pack.url` at a dead link and `/reliquary reload` | doctor's probe reports the HTTP code / unreachable, and players show `failed_download` |
+| Rename the model id in config to something not in the pack, reload, doctor | "MISSING assets/reliquary/items/....json" - the config/pack mismatch is named explicitly |
+| Self-hosted box: clear `url`, `embedded.enabled: true`, set `public-host` | doctor reports **built-in server** with the right url and sha1 |
+| `/reliquary doctor` with 3 players online | one status line per player, no blocking (the probe is async and the server keeps ticking) |
+
 ## 2h. Display-entity effects (ghost hammers, damage numbers, VFX)
 
 | Test | Expected |

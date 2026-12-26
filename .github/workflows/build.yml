@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.9\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.10\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -92,6 +92,7 @@ jobs:
           unzip -l "$JAR" | grep -q 'dev/reliquary/service/FloatingTextService.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/GhostHammerTask.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/ParticleFX.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/command/DoctorCommand.class'
           test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 34
           unzip -l "$JAR" | grep -q 'pack/Reliquary-ResourcePack.zip'
 
@@ -113,6 +114,10 @@ jobs:
           grep -q '^  ghost-hammers: true' /tmp/packaged-config.yml
           grep -q '^  damage-numbers: true' /tmp/packaged-config.yml
           grep -q '^  fx-density:' /tmp/packaged-config.yml
+          # Delivery: the shipped default must be a URL clients can actually reach. A default that
+          # points at the built-in localhost server is what made every item render as a black box.
+          grep -q 'releases/download/pack/Reliquary-ResourcePack.zip' /tmp/packaged-config.yml
+          grep -q '^    enabled: false' /tmp/packaged-config.yml
           echo "jar contents verified"
 
           # The pack is inside the jar now, so "built in" is a fact CI checks, not a claim: the
@@ -198,18 +203,39 @@ jobs:
       - name: List release files
         run: ls -la dist
 
+      - name: Publish (rolling pack asset)
+        # A download URL that never changes. Release assets are immutable, so the pack used to move
+        # url every version - which is exactly how "the texture is broken" happens: the config keeps
+        # pointing at an old tag, or a player has a stale cached pack. This release holds one asset
+        # and is overwritten on every build, so resource-pack.url can be a constant.
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pack
+          name: Reliquary resource pack (rolling)
+          prerelease: true
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: dist/Reliquary-ResourcePack.zip
+          body: |
+            Always-current resource pack for Reliquary.
+
+            `https://github.com/Waldas1981/jdtrhsdsger/releases/download/pack/Reliquary-ResourcePack.zip`
+
+            This asset is overwritten on every release, so the URL never changes and
+            `resource-pack.url` can point at it permanently.
+
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.9.0
-          name: Reliquary v0.9.0 — ghost hammers, damage numbers, custom VFX
+          tag_name: v0.10.0
+          name: Reliquary v0.10.0 — the pack now actually reaches the client
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.9.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.10.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
             compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
@@ -217,7 +243,7 @@ jobs:
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.9.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            1. Put `Reliquary-0.10.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `plugins/Reliquary/config.yml`.
             3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
                HTTP server (default port 8123) and offers it to players when they join.
@@ -242,7 +268,27 @@ jobs:
             - **Drawn sprites** — the flat `reliquary:mjolnir` / `mjolnir_hd` variants are pixel art
               now, not a downscaled render
 
-            ## New in 0.9.0 — display-entity VFX (still only a plugin, no client mod)
+            ## New in 0.10.0 — the resource pack finally arrives
+
+            The 0.9 and earlier builds offered the pack from a small HTTP server inside the plugin on
+            port 8123. On a managed host (one exposed port) clients can never reach that port, so the
+            client downloaded nothing and **every custom item rendered as a missing model**. That looks
+            like a broken texture; it was a delivery bug.
+
+            - `resource-pack.url` now defaults to a **rolling release asset with a permanent URL**:
+              `releases/download/pack/Reliquary-ResourcePack.zip`. It is overwritten on every build, so
+              the URL never goes stale and nothing has to be uploaded by hand.
+            - The built-in HTTP server is still there for self-hosted boxes: clear `url` and set
+              `resource-pack.embedded.enabled: true`.
+            - **`/reliquary doctor`** proves, from inside the server, that the pack exists, that the
+              configured model id is really inside the packaged zip, what URL is being handed out, that
+              the URL answers, and what each online client did with it (`successfully_loaded`,
+              `failed_download`, `declined`...).
+
+            Run `/reliquary doctor` first. If a player still sees a black item, its output names the
+            cause in one line.
+
+            ## 0.9.0 — display-entity VFX (still only a plugin, no client mod)
 
             Nothing here needs a mod, a shader or a datapack. It is all Paper API + the bundled pack:
 

@@ -43,6 +43,7 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
             case "pack" -> pack(sender, args);
             case "controls" -> controls(sender);
             case "abilities" -> abilities(sender);
+            case "doctor" -> doctor(sender);
             default -> help(sender, label);
         }
         return true;
@@ -188,6 +189,15 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
     }
 
     /** All ten abilities with what they do and what they currently cost in cooldown. */
+    /** {@code /reliquary doctor} - see {@link DoctorCommand}. */
+    private void doctor(CommandSender sender) {
+        if (!sender.hasPermission("reliquary.command.debug")) {
+            sender.sendMessage(Component.text("You do not have permission.", NamedTextColor.RED));
+            return;
+        }
+        new DoctorCommand(plugin).run(sender);
+    }
+
     private void abilities(CommandSender sender) {
         var m = plugin.config().mjolnir;
         sender.sendMessage(Component.text("Mjölnir - 10 abilities", NamedTextColor.AQUA));
@@ -269,6 +279,8 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("/" + label + " pack [player]", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " controls", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " abilities", NamedTextColor.WHITE));
+        sender.sendMessage(Component.text("/" + label + " doctor", NamedTextColor.WHITE)
+                .append(Component.text(" - is the pack arriving, are the assets in the jar", NamedTextColor.GRAY)));
         sender.sendMessage(Component.text("/bounty", NamedTextColor.WHITE)
                 .append(Component.text(" - put a price on somebody, collect it", NamedTextColor.GRAY)));
     }
@@ -276,8 +288,8 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("give", "info", "reload", "debug", "pack", "controls", "abilities"),
-                    args[0]);
+            return filter(List.of("give", "info", "reload", "debug", "pack", "controls", "abilities",
+                    "doctor"), args[0]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("pack"))) {
             List<String> names = new ArrayList<>();

@@ -190,6 +190,33 @@ public final class PackServer {
         return url;
     }
 
+    /** {@code external url}, {@code built-in server}, {@code disabled} or {@code no url}. */
+    public String mode() {
+        if (cfg == null) {
+            return "not initialised";
+        }
+        if (!cfg.enabled) {
+            return "disabled";
+        }
+        if (!cfg.externalUrl.isBlank()) {
+            return "external url";
+        }
+        if (serving) {
+            return "built-in server";
+        }
+        return "no url";
+    }
+
+    /** Size of the pack held in memory, or 0 in external mode (the file is not ours to measure). */
+    public int packSize() {
+        return zip.length;
+    }
+
+    /** sha1 of the bundled pack, empty in external mode. */
+    public String sha1() {
+        return sha1Hex.isBlank() ? "(external)" : sha1Hex;
+    }
+
     /** One-line state for {@code /reliquary pack}. */
     public String describe() {
         if (cfg == null) {

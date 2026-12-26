@@ -36,6 +36,7 @@ public final class JoinListener implements Listener {
         // Compared by name on purpose: the enum lost and gained constants across the versions this
         // plugin supports, and a status the code has never heard of must never throw.
         String status = String.valueOf(event.getStatus());
+        plugin.rememberPackStatus(player.getUniqueId(), status);
         if (status.contains("FAIL") || status.contains("INVALID") || status.contains("DECLINE")
                 || status.contains("DISCARD")) {
             plugin.getLogger().warning("Resource pack: " + player.getName() + " -> " + status
