@@ -1,0 +1,160 @@
+name: Reliquary
+version: '${version}'
+main: dev.reliquary.ReliquaryPlugin
+api-version: '26.3'
+authors: [Waldas1981]
+description: Custom items with abilities, and the hammer that owns the sky.
+website: https://github.com/Waldas1981/jdtrhsdsger
+
+commands:
+  reliquary:
+    description: Reliquary admin and item commands
+    usage: /reliquary <give|info|reload|wheel|page|cast|abilities|controls|pack|doctor>
+    aliases: [rel, relic]
+  bounty:
+    description: Post a price on a player's head, and collect it
+    usage: /bounty <list|place|info|mine|cancel|help>
+    aliases: [bounties, price]
+
+permissions:
+  # ---------------------------------------------------------------------------------------------
+  # The ability wheel. 60 abilities, 60 distinct binds (page x slot, see abilities.yml). Each one is
+  # declared so it can actually be granted: an undeclared permission cannot be given to anyone, which
+  # is how "the ability does nothing for my players" happens. Grant the wildcard for the lot.
+  reliquary.wheel:
+    description: Use the ability wheel (sneak + hotbar key casts the bound ability)
+    default: true
+  reliquary.ability.*:
+    description: Every wheel ability
+    default: op
+    children:
+      reliquary.ability.storm_skyfall: true
+      reliquary.ability.storm_arcspite: true
+      reliquary.ability.storm_gale_cut: true
+      reliquary.ability.storm_thunderclap: true
+      reliquary.ability.storm_static_veil: true
+      reliquary.ability.storm_volt_lash: true
+      reliquary.ability.storm_stormlance: true
+      reliquary.ability.storm_hail_of_sparks: true
+      reliquary.ability.storm_windbreak: true
+      reliquary.ability.storm_skyrend: true
+      reliquary.ability.ember_emberfall: true
+      reliquary.ability.ember_cinder_rain: true
+      reliquary.ability.ember_forge_burst: true
+      reliquary.ability.ember_ashcloud: true
+      reliquary.ability.ember_magma_vein: true
+      reliquary.ability.ember_blaze_line: true
+      reliquary.ability.ember_scorchtide: true
+      reliquary.ability.ember_kiln: true
+      reliquary.ability.ember_emberwake: true
+      reliquary.ability.ember_sunderheat: true
+      reliquary.ability.void_nullpoint: true
+      reliquary.ability.void_rift_tear: true
+      reliquary.ability.void_void_maws: true
+      reliquary.ability.void_gravemind: true
+      reliquary.ability.void_umbral_spiral: true
+      reliquary.ability.void_hollowing: true
+      reliquary.ability.void_entropy: true
+      reliquary.ability.void_nightcull: true
+      reliquary.ability.void_breach: true
+      reliquary.ability.void_starless: true
+      reliquary.ability.verdant_bloomfall: true
+      reliquary.ability.verdant_rootquake: true
+      reliquary.ability.verdant_thornwall: true
+      reliquary.ability.verdant_verdant_pact: true
+      reliquary.ability.verdant_seedline: true
+      reliquary.ability.verdant_bramble_surge: true
+      reliquary.ability.verdant_groveheart: true
+      reliquary.ability.verdant_wild_growth: true
+      reliquary.ability.verdant_barkbreak: true
+      reliquary.ability.verdant_spore_cloud: true
+      reliquary.ability.frost_rimefall: true
+      reliquary.ability.frost_glacier_step: true
+      reliquary.ability.frost_frostbind: true
+      reliquary.ability.frost_hailstorm: true
+      reliquary.ability.frost_sleet_veil: true
+      reliquary.ability.frost_northwind: true
+      reliquary.ability.frost_crystal_bloom: true
+      reliquary.ability.frost_permafrost: true
+      reliquary.ability.frost_icicle_rain: true
+      reliquary.ability.frost_coldlight: true
+      reliquary.ability.gilded_aureate_lance: true
+      reliquary.ability.gilded_sunforge: true
+      reliquary.ability.gilded_radiant_edge: true
+      reliquary.ability.gilded_goldwake: true
+      reliquary.ability.gilded_halo: true
+      reliquary.ability.gilded_coinlight: true
+      reliquary.ability.gilded_sovereign_beam: true
+      reliquary.ability.gilded_daybreak: true
+      reliquary.ability.gilded_mintfall: true
+      reliquary.ability.gilded_crownflame: true
+
+  reliquary.command.bounty:
+    description: Use /bounty at all (the board, placing, looking up)
+    default: true
+  reliquary.bounty.place:
+    description: Post a bounty on another player, paying from your own levels
+    default: true
+  reliquary.bounty.admin:
+    description: Cancel any open bounty with /bounty cancel
+    default: op
+  reliquary.bounty.exempt:
+    description: Bounties can never be placed on this player
+    default: false
+  reliquary.command.give:
+    description: Give Reliquary items to players
+    default: op
+  reliquary.command.reload:
+    description: Reload the Reliquary configuration
+    default: op
+  reliquary.command.debug:
+    description: Print item data and cooldowns for debugging
+    default: op
+  reliquary.command.pack:
+    description: Inspect the built-in resource pack server and re-send the pack
+    default: op
+  reliquary.item.set:
+    description: Use any item from the 60-item set (each item is also gated by reliquary.item.<id>)
+    default: op
+  reliquary.item.mjolnir:
+    description: Use Mjolnir's abilities and lift it when worthy
+    default: true
+  reliquary.item.mjolnir.summon:
+    description: Call Mjolnir back to your hand with F while it is not held
+    default: true
+  reliquary.item.mjolnir.ragnarok:
+    description: Use Ragnarok (sprint + F)
+    default: op
+  reliquary.item.mjolnir.avatar:
+    description: Use Thunder Avatar (sneak + sprint + F)
+    default: op
+  reliquary.item.mjolnir.meteor:
+    description: Use Meteor (sprint + Q)
+    default: op
+  reliquary.item.mjolnir.stormcall:
+    description: Use Mjolnir's Stormcall ability (sneak + right-click)
+    default: true
+  reliquary.item.mjolnir.skyward:
+    description: Use Mjolnir's Skyward flight (F)
+    default: true
+  reliquary.item.mjolnir.dash:
+    description: Use Mjolnir's Thunder Dash (sneak + F)
+    default: true
+  reliquary.item.mjolnir.ward:
+    description: Use Mjolnir's Storm Ward (Q)
+    default: true
+  reliquary.item.mjolnir.chain:
+    description: Use Mjolnir's Chain Lightning (sneak + Q)
+    default: true
+  reliquary.item.mjolnir.slam:
+    description: Use Mjolnir's Ground Slam (sneak + left-click)
+    default: true
+  reliquary.item.mjolnir.leap:
+    description: Use Mjolnir's Ride the Storm leap (sprint + right-click)
+    default: true
+  reliquary.item.mjolnir.dive:
+    description: Use Mjolnir's Storm Dive (sneak while falling)
+    default: true
+  reliquary.bypass.worthy:
+    description: Lift Mjolnir even when it has another owner
+    default: op

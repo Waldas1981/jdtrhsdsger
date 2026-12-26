@@ -1,0 +1,82 @@
+plugins {
+    id 'java'
+}
+
+group = 'dev.reliquary'
+version = '0.15.2'
+description = 'Reliquary - custom items, abilities and bounties for a Minecraft SMP (26.3)'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = uri('https://repo.papermc.io/repository/maven-public/')
+    }
+}
+
+dependencies {
+    // Paper dropped the old "-R0.1-SNAPSHOT" scheme for 26.x: the artifacts are now published
+    // per build (verified against repo.papermc.io's maven-metadata.xml). Pinned on purpose so a
+    // new build cannot change what this plugin compiles against.
+    //
+    // 26.3.build.278-stable is the newest 26.3 artifact (Paper 26.3 build 278, the latest STABLE
+    // build for that version per fill.papermc.io). api-version in plugin.yml is a minimum, so a
+    // jar built against 26.3 also loads on 26.4 / 26.4.1 servers.
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.278-stable'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:removal', '-parameters']
+}
+
+processResources {
+    def props = [version: project.version]
+    inputs.properties(props)
+    filteringCharset = 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand(props)
+    }
+}
+
+// The resource pack is packaged INTO the plugin jar (pack/Reliquary-ResourcePack.zip) so the plugin
+// can serve it itself. Timestamps and file order are pinned so identical sources always produce an
+// identical sha1 - clients then keep their cached copy instead of re-downloading on every build.
+tasks.register('packZip', Zip) {
+    group = 'build'
+    description = 'Zips resourcepack/ into the archive that is embedded in the plugin jar'
+    from(layout.projectDirectory.dir('resourcepack'))
+    exclude '.DS_Store', '**/.DS_Store', '**/*.bak'
+    archiveFileName = 'Reliquary-ResourcePack.zip'
+    destinationDirectory = layout.buildDirectory.dir('generated/pack')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    includeEmptyDirs = false
+}
+
+tasks.named('jar') {
+    archiveBaseName = 'Reliquary'
+    dependsOn tasks.named('packZip')
+    from(tasks.named('packZip').flatMap { it.archiveFile }) {
+        into 'pack'
+    }
+    manifest {
+        attributes(
+            'Implementation-Title': 'Reliquary',
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+// Convenience: ./gradlew cleanBuild -> build/libs/Reliquary-0.1.0.jar
+tasks.register('cleanBuild') {
+    group = 'build'
+    description = 'Clean build that produces the plugin jar in build/libs'
+    dependsOn 'clean', 'build'
+}

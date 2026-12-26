@@ -1,0 +1,2975 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "0": "reliquary:item/mjolnir_atlas_steel"
+  },
+  "elements": [
+    {
+      "from": [
+        7.429,
+        0.0,
+        7.429
+      ],
+      "to": [
+        8.571,
+        0.5709999999999997,
+        8.571
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        6.857,
+        0.5709999999999997,
+        6.857
+      ],
+      "to": [
+        9.143,
+        1.7140000000000004,
+        9.143
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            4.562,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            4.562,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.562,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.562,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        1.7140000000000004,
+        7.429
+      ],
+      "to": [
+        8.571,
+        12.0,
+        8.571
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            2.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            2.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            2.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            2.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.286,
+        2.2859999999999996,
+        7.286
+      ],
+      "to": [
+        8.714,
+        6.286,
+        8.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            8.375,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            8.375,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            8.375,
+            0.375
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.0,
+            8.375,
+            0.375
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            0.0,
+            8.375,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            8.375,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        2.5709999999999997,
+        7.429
+      ],
+      "to": [
+        8.571,
+        6.0,
+        8.571
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            0.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            0.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            0.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            0.0,
+            8.312,
+            0.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.143,
+        1.7140000000000004,
+        7.143
+      ],
+      "to": [
+        8.857,
+        2.2859999999999996,
+        8.857
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.438,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.438,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        1.8569999999999993,
+        7.429
+      ],
+      "to": [
+        8.571,
+        2.1430000000000007,
+        8.571
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.312,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.143,
+        6.286,
+        7.143
+      ],
+      "to": [
+        8.857,
+        6.856999999999999,
+        8.857
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        6.429,
+        7.429
+      ],
+      "to": [
+        8.571,
+        6.714,
+        8.571
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.143,
+        9.143,
+        7.143
+      ],
+      "to": [
+        8.857,
+        9.714,
+        8.857
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.438,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        9.286,
+        7.429
+      ],
+      "to": [
+        8.571,
+        9.571,
+        8.571
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        6.857,
+        9.714,
+        6.857
+      ],
+      "to": [
+        9.143,
+        10.857,
+        9.143
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            4.562,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            4.562,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.562,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.562,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        5.714,
+        10.857,
+        6.286
+      ],
+      "to": [
+        10.286,
+        14.857,
+        9.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            4.875,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            4.875,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            5.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            5.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            5.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            5.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        5.143,
+        10.571,
+        6.0
+      ],
+      "to": [
+        5.714,
+        15.143,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        5.429,
+        10.857,
+        6.286
+      ],
+      "to": [
+        5.714,
+        14.857,
+        9.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.875,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.875,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            0.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            0.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        3.429,
+        10.286,
+        5.714
+      ],
+      "to": [
+        5.143,
+        15.429,
+        10.286
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            5.125,
+            5.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            5.125,
+            5.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.438,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            4.438,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.438,
+            5.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.438,
+            5.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        4.857,
+        10.571,
+        6.0
+      ],
+      "to": [
+        5.143,
+        15.143,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            5.0,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            5.0,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        2.857,
+        10.857,
+        6.286
+      ],
+      "to": [
+        3.429,
+        14.857,
+        9.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            4.875,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            4.875,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        3.143,
+        11.143,
+        6.571
+      ],
+      "to": [
+        3.714,
+        14.571,
+        9.429
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            4.688,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            4.688,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.688
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.688
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        10.286,
+        10.571,
+        6.0
+      ],
+      "to": [
+        10.857,
+        15.143,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        10.286,
+        10.857,
+        6.286
+      ],
+      "to": [
+        10.571,
+        14.857,
+        9.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.875,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.875,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            0.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            0.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            1.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        10.857,
+        10.286,
+        5.714
+      ],
+      "to": [
+        12.571,
+        15.429,
+        10.286
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            5.125,
+            5.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            5.125,
+            5.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.438,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            4.438,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.438,
+            5.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.438,
+            5.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        10.857,
+        10.571,
+        6.0
+      ],
+      "to": [
+        11.143,
+        15.143,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            5.0,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            5.0,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        12.571,
+        10.857,
+        6.286
+      ],
+      "to": [
+        13.143,
+        14.857,
+        9.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            4.875,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            4.875,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            5.0
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        12.286,
+        11.143,
+        6.571
+      ],
+      "to": [
+        12.857,
+        14.571,
+        9.429
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            4.0,
+            4.688,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            4.0,
+            4.688,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.688
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.688
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            4.0,
+            4.125,
+            4.875
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        6.857,
+        14.857,
+        6.857
+      ],
+      "to": [
+        9.143,
+        15.429,
+        9.143
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.562
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.562,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        15.429,
+        7.429
+      ],
+      "to": [
+        8.571,
+        16.0,
+        8.571
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        6.857,
+        12.0,
+        9.714
+      ],
+      "to": [
+        9.143,
+        13.714,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.562,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.562,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.562,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.562,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        13.714,
+        9.714
+      ],
+      "to": [
+        8.571,
+        14.286,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        11.429,
+        9.714
+      ],
+      "to": [
+        8.571,
+        12.0,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        6.857,
+        12.0,
+        6.0
+      ],
+      "to": [
+        9.143,
+        13.714,
+        6.286
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.562,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.562,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.562,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.562,
+            0.438
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        13.714,
+        6.0
+      ],
+      "to": [
+        8.571,
+        14.286,
+        6.286
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        11.429,
+        6.0
+      ],
+      "to": [
+        8.571,
+        12.0,
+        6.286
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.312,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        12.286,
+        10.0
+      ],
+      "to": [
+        8.571,
+        13.429,
+        10.429
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            0.125,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            0.125,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            0.312,
+            4.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            0.312,
+            4.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            0.312,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            0.312,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        7.429,
+        12.286,
+        5.571
+      ],
+      "to": [
+        8.571,
+        13.429,
+        6.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            4.0,
+            0.125,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.0,
+            0.125,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.0,
+            0.312,
+            4.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.0,
+            0.312,
+            4.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            0.312,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            4.0,
+            0.312,
+            4.312
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        4.0,
+        10.857,
+        10.286
+      ],
+      "to": [
+        4.571,
+        11.429,
+        10.514
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        4.0,
+        14.286,
+        10.286
+      ],
+      "to": [
+        4.571,
+        14.857,
+        10.514
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        11.429,
+        10.857,
+        10.286
+      ],
+      "to": [
+        12.0,
+        11.429,
+        10.514
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        11.429,
+        14.286,
+        10.286
+      ],
+      "to": [
+        12.0,
+        14.857,
+        10.514
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        4.0,
+        10.857,
+        5.486
+      ],
+      "to": [
+        4.571,
+        11.429,
+        5.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        4.0,
+        14.286,
+        5.486
+      ],
+      "to": [
+        4.571,
+        14.857,
+        5.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        11.429,
+        10.857,
+        5.486
+      ],
+      "to": [
+        12.0,
+        11.429,
+        5.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    },
+    {
+      "from": [
+        11.429,
+        14.286,
+        5.486
+      ],
+      "to": [
+        12.0,
+        14.857,
+        5.714
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        },
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.125
+          ],
+          "texture": "reliquary:item/mjolnir_atlas_steel"
+        }
+      },
+      "shade": true
+    }
+  ]
+}

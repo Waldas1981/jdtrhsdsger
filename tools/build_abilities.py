@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Generate the ability wheel: 60 abilities with 60 distinct binds.
+
+Minecraft exposes about twenty raw inputs (two mouse buttons, F, Q, sneak, sprint, jump, 1-9). Sixty
+abilities cannot each own one of those, and the previous attempt at "more abilities" failed for
+exactly that reason: binds started colliding, the second binding never fired, and holding the hammer
+silently swallowed keys meant for something else.
+
+So binds are a grid: **page x slot**. Slots are the nine hotbar keys; pages are a state the player
+carries (shown in the HUD, switched with `/reliquary page`). Sneak + slot casts the ability bound to
+that slot on the current page - plain slot keys keep switching the hotbar, so the wheel never steals
+normal inventory movement.
+
+Output: src/main/resources/abilities.yml (read by AbilityWheel).
+    python3 tools/build_abilities.py
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'src' / 'main' / 'resources' / 'abilities.yml'
+
+GRAND_PAGE = 7     # the six schools' tenth abilities, one slot each
+SLOTS = 9
+
+# Ten behaviours, each implemented once in Java and parameterised per ability.
+# kind: damage/radius/duration are interpreted per kind, see AbilityWheel.
+KINDS = {
+    'bolt':    dict(damage=6.0, radius=3.0, duration=0),
+    'beam':    dict(damage=7.0, radius=12.0, duration=0),
+    'nova':    dict(damage=5.0, radius=5.0, duration=0),
+    'chain':   dict(damage=5.5, radius=10.0, duration=0),
+    'quake':   dict(damage=7.5, radius=6.0, duration=0),
+    'vortex':  dict(damage=2.5, radius=6.0, duration=6000),
+    'meteor':  dict(damage=11.0, radius=5.0, duration=0),
+    'rain':    dict(damage=3.0, radius=8.0, duration=5000),
+    'shrine':  dict(damage=0.0, radius=6.0, duration=8000),
+    'surge':   dict(damage=0.0, radius=4.0, duration=4000),
+}
+
+# Six schools. Each school's abilities lean on its own two kinds, its own colour and its own names.
+SCHOOLS = {
+    'storm':   dict(code='&b', kinds=('bolt', 'chain'), words=(
+        'Skyfall', 'Arcspite', 'Gale Cut', 'Thunderclap', 'Static Veil', 'Volt Lash',
+        'Stormlance', 'Hail of Sparks', 'Windbreak', 'Skyrend')),
+    'ember':   dict(code='&6', kinds=('meteor', 'rain'), words=(
+        'Emberfall', 'Cinder Rain', 'Forge Burst', 'Ashcloud', 'Magma Vein', 'Blaze Line',
+        'Scorchtide', 'Kiln', 'Emberwake', 'Sunderheat')),
+    'void':    dict(code='&5', kinds=('vortex', 'nova'), words=(
+        'Nullpoint', 'Rift Tear', 'Void Maws', 'Gravemind', 'Umbral Spiral', 'Hollowing',
+        'Entropy', 'Nightcull', 'Breach', 'Starless')),
+    'verdant': dict(code='&a', kinds=('shrine', 'quake'), words=(
+        'Bloomfall', 'Rootquake', 'Thornwall', 'Verdant Pact', 'Seedline', 'Bramble Surge',
+        'Groveheart', 'Wild Growth', 'Barkbreak', 'Spore Cloud')),
+    'frost':   dict(code='&3', kinds=('rain', 'shrine'), words=(
+        'Rimefall', 'Glacier Step', 'Frostbind', 'Hailstorm', 'Sleet Veil', 'Northwind',
+        'Crystal Bloom', 'Permafrost', 'Icicle Rain', 'Coldlight')),
+    'gilded':  dict(code='&e', kinds=('beam', 'surge'), words=(
+        'Aureate Lance', 'Sunforge', 'Radiant Edge', 'Goldwake', 'Halo', 'Coinlight',
+        'Sovereign Beam', 'Daybreak', 'Mintfall', 'Crownflame')),
+}
+
+# Cooldowns per kind (ms). Bigger effects cost more.
+COOLDOWN = {
+    'bolt': 4_000, 'beam': 6_000, 'nova': 7_000, 'chain': 9_000, 'quake': 10_000,
+    'vortex': 14_000, 'meteor': 16_000, 'rain': 18_000, 'shrine': 20_000, 'surge': 22_000,
+}
+
+
+def build():
+    """One page per school, so "page 3" means the void school rather than a slice of a list.
+
+    Each school has ten abilities but a page has nine slots, so each school's tenth ability goes to
+    the "grand" page (page 7), one slot each. That keeps every page coherent and still gives all
+    sixty their own bind.
+    """
+    abilities = []
+    for school_index, (school, cfg) in enumerate(SCHOOLS.items()):
+        page = school_index + 1
+        for index, word in enumerate(cfg['words']):
+            kind = cfg['kinds'][index % len(cfg['kinds'])]
+            tune = KINDS[kind]
+            tier = 1.0 + 0.18 * (index // len(cfg['kinds']))
+            ability_id = f'{school}_{word.lower().replace(" ", "_")}'
+            abilities.append(dict(
+                id=ability_id,
+                name=f"{cfg['code']}{word}",
+                school=school,
+                kind=kind,
+                damage=round(tune['damage'] * tier, 1),
+                radius=round(tune['radius'] * (0.9 + 0.1 * (index % 3)), 1),
+                duration=tune['duration'],
+                cooldown=COOLDOWN[kind],
+                page=page if index < SLOTS else GRAND_PAGE,
+                slot=index + 1 if index < SLOTS else school_index + 1,
+            ))
+    return abilities
+
+
+HEADER = """# Reliquary ability wheel - generated by tools/build_abilities.py, edit freely.
+#
+# 60 abilities, 60 distinct binds. A bind is page x slot:
+#   hold a Reliquary item, sneak, and press the hotbar key for the slot (1-9).
+#   Switch the page with /reliquary page <1-7> or /reliquary page next.
+# Plain number keys still switch your hotbar - the wheel only listens for sneak + number.
+#
+#   kind      bolt | beam | nova | chain | quake | vortex | meteor | rain | shrine | surge
+#   damage    ability damage (0 for pure utility)
+#   radius    effect radius in blocks
+#   duration  linger time in ms (vortex / rain / shrine / surge)
+#   cooldown  cooldown in ms
+#   page/slot the bind. Two abilities must never share one - the loader refuses to start the wheel
+#             if they do, and CI checks it before the jar is built.
+abilities:
+"""
+
+
+def yaml_line(text):
+    return json.dumps(text)
+
+
+def main():
+    abilities = build()
+    binds = {(a['page'], a['slot']) for a in abilities}
+    assert len(binds) == len(abilities), 'duplicate bind generated'
+    assert len(abilities) == 60, f'expected 60 abilities, built {len(abilities)}'
+
+    lines = [HEADER.rstrip('\n')]
+    for a in abilities:
+        lines.append(f"  {a['id']}:")
+        lines.append(f"    name: {yaml_line(a['name'])}")
+        lines.append(f"    school: {a['school']}")
+        lines.append(f"    kind: {a['kind']}")
+        lines.append(f"    damage: {a['damage']}")
+        lines.append(f"    radius: {a['radius']}")
+        lines.append(f"    duration-ms: {a['duration']}")
+        lines.append(f"    cooldown-ms: {a['cooldown']}")
+        lines.append(f"    page: {a['page']}")
+        lines.append(f"    slot: {a['slot']}")
+    OUT.write_text('\n'.join(lines) + '\n')
+    print(f'{len(abilities)} abilities, {len(binds)} distinct binds, pages 1-{max(p for p, _ in binds)}')
+    print(f'wrote {OUT.relative_to(ROOT)}')
+
+
+if __name__ == '__main__':
+    main()

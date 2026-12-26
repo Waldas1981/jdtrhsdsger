@@ -1,0 +1,295 @@
+# Reliquary 0.15.2 - Mjolnir's ultimates (Ragnarok, Avatar, Meteor, Summon), 60 unique items
+#
+# Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
+# plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
+
+# Worlds where Reliquary abilities are disabled entirely (e.g. a creative plot world).
+disabled-worlds: []
+
+# The resource pack is BUILT INTO the plugin: the jar contains the pack and the plugin serves it
+# from a small HTTP server, so there is nothing to upload and no extra software to run. Players are
+# offered it on join. '/reliquary pack' shows the url and re-sends it.
+resource-pack:
+  enabled: true
+
+  # Direct https url clients download the pack from. It takes priority over the built-in server.
+  #
+  # The default points at a ROLLING release asset that is overwritten on every build, so this url
+  # never goes stale - which is why it works out of the box on a managed host (FalixNodes, Pterodactyl,
+  # anything that only exposes the game port). Clients cannot reach a second port on those hosts, so
+  # the built-in server below cannot be used there.
+  #
+  # Self-hosting instead? Set this to '' and turn resource-pack.embedded.enabled to true, then set
+  # embedded.public-host to a hostname players can reach on embedded.port.
+  url: 'https://github.com/Waldas1981/jdtrhsdsger/releases/download/pack/Reliquary-ResourcePack.zip'
+
+  prompt: '&bReliquary &7- custom items'
+
+  # true disconnects players who decline the pack. Keep false on a survival server - the pack only
+  # changes how items look, never what they do.
+  force: false
+
+  embedded:
+    # Off by default: it listens on its own port, which a managed host will not expose. Turn it on
+    # (and clear url above) if you run a VPS or a proxy that forwards the port.
+    enabled: false
+    # Where the built-in web server listens. 0.0.0.0 means every interface.
+    bind-address: '0.0.0.0'
+    # A second port for the pack. If it is already taken, change it here.
+    port: 8123
+    # The address PLAYERS can reach. Leave empty to auto-detect from server.properties / the local
+    # address, which is right on most VPSes but wrong behind NAT, Docker or a managed host.
+    # A full url starting with http(s):// is used as-is (handy behind a reverse proxy doing https).
+    public-host: ''
+    path: '/reliquary/pack.zip'
+
+# Cosmetic feedback. Purely client-side: turning these off changes how it looks, never how much
+# damage an ability does.
+effects:
+  # Spark trails, the storm swirl, the telegraph rings, the lightning column.
+  particles: true
+  # Ability sounds (throw whoosh, charge thunder, stormcall strike).
+  sounds: true
+  # Particles per tick behind a thrown hammer (0 turns the trail off, 16 is a comet).
+  trail-particles: 3
+  # Spectral copies of the hammer orbiting the player while it holds a Stormcharge (display
+  # entities, fullbright so they are visible in a cave). Purely cosmetic.
+  ghost-hammers: true
+  # Floating damage numbers over whatever the hammer hits (display entities, capped at 48 on screen).
+  damage-numbers: true
+  # Multiplier on every composite particle effect. 1.0 = normal, 0.4 = potato client, 2.0 = show-off.
+  fx-density: 1.0
+  # The boss bar showing Stormcharge and the five inputs worth watching. Cosmetic, never gameplay.
+  hud: true
+  # How often the HUD redraws. 20 = once a second.
+  hud-interval-ticks: 20
+  # Sparks crawling over the hammer while it is holding Stormcharge, so the charge state is visible.
+  charged-aura: true
+  # How often the aura ticks (20 = once a second, 2 = as fast as the server can spare).
+  charged-aura-interval-ticks: 10
+
+# After the owner dies, Mjolnir is unclaimed for this long before anybody may lift it.
+worthy:
+  claim-window-ms: 60000
+
+# Bounties: a player puts experience levels on another player's head. The levels leave the poster
+# immediately and go to whoever lands the killing blow, so the board can never create currency -
+# the only levels in a payout are the poster's own. The board lives in
+# plugins/Reliquary/bounties.yml and survives restarts and /reload.
+bounties:
+  enabled: true
+  # Smallest and largest reward a single bounty may carry.
+  min-levels: 5
+  max-levels: 30
+  # How long a contract stays open. 0 = never expires. Default is one week.
+  expiry-seconds: 604800
+  # false: an expired contract's levels are gone (a sink, which keeps the board honest).
+  # true: the poster is refunded, which turns the board into an escrow service.
+  refund-on-expiry: false
+  # Minimum gap between two bounties from the same player, in seconds (0 disables the check).
+  cooldown-seconds: 30
+  # How many contracts one player may have open at once.
+  max-active-per-placer: 3
+  # Announce every placement and every payout to the whole server.
+  broadcast: true
+  # If false, players in a world listed under disabled-worlds cannot be posted as targets.
+  allow-in-disabled-worlds: false
+
+# Storm Marks - the hammer's own debuff, not a potion effect and not an enchantment. Every Mjolnir hit
+# marks its target; a marked target takes more damage from the hammer, and a marked death arcs
+# lightning into everything nearby. Nothing in vanilla can express this, which is the point: it cannot
+# be milked off, copied with /effect, or scrubbed by dying.
+storm-marks:
+  enabled: true
+  # Maximum stacks on one target.
+  max-stacks: 3
+  # How long a mark (and all its stacks) survives without being refreshed.
+  duration-ms: 6000
+  # Extra damage per stack, as a fraction: 0.08 = +8% per stack from Mjolnir hits.
+  damage-per-stack: 0.08
+  # Hard ceiling on that bonus, so marks are pressure and not a one-shot.
+  max-multiplier: 1.35
+  # Chain Lightning jumps to marked targets before unmarked ones.
+  chain-preference: true
+  # The discharge: a marked enemy that dies to a player arcs into everything around it.
+  discharge-enabled: true
+  discharge-radius: 4.0
+  # Damage at full stacks; it scales down with fewer stacks and never re-marks, so it cannot cascade.
+  discharge-damage: 3.0
+  # Stormcharge granted to the killer per discharge (0 disables the reward).
+  discharge-charge: 1
+
+items:
+  mjolnir:
+    enabled: true
+
+    # The item model from the resource pack. These are the models shipped in resourcepack/:
+    #   reliquary:mjolnir      16x16 flat sprite
+    #   reliquary:mjolnir_hd   32x32 flat sprite
+    #   reliquary:mjolnir_3d   true 3D cuboid model built from minecraft-hammer.glb (default)
+    #   reliquary:mjolnir_3d_steel  the same, in the GLB's original steel colours
+    #
+    # Set this to '' if you are NOT giving players the resource pack: the item then looks like a
+    # plain vanilla mace. Leaving a model name set without the pack installed makes that player's
+    # client render the magenta/black "missing model" texture instead - everything still works,
+    # it just looks broken.
+    model: 'reliquary:mjolnir_3d'
+
+    name: '&3Mjölnir'
+    # The tooltip is the manual: every ability, its button and one line on what it does.
+    lore:
+      - '&7Forged for the one who would hold the sky.'
+      - ''
+      - '&bLeft-click &8- &7Stormcharge: 3 hits, then lightning'
+      - '&bRight-click &8- &7Hammer Throw: flies 20 blocks and returns'
+      - '&bSneak + right-click &8- &7Stormcall: telegraphed strike'
+      - '&bSprint + right-click &8- &7Ride the Storm: long leap'
+      - '&bSneak + left-click &8- &7Ground Slam: shockwave'
+      - '&bF &8- &7Skyward: 6s of real flight'
+      - '&bSneak + F &8- &7Thunder Dash: blink forward'
+      - '&bQ &8- &7Storm Ward: -65% incoming damage'
+      - '&bSneak + Q &8- &7Chain Lightning: up to 3 targets'
+      - '&bSneak in mid-air &8- &7Storm Dive: meteor slam'
+      - ''
+      - ''
+      - '&bSprint + F &8- &bRAGNAROK&7: midnight storm, 6 orbiting hammers, lightning barrage'
+      - '&bSneak + Sprint + F &8- &bTHUNDER AVATAR&7: wings, flight, damage aura'
+      - '&bSprint + Q &8- &bMETEOR&7: Mjolnir falls out of the sky'
+      - '&bF (no hammer in hand) &8- &bSUMMON MJÖLNIR&7: it comes when called'
+      - ''
+      - '&8/reliquary abilities for cooldowns and details'
+
+    # Extra melee damage on top of the mace's own attack damage.
+    damage-bonus: 1.0
+
+    stormcharge:
+      hits-required: 3
+      decay-ms: 8000
+      # Damage dealt to everything within radius of the victim when the charge releases.
+      bonus-damage: 2.0
+      radius: 2.0
+
+    throw:
+      cooldown-ms: 7000
+      range: 20.0
+      damage: 6.0
+      knockback: 0.8
+      # Blocks moved per tick while the hammer is in the air.
+      speed: 1.4
+      # After a throw you cannot use abilities for this long. This is the counterplay window.
+      disarmed-ms: 3000
+
+    # The ability wheel: sneak + a hotbar key casts the ability bound to that slot on your current
+    # page. Plain number keys still switch the hotbar. 60 abilities live in abilities.yml.
+    wheel-enabled: true
+
+    # ------------------------------------------------------------------ ultimates
+    # Summon: F while Mjolnir is not in your hand. Cooldown is memory-only on purpose - a reclaim
+    # must not depend on an item you may have dropped 20 blocks away.
+    summon:
+      enabled: true
+      cooldown-ms: 10000
+      range: 24.0
+
+    # Ragnarok: sprint + F. The caster's own client sky turns to midnight downpour for the duration
+    # (then is restored), six hammer displays orbit them, and lightning strikes enemies on a cadence.
+    ragnarok:
+      enabled: true
+      cooldown-ms: 90000
+      duration-ms: 12000
+      radius: 18.0
+      damage: 7.0
+      strikes-per-second: 2
+      orbs: 6
+
+    # Meteor: sprint + Q. A hammer display falls from `height` blocks over `fall-ticks`, then the
+    # ground takes the damage.
+    meteor:
+      enabled: true
+      cooldown-ms: 30000
+      range: 30.0
+      height: 40.0
+      radius: 6.0
+      damage: 14.0
+      fall-ticks: 26
+
+    # Thunder Avatar: sneak + sprint + F. Real flight via the same flight service as Skyward.
+    avatar:
+      enabled: true
+      cooldown-ms: 120000
+      duration-ms: 20000
+      aura-radius: 5.0
+      aura-damage: 2.0
+
+    stormcall:
+      cooldown-ms: 20000
+      range: 24
+      telegraph-ticks: 20
+      damage-players: 3.0
+      damage-mobs: 5.0
+      radius: 3.0
+      # Stormcall refuses to fire unless the target has open sky above it: no base-wrecking.
+      require-open-sky: true
+      # Never true by default: lightning that starts fires is a griefing vector.
+      ignite: false
+
+    # Extra key bindings. F and Q are cancelled before vanilla sees them, which is what makes them
+    # usable as ability buttons - it also means Q no longer drops the hammer while enabled. Drag it
+    # out of the inventory to hand it over, or set these to false.
+    controls:
+      use-swap-key: true     # F      = Skyward, sneak + F = Thunder Dash
+      use-drop-key: true     # Q      = Storm Ward, sneak + Q = Chain Lightning
+
+    # F: temporary flight. Real flight (steerable), always taken back on expiry/quit/death.
+    skyward:
+      enabled: true
+      cooldown-ms: 45000
+      duration-ms: 6000
+
+    # Sneak + F: short blink forward with a moment of invulnerability.
+    dash:
+      enabled: true
+      cooldown-ms: 8000
+      speed: 1.6
+      invulnerable-ms: 400
+
+    # Q: damage reduction window. A multiplier on the damage event, not a potion effect.
+    ward:
+      enabled: true
+      cooldown-ms: 25000
+      duration-ms: 5000
+      damage-multiplier: 0.35    # 0.35 = 65% of incoming damage removed
+
+    # Sneak + Q: lightning that hops between enemies, weakening with each hop.
+    chain:
+      enabled: true
+      cooldown-ms: 12000
+      radius: 8.0
+      max-targets: 3
+      damage: 4.0
+      falloff: 0.6               # each further hop deals 60% of the previous one
+
+    # Sneak + left-click: shockwave around the victim you hit.
+    slam:
+      enabled: true
+      cooldown-ms: 9000
+      radius: 4.0
+      damage: 5.0
+      knockback: 0.8
+
+    # Sprint + right-click: long jump that cannot kill you on landing.
+    leap:
+      enabled: true
+      cooldown-ms: 7000
+      forward: 1.2
+      upward: 1.0
+      no-fall-ms: 4000
+
+    # Sneak while falling: dive and explode on impact.
+    dive:
+      enabled: true
+      cooldown-ms: 10000
+      speed: 1.4
+      radius: 4.0
+      damage: 7.0
+      knockback: 0.9
