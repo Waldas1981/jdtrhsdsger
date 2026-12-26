@@ -100,7 +100,7 @@ def check_plugin_yml(plugin):
         errors.append(f'plugin.yml: main class {main} has no source file at {main_path.relative_to(ROOT)}')
     api = str(plugin.get('api-version', ''))
     if not re.fullmatch(r'\d+\.\d+(\.\d+)?', api):
-        warnings.append(f'plugin.yml: api-version "{api}" does not look like 26.4 / 26.4.1')
+        warnings.append(f'plugin.yml: api-version "{api}" does not look like 26.3 / 26.4')
     if 'commands' not in plugin:
         errors.append('plugin.yml: no commands declared')
     if 'permissions' not in plugin:

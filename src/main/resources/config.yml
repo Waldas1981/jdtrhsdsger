@@ -1,4 +1,4 @@
-# Reliquary 0.1.0 - Mjolnir
+# Reliquary 0.3.0 - Mjolnir
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).

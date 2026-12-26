@@ -46,14 +46,34 @@ def check_meta():
     if not isinstance(pack, dict):
         errors.append('pack.mcmeta: missing "pack" object')
         return
-    fmt = pack.get('pack_format')
-    if not isinstance(fmt, int):
-        warnings.append('pack.mcmeta: pack_format should be an integer for 26.x (e.g. 104)')
-    for key in ('min_format', 'max_format'):
-        if not isinstance(pack.get(key), int):
-            errors.append(f'pack.mcmeta: "{key}" must be an integer (required since 1.21.9 / 26.x)')
+    # Since 1.21.9 (resource pack format 65) a pack declares min_format/max_format. pack_format and
+    # supported_formats survive only for packs that also support pre-65 formats - we do not, so
+    # having them present is a mistake, not just noise.
+    def fmt_pair(value):
+        if isinstance(value, int):
+            return value, None
+        if isinstance(value, list) and len(value) == 2 and all(isinstance(v, int) for v in value):
+            return value[0], value[1]
+        return None
+
+    if 'pack_format' in pack:
+        errors.append('pack.mcmeta: "pack_format" must be absent - this pack does not support '
+                      'pre-1.21.9 formats, so only min_format/max_format are allowed')
     if 'supported_formats' in pack:
         errors.append('pack.mcmeta: "supported_formats" is no longer allowed in 1.21.9+ / 26.x packs')
+
+    lo, hi = fmt_pair(pack.get('min_format')), fmt_pair(pack.get('max_format'))
+    for key, pair in (('min_format', lo), ('max_format', hi)):
+        if pair is None:
+            errors.append(f'pack.mcmeta: "{key}" must be an integer or [major, minor] (required since 26.x)')
+    if lo and hi:
+        lo_val = (lo[0], lo[1] if lo[1] is not None else 0)
+        hi_val = (hi[0], hi[1] if hi[1] is not None else 1 << 31)
+        if hi_val < lo_val:
+            errors.append(f'pack.mcmeta: max_format {hi_val} is below min_format {lo_val}')
+        # 26.3 is resource pack format 97.1; the range has to contain it or the game refuses the pack.
+        if not (lo_val <= (97, 1) <= hi_val):
+            errors.append('pack.mcmeta: the declared range does not include 26.3 (format 97.1)')
     if not isinstance(pack.get('description'), (str, list, dict)):
         errors.append('pack.mcmeta: missing description')
 

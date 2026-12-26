@@ -1,22 +1,24 @@
 # Reliquary
 
-Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 26.4 / 26.4.1 ("Deep Freeze")**, Paper, Java 25.
+Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 26.3**, Paper, Java 25.
 
 ## Download
 
-**[Reliquary v0.2.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.2.0)**
+**[Reliquary v0.3.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.3.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.2.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.3.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
-Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.4.1.build.91-beta`.
-The build step asserts the packaged `plugin.yml` (expanded version, main class, `api-version: '26.4'`),
+Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
+(Paper 26.3 build 278 = the newest STABLE 26.3 build). `api-version: '26.3'` is a *minimum*, so the
+same jar also loads on 26.4 / 26.4.1 servers — but it is compiled and tested only against 26.3.
+The build step asserts the packaged `plugin.yml` (expanded version, main class, `api-version: '26.3'`),
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.2 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.3 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## What is in here
@@ -25,7 +27,7 @@ file — so a green check means the jar is structurally correct, not merely that
 |---|---|
 | `src/main/java/dev/reliquary/` | **The plugin** (20 classes): Mjölnir item, ability engine, cooldowns, worthy-pickup, built-in pack server, commands |
 | `src/main/resources/plugin.yml`, `config.yml` | Command/permission declarations and every balance value |
-| `build.gradle`, `gradlew` | Gradle 9.9.3 wrapper, Java 25 toolchain, `paper-api:26.4.1` |
+| `build.gradle`, `gradlew` | Gradle 9.9.3 wrapper, Java 25 toolchain, `paper-api:26.3.build.278-stable` |
 | `TESTING.md` | Step-by-step test matrix, including the exploit checks |
 | `docs/custom-items-design.md` | The design spec: verified 26.4/Paper facts, 18 items, core systems, bounty frame, anti-exploit checklist, roadmap |
 | `docs/images/` | Mjölnir art previews (3D model render, sprite sheet) |
@@ -75,8 +77,8 @@ path parsing, no directory listing, `GET` only.
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.2.0.jar (pack included)
-# drop the jar into plugins/ on Paper 26.4.1 (beta) + Java 25
+./gradlew build                 # -> build/libs/Reliquary-0.3.0.jar (pack included)
+# drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```
 
@@ -118,7 +120,9 @@ Install on a client: copy the **contents** of `resourcepack/` into `.minecraft/r
 
 ## Design anchors
 
-- **26.4's Freezing effect** is nullified by any leather armour piece and by fire, and `PotionEffectType.FREEZING` exists in the 26.4.1 API — so frost items get real vanilla mechanics with built-in counterplay, and fire items counter them.
+- **The Freezing effect** (added in 26.4) is nullified by any leather armour piece and by fire, so
+  frost items would get real vanilla mechanics with built-in counterplay - but it does **not** exist
+  in the 26.3 API, so frost items are deferred until this plugin targets 26.4 again.
 - **Every ability has a counter**; power always costs something (health, hunger, durability, exposure).
 - **Vanilla cannot load `.glb`.** The GLB is the source of truth; the sprite and the 3D cuboid JSON model are generated from it.
 

@@ -1,7 +1,7 @@
 name: Reliquary
 version: '${version}'
 main: dev.reliquary.ReliquaryPlugin
-api-version: '26.4'
+api-version: '26.3'
 authors: [Waldas1981]
 description: Custom items with abilities, and the hammer that owns the sky.
 website: https://github.com/Waldas1981/jdtrhsdsger

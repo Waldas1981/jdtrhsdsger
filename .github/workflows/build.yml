@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build plugin jar (Java 25 / Paper 26.4.1)
+    name: Build plugin jar (Java 25 / Paper 26.3)
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -65,9 +65,9 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.2\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.3\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
-          grep -q "^api-version: '26\.4'" /tmp/packaged-plugin.yml
+          grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
           unzip -l "$JAR" | grep -q 'dev/reliquary/ReliquaryPlugin.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/service/PackServer.class'
@@ -161,22 +161,23 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
-          name: Reliquary v0.2.0 — the resource pack is built in
+          tag_name: v0.3.0
+          name: Reliquary v0.3.0 — Mjölnir, now for Paper 26.3
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.2.0** — custom items for a Minecraft SMP on **Paper 26.4.1 / Java 25**.
+            **Reliquary v0.3.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
-            compilation against `io.papermc.paper:paper-api:26.4.1.build.91-beta` on Temurin JDK 25.
+            compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
+the newest STABLE 26.3 build) on Temurin JDK 25.
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.2.0.jar` in `plugins/` on Paper 26.4.1 (beta) or newer, Java 25.
+            1. Put `Reliquary-0.3.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `plugins/Reliquary/config.yml`.
             3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
                HTTP server (default port 8123) and offers it to players when they join.
@@ -200,6 +201,7 @@ jobs:
             - **Worthy** pickup rules with a 60 s claim window after the owner dies
             - cooldowns persist across relog (stored on the item)
 
-            Resource pack requires Minecraft Java **26.4 / 26.4.1** (resource pack format 104).
+            `api-version: '26.3'` is a minimum, so this jar also loads on 26.4 / 26.4.1 servers.
+            Resource pack format 97.1 (Minecraft 26.3), declared up to 104 so 26.4 clients accept it too.
             The jar has still not been started on a real server — `TESTING.md` lists exactly what to
             check first.

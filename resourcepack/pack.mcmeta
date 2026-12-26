@@ -1,8 +1,10 @@
 {
   "pack": {
-    "pack_format": 104,
-    "min_format": 104,
-    "max_format": 104,
-    "description": "Reliquary \u2014 custom items (MC 26.4)"
+    "description": "Reliquary \u2014 custom items (MC 26.3)",
+    "min_format": [
+      97,
+      1
+    ],
+    "max_format": 104
   }
 }

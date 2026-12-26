@@ -3,8 +3,8 @@ plugins {
 }
 
 group = 'dev.reliquary'
-version = '0.2.0'
-description = 'Reliquary - custom items, abilities and bounties for a Minecraft SMP (26.4)'
+version = '0.3.0'
+description = 'Reliquary - custom items, abilities and bounties for a Minecraft SMP (26.3)'
 
 java {
     toolchain {
@@ -24,7 +24,11 @@ dependencies {
     // Paper dropped the old "-R0.1-SNAPSHOT" scheme for 26.x: the artifacts are now published
     // per build (verified against repo.papermc.io's maven-metadata.xml). Pinned on purpose so a
     // new build cannot change what this plugin compiles against.
-    compileOnly 'io.papermc.paper:paper-api:26.4.1.build.91-beta'
+    //
+    // 26.3.build.278-stable is the newest 26.3 artifact (Paper 26.3 build 278, the latest STABLE
+    // build for that version per fill.papermc.io). api-version in plugin.yml is a minimum, so a
+    // jar built against 26.3 also loads on 26.4 / 26.4.1 servers.
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.278-stable'
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -4,7 +4,8 @@ Everything here has to run on **your** machine. This repo's build environment ha
 Maven Central access and no Minecraft server, so the plugin has **never been compiled or run**.
 Treat the first `./gradlew build` as a real test, not a formality.
 
-Target: **Paper 26.4.1 build 91 (beta)** or newer, **Java 25**.
+Target: **Paper 26.3 build 278 (STABLE)** or newer, **Java 25** (26.3 requires Java 25 too -
+confirmed from `https://piston-meta.mojang.com/.../26.3.json`, `javaVersion.majorVersion`).
 
 ---
 
@@ -16,11 +17,11 @@ Target: **Paper 26.4.1 build 91 (beta)** or newer, **Java 25**.
 
 Expected: `BUILD SUCCESSFUL`, jar in `build/libs/`.
 
-If Gradle cannot resolve `io.papermc.paper:paper-api:26.4.1-R0.1-SNAPSHOT`, pin an exact build in
+If Gradle cannot resolve the paper-api coordinate, pin an exact build in
 `build.gradle`:
 
 ```groovy
-compileOnly 'io.papermc.paper:paper-api:26.4.1.build.91-beta'
+compileOnly 'io.papermc.paper:paper-api:26.3.build.278-stable'
 ```
 
 Report back: the full `compileJava` output, including any `-Xlint` warnings.
@@ -30,7 +31,7 @@ Report back: the full `compileJava` output, including any `-Xlint` warnings.
 ```bash
 mkdir mc-test && cd mc-test
 echo "eula=true" > eula.txt
-java -Xms2G -Xmx4G -jar paper.jar nogui     # Paper 26.4.1 build 91+
+java -Xms2G -Xmx4G -jar paper.jar nogui     # Paper 26.3 build 278+
 ```
 
 Copy `Reliquary-0.1.0.jar` into `plugins/`, restart.
@@ -72,7 +73,7 @@ Then:
 If a face is mirrored/rotated, tell me which face and which element; the fix is a `uv` order change
 in `resourcepack/assets/reliquary/models/item/mjolnir_3d.json`.
 
-## 2b. Built-in pack delivery (new in 0.2.0)
+## 2b. Built-in pack delivery (new in 0.2.0, still current in 0.3.0)
 
 The pack is inside the jar and the plugin serves it. Nothing to upload - but the port has to be
 reachable, which is the part that differs per host.
