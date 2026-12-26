@@ -92,12 +92,20 @@ public final class Mjolnir implements ReliquaryItem {
         meta.setEnchantmentGlintOverride(Boolean.TRUE);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
 
-        NamespacedKey model = NamespacedKey.fromString(cfg.model);
-        if (model == null) {
-            plugin.getLogger().warning("items.mjolnir.model '" + cfg.model + "' is not a valid "
-                    + "namespaced key (expected e.g. reliquary:mjolnir_3d). Using the vanilla mace model.");
+        // An empty model means "no resource pack on this server": leave the item_model component
+        // off so the item simply looks like a vanilla mace. Without this, a client that has not
+        // installed the pack renders the magenta/black missing-model texture instead.
+        if (cfg.model == null || cfg.model.isBlank()) {
+            plugin.getLogger().fine("items.mjolnir.model is empty - using the vanilla mace model");
         } else {
-            meta.setItemModel(model);
+            NamespacedKey model = NamespacedKey.fromString(cfg.model);
+            if (model == null) {
+                plugin.getLogger().warning("items.mjolnir.model '" + cfg.model + "' is not a valid "
+                        + "namespaced key (expected e.g. reliquary:mjolnir_3d). Falling back to the "
+                        + "vanilla mace model.");
+            } else {
+                meta.setItemModel(model);
+            }
         }
 
         PersistentDataContainer pdc = meta.getPersistentDataContainer();

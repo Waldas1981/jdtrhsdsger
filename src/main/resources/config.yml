@@ -25,6 +25,11 @@ items:
     #   reliquary:mjolnir_hd   32x32 flat sprite
     #   reliquary:mjolnir_3d   true 3D cuboid model built from minecraft-hammer.glb (default)
     #   reliquary:mjolnir_3d_steel  the same, in the GLB's original steel colours
+    #
+    # Set this to '' if you are NOT giving players the resource pack: the item then looks like a
+    # plain vanilla mace. Leaving a model name set without the pack installed makes that player's
+    # client render the magenta/black "missing model" texture instead - everything still works,
+    # it just looks broken.
     model: 'reliquary:mjolnir_3d'
 
     name: '&3Mjölnir'

@@ -38,6 +38,21 @@ not merely that `javac` exited 0.
 | `tools/build_resourcepack.py` | Zips `resourcepack/` with `pack.mcmeta` at the archive root |
 | `minecraft-hammer.glb` | The source 3D model for Mjölnir |
 
+## Do I need the resource pack?
+
+**For gameplay: no.** Every mechanic - Stormcharge, Hammer Throw, Stormcall, Worthy, cooldowns,
+permissions - is server-side and works with a completely vanilla client.
+
+**For looks: yes, otherwise set `model: ''`.** The item carries `minecraft:item_model =
+reliquary:mjolnir_3d`; a client without the pack cannot resolve that model and renders the
+magenta/black *missing model* texture. Two ways to avoid that:
+
+| Situation | What to do |
+|---|---|
+| Players will install the pack | leave `model: 'reliquary:mjolnir_3d'` |
+| Server serves the pack | set `resource-pack.url` in `config.yml`, or the vanilla `resource-pack=` in `server.properties` |
+| Nobody wants the pack | set `items.mjolnir.model: ''` - the item becomes a normal-looking mace with the same abilities |
+
 ## Build and run the plugin
 
 ```bash
