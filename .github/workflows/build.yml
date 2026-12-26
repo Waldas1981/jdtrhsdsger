@@ -173,7 +173,7 @@ jobs:
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
             compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
-the newest STABLE 26.3 build) on Temurin JDK 25.
+            the newest STABLE 26.3 build) on Temurin JDK 25.
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
