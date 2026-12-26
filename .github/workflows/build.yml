@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish the built plugin jar and resource pack as a GitHub release'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,13 +51,17 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          grep -cE "^warning:|warning:" build.log || true
+          echo "--- compiler warnings ---"
+          grep -E "warning:" build.log || echo "none"
 
       - name: Show jar contents
         run: |
           JAR=$(ls build/libs/*.jar | head -n1)
           echo "jar: $JAR"
           unzip -l "$JAR"
+
+      - name: Package resource pack
+        run: python3 tools/build_resourcepack.py
 
       - name: Upload jar
         uses: actions/upload-artifact@v4
@@ -65,5 +74,66 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Reliquary-ResourcePack
-          path: resourcepack/**
+          path: dist/*.zip
           if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download jar
+        uses: actions/download-artifact@v4
+        with:
+          name: Reliquary-jar
+          path: dist
+
+      - name: Download resource pack
+        uses: actions/download-artifact@v4
+        with:
+          name: Reliquary-ResourcePack
+          path: dist
+
+      - name: List release files
+        run: ls -la dist
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: Reliquary v0.1.0 — Mjölnir
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.jar
+            dist/*.zip
+          body: |
+            **Reliquary v0.1.0** — custom items for a Minecraft SMP on **Paper 26.4.1 / Java 25**.
+
+            Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
+            compilation against `io.papermc.paper:paper-api:26.4.1.build.91-beta` on Temurin JDK 25.
+            It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
+
+            ## Install
+            1. Put `Reliquary-0.1.0.jar` in `plugins/` on Paper 26.4.1 (beta) or newer, Java 25.
+            2. Start the server once to generate `plugins/Reliquary/config.yml`.
+            3. Install `Reliquary-ResourcePack.zip` on the client (or host it and set
+               `resource-pack.url` in the config).
+            4. `/reliquary give <player> mjolnir`
+
+            ## What's in it
+            - **Mjölnir** — mace-based relic rendering the 3D model generated from `minecraft-hammer.glb`
+            - **Stormcharge** passive: 3 hits -> lightning bolt + AoE damage
+            - **Hammer Throw**: ItemDisplay projectile, 6 dmg + knockback, returns, 3 s disarm window
+            - **Stormcall**: telegraphed lightning, requires open sky, 20 s cooldown
+            - **Worthy** pickup rules with a 60 s claim window after the owner dies
+            - cooldowns persist across relog (stored on the item)
+
+            Resource pack requires Minecraft Java **26.4 / 26.4.1** (resource pack format 104).
