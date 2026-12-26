@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'src' / 'main' / 'resources' / 'abilities.yml'
 
-PAGES = 7          # 7 x 9 = 63 slots, 60 used, so no page is completely empty
+GRAND_PAGE = 7     # the six schools' tenth abilities, one slot each
 SLOTS = 9
 
 # Ten behaviours, each implemented once in Java and parameterised per ability.
@@ -70,10 +70,15 @@ COOLDOWN = {
 
 
 def build():
+    """One page per school, so "page 3" means the void school rather than a slice of a list.
+
+    Each school has ten abilities but a page has nine slots, so each school's tenth ability goes to
+    the "grand" page (page 7), one slot each. That keeps every page coherent and still gives all
+    sixty their own bind.
+    """
     abilities = []
-    page = 1
-    slot = 1
-    for school, cfg in SCHOOLS.items():
+    for school_index, (school, cfg) in enumerate(SCHOOLS.items()):
+        page = school_index + 1
         for index, word in enumerate(cfg['words']):
             kind = cfg['kinds'][index % len(cfg['kinds'])]
             tune = KINDS[kind]
@@ -88,13 +93,9 @@ def build():
                 radius=round(tune['radius'] * (0.9 + 0.1 * (index % 3)), 1),
                 duration=tune['duration'],
                 cooldown=COOLDOWN[kind],
-                page=page,
-                slot=slot,
+                page=page if index < SLOTS else GRAND_PAGE,
+                slot=index + 1 if index < SLOTS else school_index + 1,
             ))
-            slot += 1
-            if slot > SLOTS:
-                slot = 1
-                page += 1
     return abilities
 
 

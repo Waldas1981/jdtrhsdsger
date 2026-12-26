@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.14.1 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.14.0)**
+**[Reliquary v0.15.1 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.14.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.14.1.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.15.1.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.14.1 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.15.1 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## Item is black / missing model? Run `/reliquary doctor`
@@ -182,6 +182,26 @@ items:
 Permissions: each item is gated by `reliquary.item.<id>`, or grant `reliquary.item.set` for the whole
 set. Everything the set does runs through the same `StormDamage` path as the hammer, so Storm Marks,
 damage numbers and the discharge behave the same whatever you are holding.
+
+## Sixty abilities, sixty binds (0.15.0)
+
+Minecraft has about twenty raw inputs, so sixty abilities cannot each own a key — that is precisely
+how "more abilities" normally ends up with half of them silently dead. Binds are a grid instead:
+**page × slot**.
+
+| | |
+|---|---|
+| Cast | hold any Reliquary item, **sneak**, press hotbar key **1–9** |
+| Plain 1–9 | still switches your hotbar — the wheel only listens for sneak + number |
+| Pages | `/reliquary page <1-7\|next\|prev>`; page 1 storm, 2 ember, 3 void, 4 verdant, 5 frost, 6 gilded, 7 the six tenth abilities |
+| List binds | `/reliquary wheel` shows the nine abilities on the current page with their numbers |
+| Cast by name | `/reliquary cast <id>` |
+| Permissions | `reliquary.wheel` to use the wheel, plus `reliquary.ability.<id>` per ability (or `reliquary.ability.*`) |
+
+**60 abilities, 60 distinct binds.** The loader refuses a bind that two abilities claim and logs
+which two clashed; CI checks the same thing against `abilities.yml` before the jar is built, along
+with unique names and known kinds. Ten behaviours — `bolt`, `beam`, `nova`, `chain`, `quake`,
+`vortex`, `meteor`, `rain`, `shrine`, `surge` — parameterised per ability across the six schools.
 
 ## The ultimates (0.14.0)
 

@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.15\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.15\.1'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -310,15 +310,15 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.15.0
-          name: "Reliquary v0.15.0 — sixty abilities, sixty binds"
+          tag_name: v0.15.1
+          name: "Reliquary v0.15.1 — sixty abilities, sixty binds"
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.15.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.15.1** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             A real compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` on Temurin JDK 25.
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
@@ -357,7 +357,7 @@ jobs:
               256×256 material atlases, and `/reliquary doctor` to prove the pack reached a client.
 
             ## Install
-            1. Put `Reliquary-0.15.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            1. Put `Reliquary-0.15.1.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `config.yml`, `items.yml` and `abilities.yml`.
             3. That is it — the pack is inside the jar and `resource-pack.url` points at the rolling `pack` asset.
 

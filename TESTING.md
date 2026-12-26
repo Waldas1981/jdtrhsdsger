@@ -184,6 +184,26 @@ player state, so test them on a throwaway account first.
 | Self-hosted box: clear `url`, `embedded.enabled: true`, set `public-host` | doctor reports **built-in server** with the right url and sha1 |
 | `/reliquary doctor` with 3 players online | one status line per player, no blocking (the probe is async and the server keeps ticking) |
 
+## 2l. The ability wheel (0.15.0)
+
+| Test | Expected |
+|---|---|
+| Hold Mjolnir, sneak, press 1 | an action bar line names the ability, it fires, and **the held slot does not change** |
+| Press 1 without sneaking | normal hotbar switch, nothing casts |
+| Sneak + 1 with a plain diamond sword in hand | normal hotbar switch — the wheel only arms for Reliquary items |
+| `/reliquary wheel` | nine abilities with kind, damage, radius and cooldown for page 1 |
+| `/reliquary page next` then sneak + 1 | a *different* ability fires (page 2 = ember) |
+| `/reliquary page 7` | six abilities (one per school), slots 7-9 empty |
+| Sneak + 7 on page 7 | "Page 7 slot 7 is empty", nothing casts, slot unchanged |
+| `/reliquary cast storm_skyfall` | same ability, no key needed |
+| Cast anything twice quickly | cooldown message naming the ability and the seconds left |
+| Two players on different pages, both sneak + 1 | each casts from their own page |
+| All 60 ids from `abilities.yml` | each casts exactly one distinct effect (script: `/reliquary cast <id>` for all 60) |
+| Revoke `reliquary.ability.storm_skyfall`, sneak + 1 | "You lack reliquary.ability.storm_skyfall" |
+| Revoke `reliquary.wheel` but grant one ability | that one ability still casts by `/reliquary cast` |
+| `/reliquary reload` with an edited `abilities.yml` | new numbers apply; a duplicated bind is reported with both ids and the second is skipped |
+| Disable the plugin mid-`vortex` | field stops, no console errors |
+
 ## 2k. Ultimates (0.14.0)
 
 | Test | Expected |

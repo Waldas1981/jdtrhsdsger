@@ -111,7 +111,7 @@ abilities:
     radius: 9.0
     duration-ms: 0
     cooldown-ms: 9000
-    page: 2
+    page: 7
     slot: 1
   ember_emberfall:
     name: "&6Emberfall"
@@ -122,7 +122,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 16000
     page: 2
-    slot: 2
+    slot: 1
   ember_cinder_rain:
     name: "&6Cinder Rain"
     school: ember
@@ -132,7 +132,7 @@ abilities:
     duration-ms: 5000
     cooldown-ms: 18000
     page: 2
-    slot: 3
+    slot: 2
   ember_forge_burst:
     name: "&6Forge Burst"
     school: ember
@@ -142,7 +142,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 16000
     page: 2
-    slot: 4
+    slot: 3
   ember_ashcloud:
     name: "&6Ashcloud"
     school: ember
@@ -152,7 +152,7 @@ abilities:
     duration-ms: 5000
     cooldown-ms: 18000
     page: 2
-    slot: 5
+    slot: 4
   ember_magma_vein:
     name: "&6Magma Vein"
     school: ember
@@ -162,7 +162,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 16000
     page: 2
-    slot: 6
+    slot: 5
   ember_blaze_line:
     name: "&6Blaze Line"
     school: ember
@@ -172,7 +172,7 @@ abilities:
     duration-ms: 5000
     cooldown-ms: 18000
     page: 2
-    slot: 7
+    slot: 6
   ember_scorchtide:
     name: "&6Scorchtide"
     school: ember
@@ -182,7 +182,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 16000
     page: 2
-    slot: 8
+    slot: 7
   ember_kiln:
     name: "&6Kiln"
     school: ember
@@ -192,7 +192,7 @@ abilities:
     duration-ms: 5000
     cooldown-ms: 18000
     page: 2
-    slot: 9
+    slot: 8
   ember_emberwake:
     name: "&6Emberwake"
     school: ember
@@ -201,8 +201,8 @@ abilities:
     radius: 5.5
     duration-ms: 0
     cooldown-ms: 16000
-    page: 3
-    slot: 1
+    page: 2
+    slot: 9
   ember_sunderheat:
     name: "&6Sunderheat"
     school: ember
@@ -211,7 +211,7 @@ abilities:
     radius: 7.2
     duration-ms: 5000
     cooldown-ms: 18000
-    page: 3
+    page: 7
     slot: 2
   void_nullpoint:
     name: "&5Nullpoint"
@@ -222,7 +222,7 @@ abilities:
     duration-ms: 6000
     cooldown-ms: 14000
     page: 3
-    slot: 3
+    slot: 1
   void_rift_tear:
     name: "&5Rift Tear"
     school: void
@@ -232,7 +232,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 7000
     page: 3
-    slot: 4
+    slot: 2
   void_void_maws:
     name: "&5Void Maws"
     school: void
@@ -242,7 +242,7 @@ abilities:
     duration-ms: 6000
     cooldown-ms: 14000
     page: 3
-    slot: 5
+    slot: 3
   void_gravemind:
     name: "&5Gravemind"
     school: void
@@ -252,7 +252,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 7000
     page: 3
-    slot: 6
+    slot: 4
   void_umbral_spiral:
     name: "&5Umbral Spiral"
     school: void
@@ -262,7 +262,7 @@ abilities:
     duration-ms: 6000
     cooldown-ms: 14000
     page: 3
-    slot: 7
+    slot: 5
   void_hollowing:
     name: "&5Hollowing"
     school: void
@@ -272,7 +272,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 7000
     page: 3
-    slot: 8
+    slot: 6
   void_entropy:
     name: "&5Entropy"
     school: void
@@ -282,7 +282,7 @@ abilities:
     duration-ms: 6000
     cooldown-ms: 14000
     page: 3
-    slot: 9
+    slot: 7
   void_nightcull:
     name: "&5Nightcull"
     school: void
@@ -291,8 +291,8 @@ abilities:
     radius: 5.0
     duration-ms: 0
     cooldown-ms: 7000
-    page: 4
-    slot: 1
+    page: 3
+    slot: 8
   void_breach:
     name: "&5Breach"
     school: void
@@ -301,8 +301,8 @@ abilities:
     radius: 6.6
     duration-ms: 6000
     cooldown-ms: 14000
-    page: 4
-    slot: 2
+    page: 3
+    slot: 9
   void_starless:
     name: "&5Starless"
     school: void
@@ -311,7 +311,7 @@ abilities:
     radius: 4.5
     duration-ms: 0
     cooldown-ms: 7000
-    page: 4
+    page: 7
     slot: 3
   verdant_bloomfall:
     name: "&aBloomfall"
@@ -322,7 +322,7 @@ abilities:
     duration-ms: 8000
     cooldown-ms: 20000
     page: 4
-    slot: 4
+    slot: 1
   verdant_rootquake:
     name: "&aRootquake"
     school: verdant
@@ -332,7 +332,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 10000
     page: 4
-    slot: 5
+    slot: 2
   verdant_thornwall:
     name: "&aThornwall"
     school: verdant
@@ -342,7 +342,7 @@ abilities:
     duration-ms: 8000
     cooldown-ms: 20000
     page: 4
-    slot: 6
+    slot: 3
   verdant_verdant_pact:
     name: "&aVerdant Pact"
     school: verdant
@@ -352,7 +352,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 10000
     page: 4
-    slot: 7
+    slot: 4
   verdant_seedline:
     name: "&aSeedline"
     school: verdant
@@ -362,7 +362,7 @@ abilities:
     duration-ms: 8000
     cooldown-ms: 20000
     page: 4
-    slot: 8
+    slot: 5
   verdant_bramble_surge:
     name: "&aBramble Surge"
     school: verdant
@@ -372,7 +372,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 10000
     page: 4
-    slot: 9
+    slot: 6
   verdant_groveheart:
     name: "&aGroveheart"
     school: verdant
@@ -381,8 +381,8 @@ abilities:
     radius: 5.4
     duration-ms: 8000
     cooldown-ms: 20000
-    page: 5
-    slot: 1
+    page: 4
+    slot: 7
   verdant_wild_growth:
     name: "&aWild Growth"
     school: verdant
@@ -391,8 +391,8 @@ abilities:
     radius: 6.0
     duration-ms: 0
     cooldown-ms: 10000
-    page: 5
-    slot: 2
+    page: 4
+    slot: 8
   verdant_barkbreak:
     name: "&aBarkbreak"
     school: verdant
@@ -401,8 +401,8 @@ abilities:
     radius: 6.6
     duration-ms: 8000
     cooldown-ms: 20000
-    page: 5
-    slot: 3
+    page: 4
+    slot: 9
   verdant_spore_cloud:
     name: "&aSpore Cloud"
     school: verdant
@@ -411,7 +411,7 @@ abilities:
     radius: 5.4
     duration-ms: 0
     cooldown-ms: 10000
-    page: 5
+    page: 7
     slot: 4
   frost_rimefall:
     name: "&3Rimefall"
@@ -422,7 +422,7 @@ abilities:
     duration-ms: 5000
     cooldown-ms: 18000
     page: 5
-    slot: 5
+    slot: 1
   frost_glacier_step:
     name: "&3Glacier Step"
     school: frost
@@ -432,7 +432,7 @@ abilities:
     duration-ms: 8000
     cooldown-ms: 20000
     page: 5
-    slot: 6
+    slot: 2
   frost_frostbind:
     name: "&3Frostbind"
     school: frost
@@ -442,7 +442,7 @@ abilities:
     duration-ms: 5000
     cooldown-ms: 18000
     page: 5
-    slot: 7
+    slot: 3
   frost_hailstorm:
     name: "&3Hailstorm"
     school: frost
@@ -452,7 +452,7 @@ abilities:
     duration-ms: 8000
     cooldown-ms: 20000
     page: 5
-    slot: 8
+    slot: 4
   frost_sleet_veil:
     name: "&3Sleet Veil"
     school: frost
@@ -462,7 +462,7 @@ abilities:
     duration-ms: 5000
     cooldown-ms: 18000
     page: 5
-    slot: 9
+    slot: 5
   frost_northwind:
     name: "&3Northwind"
     school: frost
@@ -471,8 +471,8 @@ abilities:
     radius: 6.6
     duration-ms: 8000
     cooldown-ms: 20000
-    page: 6
-    slot: 1
+    page: 5
+    slot: 6
   frost_crystal_bloom:
     name: "&3Crystal Bloom"
     school: frost
@@ -481,8 +481,8 @@ abilities:
     radius: 7.2
     duration-ms: 5000
     cooldown-ms: 18000
-    page: 6
-    slot: 2
+    page: 5
+    slot: 7
   frost_permafrost:
     name: "&3Permafrost"
     school: frost
@@ -491,8 +491,8 @@ abilities:
     radius: 6.0
     duration-ms: 8000
     cooldown-ms: 20000
-    page: 6
-    slot: 3
+    page: 5
+    slot: 8
   frost_icicle_rain:
     name: "&3Icicle Rain"
     school: frost
@@ -501,8 +501,8 @@ abilities:
     radius: 8.8
     duration-ms: 5000
     cooldown-ms: 18000
-    page: 6
-    slot: 4
+    page: 5
+    slot: 9
   frost_coldlight:
     name: "&3Coldlight"
     school: frost
@@ -511,7 +511,7 @@ abilities:
     radius: 5.4
     duration-ms: 8000
     cooldown-ms: 20000
-    page: 6
+    page: 7
     slot: 5
   gilded_aureate_lance:
     name: "&eAureate Lance"
@@ -522,7 +522,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 6000
     page: 6
-    slot: 6
+    slot: 1
   gilded_sunforge:
     name: "&eSunforge"
     school: gilded
@@ -532,7 +532,7 @@ abilities:
     duration-ms: 4000
     cooldown-ms: 22000
     page: 6
-    slot: 7
+    slot: 2
   gilded_radiant_edge:
     name: "&eRadiant Edge"
     school: gilded
@@ -542,7 +542,7 @@ abilities:
     duration-ms: 0
     cooldown-ms: 6000
     page: 6
-    slot: 8
+    slot: 3
   gilded_goldwake:
     name: "&eGoldwake"
     school: gilded
@@ -552,7 +552,7 @@ abilities:
     duration-ms: 4000
     cooldown-ms: 22000
     page: 6
-    slot: 9
+    slot: 4
   gilded_halo:
     name: "&eHalo"
     school: gilded
@@ -561,8 +561,8 @@ abilities:
     radius: 12.0
     duration-ms: 0
     cooldown-ms: 6000
-    page: 7
-    slot: 1
+    page: 6
+    slot: 5
   gilded_coinlight:
     name: "&eCoinlight"
     school: gilded
@@ -571,8 +571,8 @@ abilities:
     radius: 4.4
     duration-ms: 4000
     cooldown-ms: 22000
-    page: 7
-    slot: 2
+    page: 6
+    slot: 6
   gilded_sovereign_beam:
     name: "&eSovereign Beam"
     school: gilded
@@ -581,8 +581,8 @@ abilities:
     radius: 10.8
     duration-ms: 0
     cooldown-ms: 6000
-    page: 7
-    slot: 3
+    page: 6
+    slot: 7
   gilded_daybreak:
     name: "&eDaybreak"
     school: gilded
@@ -591,8 +591,8 @@ abilities:
     radius: 4.0
     duration-ms: 4000
     cooldown-ms: 22000
-    page: 7
-    slot: 4
+    page: 6
+    slot: 8
   gilded_mintfall:
     name: "&eMintfall"
     school: gilded
@@ -601,8 +601,8 @@ abilities:
     radius: 13.2
     duration-ms: 0
     cooldown-ms: 6000
-    page: 7
-    slot: 5
+    page: 6
+    slot: 9
   gilded_crownflame:
     name: "&eCrownflame"
     school: gilded
