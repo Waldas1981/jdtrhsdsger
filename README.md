@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.3.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.3.0)**
+**[Reliquary v0.4.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.4.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.3.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.4.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.3 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.4 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## What is in here
@@ -38,6 +38,8 @@ file — so a green check means the jar is structurally correct, not merely that
 | `tools/validate_resourcepack.py` | Validates `pack.mcmeta`, item definitions, models, textures and uvs |
 | `tools/validate_plugin.py` | Static checks: permissions declared, config paths real, imports clean, no `System.out`, package layout |
 | `tools/build_resourcepack.py` | Zips `resourcepack/` with `pack.mcmeta` at the archive root (the Gradle `packZip` task does the same thing for the jar) |
+| `tools/texture_atlas.py` | Re-textures the 3D model: classifies every face colour into a material, paints a 32×32 pixel-art tile per material and remaps each face's UV onto it (deterministic) |
+| `tools/preview_item_model.py --detail N` | Renders a model with per-texel subdivision, so texture detail is visible without launching the game |
 | `minecraft-hammer.glb` | The source 3D model for Mjölnir |
 
 ## The resource pack is built in
@@ -77,7 +79,7 @@ path parsing, no directory listing, `GET` only.
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.3.0.jar (pack included)
+./gradlew build                 # -> build/libs/Reliquary-0.4.0.jar (pack included)
 # drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```
@@ -86,10 +88,17 @@ Mjölnir in-game:
 
 | Input | Ability |
 |---|---|
-| Melee hit | **Stormcharge** — 3 charges, then a lightning bolt and 2 AoE damage |
-| Right-click | **Hammer Throw** — 20-block throw, 6 dmg + knockback, returns; 3 s disarm window |
+| Left-click a mob | **Stormcharge** — 3 charges, then a lightning bolt and 2 AoE damage |
+| Right-click (air or block) | **Hammer Throw** — 20-block throw, 6 dmg + knockback, returns; 3 s disarm window |
 | Sneak + right-click | **Stormcall** — telegraphed lightning, needs open sky, 20 s cooldown |
 | Pickup by a non-owner | refused; after the owner dies it lies unclaimed for 60 s, then chooses a new owner |
+
+`/reliquary controls` prints those three inputs in game, and the same hint is whispered to whoever
+is given a hammer. Every ability also gives an action-bar line when it fires, when it is on cooldown
+and when it is refused, so silence never means "broken".
+
+Visuals are all config-driven under `effects` (`particles`, `sounds`, `trail-particles`); turning
+them off changes nothing but the looks.
 
 Permissions: `reliquary.command.give`, `.reload`, `.debug`, `.pack` (op), `reliquary.item.mjolnir`,
 `reliquary.item.mjolnir.stormcall` (true), `reliquary.bypass.worthy` (op).

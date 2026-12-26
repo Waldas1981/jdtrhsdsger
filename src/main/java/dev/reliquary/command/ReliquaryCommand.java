@@ -2,6 +2,7 @@ package dev.reliquary.command;
 
 import dev.reliquary.ReliquaryPlugin;
 import dev.reliquary.item.ItemTags;
+import dev.reliquary.item.impl.Mjolnir;
 import dev.reliquary.item.ReliquaryItem;
 import dev.reliquary.util.Text;
 import net.kyori.adventure.text.Component;
@@ -18,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** {@code /reliquary give|info|reload|debug|pack}. */
+/** {@code /reliquary give|info|reload|debug|pack|controls}. */
 public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
 
     private final ReliquaryPlugin plugin;
@@ -40,6 +41,7 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
             case "reload" -> reload(sender);
             case "debug" -> debug(sender);
             case "pack" -> pack(sender, args);
+            case "controls" -> controls(sender);
             default -> help(sender, label);
         }
         return true;
@@ -88,6 +90,10 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("Gave " + amount + "x " + item.id() + " to " + target.getName(),
                 NamedTextColor.GREEN));
         target.sendMessage(Component.text("You received " + item.id() + ".", NamedTextColor.AQUA));
+        if (Mjolnir.ID.equals(item.id())) {
+            target.sendMessage(Component.text("Right-click: throw | Sneak + right-click: stormcall | "
+                    + "hit things to charge", NamedTextColor.GRAY));
+        }
     }
 
     private void info(CommandSender sender) {
@@ -159,6 +165,15 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    /** The exact inputs, because "how do I use it" is the single most asked question in game. */
+    private void controls(CommandSender sender) {
+        sender.sendMessage(Component.text("Mjölnir controls", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("Left-click a mob = Stormcharge (passive, stacks to 3)",
+                NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Right-click (air or block) = Hammer Throw", NamedTextColor.WHITE));
+        sender.sendMessage(Component.text("Sneak + right-click = Stormcall", NamedTextColor.WHITE));
+    }
+
     private void help(CommandSender sender, String label) {
         sender.sendMessage(Component.text("Reliquary", NamedTextColor.AQUA)
                 .append(Component.text(" - custom items for the SMP", NamedTextColor.GRAY)));
@@ -167,12 +182,13 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("/" + label + " reload", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " debug", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " pack [player]", NamedTextColor.WHITE));
+        sender.sendMessage(Component.text("/" + label + " controls", NamedTextColor.WHITE));
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("give", "info", "reload", "debug", "pack"), args[0]);
+            return filter(List.of("give", "info", "reload", "debug", "pack", "controls"), args[0]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("pack"))) {
             List<String> names = new ArrayList<>();

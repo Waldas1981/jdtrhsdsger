@@ -1,4 +1,4 @@
-# Reliquary 0.3.0 - Mjolnir
+# Reliquary 0.4.0 - Mjolnir
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
@@ -33,6 +33,16 @@ resource-pack:
     # A full url starting with http(s):// is used as-is (handy behind a reverse proxy doing https).
     public-host: ''
     path: '/reliquary/pack.zip'
+
+# Cosmetic feedback. Purely client-side: turning these off changes how it looks, never how much
+# damage an ability does.
+effects:
+  # Spark trails, the storm swirl, the telegraph rings, the lightning column.
+  particles: true
+  # Ability sounds (throw whoosh, charge thunder, stormcall strike).
+  sounds: true
+  # Particles per tick behind a thrown hammer (0 turns the trail off, 16 is a comet).
+  trail-particles: 3
 
 # After the owner dies, Mjolnir is unclaimed for this long before anybody may lift it.
 worthy:

@@ -69,11 +69,13 @@ Then:
 | Item frame / ground | 3D model, correct proportions |
 | Drop the pack, relog | plain vanilla **mace**, plugin still fully functional |
 | Face orientation | no mirrored or 90°-rotated faces on the head, gem on the correct face |
+| Texture detail | brushed streaks on the metal, grain on the handle, gold studs at the corners, gem glows brighter at its centre - not one flat colour per face |
+| Both variants | `mjolnir_3d_steel` is the same shapes in steel greys (set `items.mjolnir.model` and `/reliquary reload`) |
 
 If a face is mirrored/rotated, tell me which face and which element; the fix is a `uv` order change
 in `resourcepack/assets/reliquary/models/item/mjolnir_3d.json`.
 
-## 2b. Built-in pack delivery (new in 0.2.0, still current in 0.3.0)
+## 2b. Built-in pack delivery (new in 0.2.0, still current in 0.4.0)
 
 The pack is inside the jar and the plugin serves it. Nothing to upload - but the port has to be
 reachable, which is the part that differs per host.
@@ -97,6 +99,20 @@ reachable, which is the part that differs per host.
 Known-unverified: this code has **never been started**, so treat every row above as untested until
 you run it. The HTTP layer uses only `com.sun.net.httpserver` from JDK 25 (`GET` only, one in-memory
 byte array, no file access).
+
+## 2c. Particles, sounds and controls (0.4.0)
+
+| Step | Expected |
+|---|---|
+| Right-click with the hammer in the air | spark + crit swirl in hand, throw sound, hammer flies with an ELECTRIC_SPARK trail |
+| Watch the throw from another player's client | trail and the flying model are both visible (the trail is a real particle, not a packet) |
+| Sneak + right-click | ENCHANT swirl around you, beacon sound, then the telegraph: rotating spark ring on the ground plus an END_ROD ring tightening above it, and a faint column |
+| Walk into a Stormcall telegraph | you take damage and Slowness - the ring is the warning, not decoration |
+| Third melee hit | lightning effect plus a spark/enchanted-hit ring around the victim |
+| `effects.particles: false` + `/reliquary reload` | all of the above becomes silent on the particle side; damage numbers do not change |
+| `effects.trail-particles: 0` | no trail, everything else normal |
+| `effects.sounds: false` | no ability sounds |
+| `/reliquary controls` | three lines naming left-click, right-click, sneak + right-click |
 
 ## 3. Worthiness
 

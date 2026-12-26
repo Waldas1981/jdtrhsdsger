@@ -15,6 +15,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -147,7 +148,14 @@ public final class Mjolnir implements ReliquaryItem {
 
         plugin.cooldowns().start(player, stack, ABILITY_THROW, cfg.throwSettings.cooldownMs);
         plugin.disarm().disarm(player.getUniqueId(), cfg.throwSettings.disarmedMs);
-        player.playSound(THROW_SOUND);
+        playSound(player, THROW_SOUND);
+        if (plugin.config().effects.particles) {
+            // a short swirl in the throwing hand so the launch has a visual tell as well as a sound
+            Location hand = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(0.5D))
+                    .subtract(0.0D, 0.25D, 0.0D);
+            player.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, hand, 12, 0.18D, 0.18D, 0.18D, 0.04D);
+            player.getWorld().spawnParticle(Particle.CRIT, hand, 6, 0.2D, 0.2D, 0.2D, 0.06D);
+        }
 
         new HammerThrowTask(plugin, player, stack.clone(), cfg.throwSettings)
                 .runTaskTimer(plugin, 1L, 1L);
@@ -192,7 +200,11 @@ public final class Mjolnir implements ReliquaryItem {
         }
 
         plugin.cooldowns().start(player, stack, ABILITY_STORMCALL, cfg.stormcall.cooldownMs);
-        player.playSound(STORMCALL_SOUND);
+        playSound(player, STORMCALL_SOUND);
+        if (plugin.config().effects.particles) {
+            player.getWorld().spawnParticle(Particle.ENCHANT, player.getLocation().add(0.0D, 1.0D, 0.0D),
+                    24, 0.6D, 0.9D, 0.6D, 0.6D);
+        }
 
         new StormcallTask(plugin, player, target, cfg.stormcall).runTaskTimer(plugin, 1L, 2L);
         return true;
@@ -224,7 +236,12 @@ public final class Mjolnir implements ReliquaryItem {
 
         World world = victim.getWorld();
         world.strikeLightningEffect(victim.getLocation());
-        attacker.playSound(CHARGE_SOUND);
+        playSound(attacker, CHARGE_SOUND);
+        if (plugin.config().effects.particles) {
+            Location centre = victim.getLocation().add(0.0D, 0.9D, 0.0D);
+            world.spawnParticle(Particle.ELECTRIC_SPARK, centre, 26, cfg.radius / 2, 0.7D, cfg.radius / 2, 0.25D);
+            world.spawnParticle(Particle.ENCHANTED_HIT, centre, 18, 0.5D, 0.6D, 0.5D, 0.35D);
+        }
 
         plugin.guard().enter();
         try {
@@ -271,6 +288,13 @@ public final class Mjolnir implements ReliquaryItem {
             }
         }
         return true;
+    }
+
+    /** Every ability sound goes through here so {@code effects.sounds: false} really means silence. */
+    private void playSound(Player player, Sound sound) {
+        if (plugin.config().effects.sounds) {
+            player.playSound(sound);
+        }
     }
 
     private static String seconds(long millis) {

@@ -82,6 +82,7 @@ public final class HammerThrowTask extends BukkitRunnable {
             } else {
                 display.teleport(next);
                 current = next;
+                drawTrail(next);
                 LivingEntity hit = firstTarget(next);
                 if (hit != null) {
                     strike(hit);
@@ -102,6 +103,19 @@ public final class HammerThrowTask extends BukkitRunnable {
             Vector step = hand.toVector().subtract(current.toVector()).normalize()
                     .multiply(settings.speed * 1.5D);
             display.teleport(current.clone().add(step));
+        }
+    }
+
+    /** Spark trail behind the flying hammer - the reason a throw reads as an ability, not a glitch. */
+    private void drawTrail(Location at) {
+        var effects = plugin.config().effects;
+        if (!effects.particles || effects.trailParticles <= 0) {
+            return;
+        }
+        at.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, at, effects.trailParticles,
+                0.06D, 0.06D, 0.06D, 0.01D);
+        if (ticks % 3 == 0) {
+            at.getWorld().spawnParticle(Particle.END_ROD, at, 1, 0.02D, 0.02D, 0.02D, 0.0D);
         }
     }
 

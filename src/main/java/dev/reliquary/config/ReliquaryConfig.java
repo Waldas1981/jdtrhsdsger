@@ -20,13 +20,15 @@ public final class ReliquaryConfig {
 
     public final Set<String> disabledWorlds;
     public final ResourcePack resourcePack;
+    public final Effects effects;
     public final long claimWindowMs;
     public final Mjolnir mjolnir;
 
-    private ReliquaryConfig(Set<String> disabledWorlds, ResourcePack resourcePack,
+    private ReliquaryConfig(Set<String> disabledWorlds, ResourcePack resourcePack, Effects effects,
                            long claimWindowMs, Mjolnir mjolnir) {
         this.disabledWorlds = disabledWorlds;
         this.resourcePack = resourcePack;
+        this.effects = effects;
         this.claimWindowMs = claimWindowMs;
         this.mjolnir = mjolnir;
     }
@@ -44,12 +46,37 @@ public final class ReliquaryConfig {
         return new ReliquaryConfig(
                 worlds,
                 ResourcePack.load(cfg, log),
+                Effects.load(cfg, log),
                 clamp(log, "worthy.claim-window-ms", cfg.getLong("worthy.claim-window-ms", 60_000L), 0L, 604_800_000L),
                 mjolnir);
     }
 
     public boolean abilitiesAllowedIn(String worldName) {
         return worldName != null && !disabledWorlds.contains(worldName.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /**
+     * Cosmetics: particles and sounds. Both are client-side only, so a player on a potato can be
+     * spared the particles without losing a single point of damage.
+     */
+    public static final class Effects {
+        public final boolean particles;
+        public final boolean sounds;
+        public final int trailParticles;
+
+        private Effects(boolean particles, boolean sounds, int trailParticles) {
+            this.particles = particles;
+            this.sounds = sounds;
+            this.trailParticles = trailParticles;
+        }
+
+        static Effects load(FileConfiguration cfg, Logger log) {
+            return new Effects(
+                    cfg.getBoolean("effects.particles", true),
+                    cfg.getBoolean("effects.sounds", true),
+                    (int) clamp(log, "effects.trail-particles",
+                            cfg.getInt("effects.trail-particles", 3), 0L, 16L));
+        }
     }
 
     /**

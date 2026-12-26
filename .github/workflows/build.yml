@@ -65,7 +65,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.3\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.4\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -161,15 +161,15 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.0
-          name: Reliquary v0.3.0 — Mjölnir, now for Paper 26.3
+          tag_name: v0.4.0
+          name: Reliquary v0.4.0 — textured Mjölnir, particles, clear controls
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.3.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.4.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
             compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
@@ -177,7 +177,7 @@ jobs:
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.3.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            1. Put `Reliquary-0.4.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `plugins/Reliquary/config.yml`.
             3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
                HTTP server (default port 8123) and offers it to players when they join.
@@ -194,10 +194,17 @@ jobs:
 
             ## What's in it
             - **The pack is built in** — embedded in the jar, served by the plugin, offered on join
+            - **Textured** — a real 32x32 material atlas (brushed metal, grain, gem glow, gold studs)
+              instead of flat per-face colours; every face UV remapped to its material tile
+            - **Particles** — spark trail on the throw, storm swirl on activation, two-ring
+              telegraph plus a lightning column and impact ring on Stormcall, spark ring on
+              Stormcharge (all switchable via `effects.particles`)
             - **Mjölnir** — mace-based relic rendering the 3D model generated from `minecraft-hammer.glb`
             - **Stormcharge** passive: 3 hits -> lightning bolt + AoE damage
             - **Hammer Throw**: ItemDisplay projectile, 6 dmg + knockback, returns, 3 s disarm window
             - **Stormcall**: telegraphed lightning, requires open sky, 20 s cooldown
+            - **Controls** — left-click charges, right-click throws, sneak + right-click calls the storm
+              (`/reliquary controls` prints this in game)
             - **Worthy** pickup rules with a 60 s claim window after the owner dies
             - cooldowns persist across relog (stored on the item)
 

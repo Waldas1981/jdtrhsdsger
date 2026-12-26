@@ -56,6 +56,19 @@ def face_quad(frm, to, name):
     return [(x1, y2, z), (x2, y2, z), (x2, y1, z), (x1, y1, z)]
 
 
+def sample_point(texture: Image.Image | None, u: float, v: float, fallback=(200, 200, 200)):
+    """Colour of one uv point (u, v in 0..16) - used by --detail to show real texture detail."""
+    if texture is None:
+        return fallback
+    w, h = texture.size
+    x = min(w - 1, max(0, int(u / 16 * w)))
+    y = min(h - 1, max(0, int(v / 16 * h)))
+    r, g, b, a = texture.convert('RGBA').getpixel((x, y))
+    if a <= 128:
+        return fallback
+    return r, g, b
+
+
 def sample(texture: Image.Image | None, uv, fallback=(200, 200, 200)):
     if texture is None:
         return fallback
@@ -82,6 +95,9 @@ def main(argv=None) -> int:
     ap.add_argument('--az', type=float, default=30.0)
     ap.add_argument('--el', type=float, default=18.0)
     ap.add_argument('--roll', type=float, default=0.0)
+    ap.add_argument('--detail', type=int, default=1,
+                    help='subdivide each face into an NxN grid and sample the texture per cell '
+                         '(1 = flat average colour, 8 = visibly textured, slower)')
     args = ap.parse_args(argv)
 
     model = json.loads(Path(args.model).read_text())
@@ -128,15 +144,40 @@ def main(argv=None) -> int:
                 continue
             uv = face.get('uv', [0, 0, 16, 16])
             tex = resolve_face_texture(face.get('texture', ''), textures, ns_root)
-            base = np.array(sample(tex, uv), dtype=np.float32) / 255.0
             light = np.array([-0.45, 0.75, -0.5])
             light /= np.linalg.norm(light)
             shade = 0.45 + 0.6 * max(0.0, float(np.dot(fn, light)))
-            colour = tuple(int(c) for c in np.clip(base * shade, 0, 1) * 255)
-            depth = float(np.mean(pts @ forward))
-            sx = pts @ right
-            sy = pts @ up
-            polys.append((depth, list(zip(sx, sy)), colour))
+
+            n = max(1, args.detail)
+            if n == 1:
+                base = np.array(sample(tex, uv), dtype=np.float32) / 255.0
+                colour = tuple(int(c) for c in np.clip(base * shade, 0, 1) * 255)
+                depth = float(np.mean(pts @ forward))
+                polys.append((depth, list(zip(pts @ right, pts @ up)), colour))
+                continue
+
+            # Bilinear subdivision: pts[0]..pts[3] are the quad corners in uv order
+            # (u1,v1), (u2,v1), (u2,v2), (u1,v2).
+            u1, v1, u2, v2 = uv
+            c0, c1, c2, c3 = pts
+            for i in range(n):
+                for j in range(n):
+                    ua, ub = i / n, (i + 1) / n
+                    va, vb = j / n, (j + 1) / n
+
+                    def at(uu, vv):
+                        return (c0 * (1 - uu) * (1 - vv) + c1 * uu * (1 - vv)
+                                + c2 * uu * vv + c3 * (1 - uu) * vv)
+
+                    cell = [at(ua, va), at(ub, va), at(ub, vb), at(ua, vb)]
+                    tex_colour = sample_point(tex, u1 + (u2 - u1) * (i + 0.5) / n,
+                                              v1 + (v2 - v1) * (j + 0.5) / n)
+                    base = np.array(tex_colour, dtype=np.float32) / 255.0
+                    colour = tuple(int(c) for c in np.clip(base * shade, 0, 1) * 255)
+                    depth = float(np.mean(np.array(cell) @ forward))
+                    sx = np.array(cell) @ right
+                    sy = np.array(cell) @ up
+                    polys.append((depth, list(zip(sx, sy)), colour))
 
     allpts = np.concatenate([np.array(p[1]) for p in polys])
     lo, hi = allpts.min(0), allpts.max(0)
