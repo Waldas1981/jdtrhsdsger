@@ -185,6 +185,10 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("Q  Storm Ward         |   Sneak + Q  Chain Lightning",
                 NamedTextColor.GRAY));
         sender.sendMessage(Component.text("Sneak in mid-air  Storm Dive", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Sprint + F  RAGNAROK  |  Sneak + Sprint + F  THUNDER AVATAR",
+                NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("Sprint + Q  METEOR  |  F with no hammer in hand  SUMMON MJÖLNIR",
+                NamedTextColor.AQUA));
         sender.sendMessage(Component.text("/reliquary abilities for cooldowns and numbers",
                 NamedTextColor.DARK_GRAY));
     }
@@ -201,7 +205,7 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
 
     private void abilities(CommandSender sender) {
         var m = plugin.config().mjolnir;
-        sender.sendMessage(Component.text("Mjölnir - 10 abilities", NamedTextColor.AQUA));
+        sender.sendMessage(Component.text("Mjölnir - 14 abilities", NamedTextColor.AQUA));
 
         sender.sendMessage(line("Left-click", "Stormcharge",
                 "every hit stacks a charge; at " + m.stormcharge.hitsRequired
@@ -239,6 +243,22 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(line("Sneak (air)", "Storm Dive",
                 "dives at " + trim(m.dive.speed) + " and explodes on landing: " + trim(m.dive.damage)
                         + " damage in " + trim(m.dive.radius) + " blocks", m.dive.cooldownMs));
+        sender.sendMessage(line("Sprint+F", "RAGNARÖK",
+                "the sky turns to midnight over you: 6 hammers orbit, lightning strikes "
+                        + m.ragnarok.strikesPerSecond + "/s for " + seconds(m.ragnarok.durationMs)
+                        + "s in " + trim(m.ragnarok.radius) + " blocks, ending in an 8-point barrage",
+                m.ragnarok.cooldownMs));
+        sender.sendMessage(line("Sneak+Sprint+F", "THUNDER AVATAR",
+                "wings of lightning + flight for " + seconds(m.avatar.durationMs) + "s; anything within "
+                        + trim(m.avatar.auraRadius) + " blocks takes " + trim(m.avatar.auraDamage)
+                        + " every half second", m.avatar.cooldownMs));
+        sender.sendMessage(line("Sprint+Q", "METEOR",
+                "Mjölnir falls " + trim(m.meteor.height) + " blocks onto what you look at: "
+                        + trim(m.meteor.damage) + " damage in " + trim(m.meteor.radius) + " blocks",
+                m.meteor.cooldownMs));
+        sender.sendMessage(line("F (no hammer)", "SUMMON MJÖLNIR",
+                "calls the hammer home from the ground, your inventory or mid-flight, within "
+                        + trim(m.summon.range) + " blocks", m.summon.cooldownMs));
         var marks = plugin.config().marks;
         sender.sendMessage(line("Any hit", "Storm Mark",
                 marks.enabled

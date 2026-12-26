@@ -1,4 +1,4 @@
-# Reliquary 0.13.0 - Mjolnir plus 60 items with 60 unique shapes (items.yml)
+# Reliquary 0.14.0 - Mjolnir's ultimates (Ragnarok, Avatar, Meteor, Summon), 60 unique items
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
@@ -151,6 +151,12 @@ items:
       - '&bSneak + Q &8- &7Chain Lightning: up to 3 targets'
       - '&bSneak in mid-air &8- &7Storm Dive: meteor slam'
       - ''
+      - ''
+      - '&bSprint + F &8- &bRAGNAROK&7: midnight storm, 6 orbiting hammers, lightning barrage'
+      - '&bSneak + Sprint + F &8- &bTHUNDER AVATAR&7: wings, flight, damage aura'
+      - '&bSprint + Q &8- &bMETEOR&7: Mjolnir falls out of the sky'
+      - '&bF (no hammer in hand) &8- &bSUMMON MJÖLNIR&7: it comes when called'
+      - ''
       - '&8/reliquary abilities for cooldowns and details'
 
     # Extra melee damage on top of the mace's own attack damage.
@@ -172,6 +178,44 @@ items:
       speed: 1.4
       # After a throw you cannot use abilities for this long. This is the counterplay window.
       disarmed-ms: 3000
+
+    # ------------------------------------------------------------------ ultimates
+    # Summon: F while Mjolnir is not in your hand. Cooldown is memory-only on purpose - a reclaim
+    # must not depend on an item you may have dropped 20 blocks away.
+    summon:
+      enabled: true
+      cooldown-ms: 10000
+      range: 24.0
+
+    # Ragnarok: sprint + F. The caster's own client sky turns to midnight downpour for the duration
+    # (then is restored), six hammer displays orbit them, and lightning strikes enemies on a cadence.
+    ragnarok:
+      enabled: true
+      cooldown-ms: 90000
+      duration-ms: 12000
+      radius: 18.0
+      damage: 7.0
+      strikes-per-second: 2
+      orbs: 6
+
+    # Meteor: sprint + Q. A hammer display falls from `height` blocks over `fall-ticks`, then the
+    # ground takes the damage.
+    meteor:
+      enabled: true
+      cooldown-ms: 30000
+      range: 30.0
+      height: 40.0
+      radius: 6.0
+      damage: 14.0
+      fall-ticks: 26
+
+    # Thunder Avatar: sneak + sprint + F. Real flight via the same flight service as Skyward.
+    avatar:
+      enabled: true
+      cooldown-ms: 120000
+      duration-ms: 20000
+      aura-radius: 5.0
+      aura-damage: 2.0
 
     stormcall:
       cooldown-ms: 20000

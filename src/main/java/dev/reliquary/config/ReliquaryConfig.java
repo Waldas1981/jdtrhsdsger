@@ -321,11 +321,16 @@ public final class ReliquaryConfig {
         public final Slam slam;
         public final Leap leap;
         public final Dive dive;
+        public final Summon summon;
+        public final Ragnarok ragnarok;
+        public final Meteor meteor;
+        public final Avatar avatar;
 
         private Mjolnir(boolean enabled, String model, String name, List<String> lore, double damageBonus,
                         Stormcharge stormcharge, ThrowSettings throwSettings, Stormcall stormcall,
                         boolean useSwapKey, boolean useDropKey, Skyward skyward, Dash dash, Ward ward,
-                        Chain chain, Slam slam, Leap leap, Dive dive) {
+                        Chain chain, Slam slam, Leap leap, Dive dive,
+                        Summon summon, Ragnarok ragnarok, Meteor meteor, Avatar avatar) {
             this.enabled = enabled;
             this.model = model;
             this.name = name;
@@ -343,6 +348,10 @@ public final class ReliquaryConfig {
             this.slam = slam;
             this.leap = leap;
             this.dive = dive;
+            this.summon = summon;
+            this.ragnarok = ragnarok;
+            this.meteor = meteor;
+            this.avatar = avatar;
         }
 
         static Mjolnir load(FileConfiguration cfg, Logger log) {
@@ -404,7 +413,142 @@ public final class ReliquaryConfig {
                     Chain.load(cfg, log, base),
                     Slam.load(cfg, log, base),
                     Leap.load(cfg, log, base),
-                    Dive.load(cfg, log, base));
+                    Dive.load(cfg, log, base),
+                    Summon.load(cfg, log, base),
+                    Ragnarok.load(cfg, log, base),
+                    Meteor.load(cfg, log, base),
+                    Avatar.load(cfg, log, base));
+        }
+    }
+
+    /** Summon: call Mjolnir back into your hand (F when the hammer is not in hand). */
+    public static final class Summon {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final double range;
+
+        private Summon(boolean enabled, long cooldownMs, double range) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.range = range;
+        }
+
+        static Summon load(FileConfiguration cfg, Logger log, String base) {
+            return new Summon(
+                    cfg.getBoolean(base + "summon.enabled", true),
+                    clamp(log, base + "summon.cooldown-ms",
+                            cfg.getLong(base + "summon.cooldown-ms", 10_000L), 500L, 600_000L),
+                    clamp(log, base + "summon.range",
+                            cfg.getDouble(base + "summon.range", 24.0D), 2.0D, 64.0D));
+        }
+    }
+
+    /** Ragnarok: the sky opens. Sprint + F. */
+    public static final class Ragnarok {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final long durationMs;
+        public final double radius;
+        public final double damage;
+        public final int strikesPerSecond;
+        public final int orbs;
+
+        private Ragnarok(boolean enabled, long cooldownMs, long durationMs, double radius,
+                         double damage, int strikesPerSecond, int orbs) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.durationMs = durationMs;
+            this.radius = radius;
+            this.damage = damage;
+            this.strikesPerSecond = strikesPerSecond;
+            this.orbs = orbs;
+        }
+
+        static Ragnarok load(FileConfiguration cfg, Logger log, String base) {
+            return new Ragnarok(
+                    cfg.getBoolean(base + "ragnarok.enabled", true),
+                    clamp(log, base + "ragnarok.cooldown-ms",
+                            cfg.getLong(base + "ragnarok.cooldown-ms", 90_000L), 1_000L, 3_600_000L),
+                    clamp(log, base + "ragnarok.duration-ms",
+                            cfg.getLong(base + "ragnarok.duration-ms", 12_000L), 2_000L, 60_000L),
+                    clamp(log, base + "ragnarok.radius",
+                            cfg.getDouble(base + "ragnarok.radius", 18.0D), 3.0D, 48.0D),
+                    clamp(log, base + "ragnarok.damage",
+                            cfg.getDouble(base + "ragnarok.damage", 7.0D), 0.0D, 60.0D),
+                    (int) clamp(log, base + "ragnarok.strikes-per-second",
+                            cfg.getInt(base + "ragnarok.strikes-per-second", 2), 1, 10),
+                    (int) clamp(log, base + "ragnarok.orbs",
+                            cfg.getInt(base + "ragnarok.orbs", 6), 0, 12));
+        }
+    }
+
+    /** Meteor: Mjolnir falls out of the sky. Sprint + Q. */
+    public static final class Meteor {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final double range;
+        public final double height;
+        public final double radius;
+        public final double damage;
+        public final int fallTicks;
+
+        private Meteor(boolean enabled, long cooldownMs, double range, double height,
+                       double radius, double damage, int fallTicks) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.range = range;
+            this.height = height;
+            this.radius = radius;
+            this.damage = damage;
+            this.fallTicks = fallTicks;
+        }
+
+        static Meteor load(FileConfiguration cfg, Logger log, String base) {
+            return new Meteor(
+                    cfg.getBoolean(base + "meteor.enabled", true),
+                    clamp(log, base + "meteor.cooldown-ms",
+                            cfg.getLong(base + "meteor.cooldown-ms", 30_000L), 1_000L, 1_800_000L),
+                    clamp(log, base + "meteor.range",
+                            cfg.getDouble(base + "meteor.range", 30.0D), 4.0D, 80.0D),
+                    clamp(log, base + "meteor.height",
+                            cfg.getDouble(base + "meteor.height", 40.0D), 8.0D, 96.0D),
+                    clamp(log, base + "meteor.radius",
+                            cfg.getDouble(base + "meteor.radius", 6.0D), 1.0D, 16.0D),
+                    clamp(log, base + "meteor.damage",
+                            cfg.getDouble(base + "meteor.damage", 14.0D), 0.0D, 80.0D),
+                    (int) clamp(log, base + "meteor.fall-ticks",
+                            cfg.getInt(base + "meteor.fall-ticks", 26), 6, 100));
+        }
+    }
+
+    /** Avatar: wings, flight and a damage aura. Sneak + Sprint + F. */
+    public static final class Avatar {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final long durationMs;
+        public final double auraRadius;
+        public final double auraDamage;
+
+        private Avatar(boolean enabled, long cooldownMs, long durationMs, double auraRadius,
+                       double auraDamage) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.durationMs = durationMs;
+            this.auraRadius = auraRadius;
+            this.auraDamage = auraDamage;
+        }
+
+        static Avatar load(FileConfiguration cfg, Logger log, String base) {
+            return new Avatar(
+                    cfg.getBoolean(base + "avatar.enabled", true),
+                    clamp(log, base + "avatar.cooldown-ms",
+                            cfg.getLong(base + "avatar.cooldown-ms", 120_000L), 1_000L, 3_600_000L),
+                    clamp(log, base + "avatar.duration-ms",
+                            cfg.getLong(base + "avatar.duration-ms", 20_000L), 2_000L, 120_000L),
+                    clamp(log, base + "avatar.aura-radius",
+                            cfg.getDouble(base + "avatar.aura-radius", 5.0D), 1.0D, 16.0D),
+                    clamp(log, base + "avatar.aura-damage",
+                            cfg.getDouble(base + "avatar.aura-damage", 2.0D), 0.0D, 40.0D));
         }
     }
 

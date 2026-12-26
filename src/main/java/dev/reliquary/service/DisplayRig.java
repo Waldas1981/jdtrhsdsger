@@ -107,6 +107,41 @@ public final class DisplayRig {
                 new Quaternionf()));
     }
 
+    /**
+     * A stretched item display - a shard scaled into a blade, used for the Avatar's wings.
+     *
+     * <p>Non-uniform scale is the only way to get a long thin shape out of an item, and because the
+     * client interpolates the transformation the wing sweeps smoothly instead of snapping between
+     * poses.</p>
+     */
+    public static ItemDisplay blade(Location location, ItemStack stack, float length, float width) {
+        ItemDisplay display = location.getWorld().spawn(location, ItemDisplay.class, entity -> {
+            entity.setItemStack(stack);
+            entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            entity.setBillboard(Display.Billboard.FIXED);
+            entity.setBrightness(FULLBRIGHT);
+            entity.setViewRange(1.0F);
+            entity.setDisplayWidth(length);
+            entity.setDisplayHeight(length);
+            entity.setShadowRadius(0.0F);
+            entity.setShadowStrength(0.0F);
+            entity.setInterpolationDuration(4);
+            entity.setInterpolationDelay(0);
+            entity.setTeleportDuration(3);
+            entity.setPersistent(false);
+            entity.setInvulnerable(true);
+            entity.setGravity(false);
+            entity.setSilent(true);
+            entity.setTransformation(new Transformation(
+                    new Vector3f(), new Quaternionf(),
+                    new Vector3f(width, length, width), new Quaternionf()));
+        });
+        if (display != null) {
+            display.setRotation(location.getYaw(), location.getPitch());
+        }
+        return display;
+    }
+
     /** Despawns without dropping anything and without firing death events into other plugins. */
     public static void discard(Display display) {
         if (display != null && display.isValid()) {

@@ -47,6 +47,18 @@ permissions:
   reliquary.item.mjolnir:
     description: Use Mjolnir's abilities and lift it when worthy
     default: true
+  reliquary.item.mjolnir.summon:
+    description: Call Mjolnir back to your hand with F while it is not held
+    default: true
+  reliquary.item.mjolnir.ragnarok:
+    description: Use Ragnarok (sprint + F)
+    default: op
+  reliquary.item.mjolnir.avatar:
+    description: Use Thunder Avatar (sneak + sprint + F)
+    default: op
+  reliquary.item.mjolnir.meteor:
+    description: Use Meteor (sprint + Q)
+    default: op
   reliquary.item.mjolnir.stormcall:
     description: Use Mjolnir's Stormcall ability (sneak + right-click)
     default: true

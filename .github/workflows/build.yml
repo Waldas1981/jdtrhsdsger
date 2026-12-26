@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.13\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.14\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -97,8 +97,13 @@ jobs:
           unzip -l "$JAR" | grep -q 'dev/reliquary/item/CustomItemCatalog.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/item/impl/GenericItem.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/GenericAbilities.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/RagnarokTask.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/AvatarTask.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/MeteorTask.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/SummonTask.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/service/Spectacle.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/listener/GenericItemListener.class'
-          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 45
+          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 50
           unzip -l "$JAR" | grep -q 'pack/Reliquary-ResourcePack.zip'
 
           # The bounty board has its own command and its own permission set; a player who cannot
@@ -109,6 +114,11 @@ jobs:
           grep -q '^  reliquary.bounty.admin:' /tmp/packaged-plugin.yml
           grep -q '^  reliquary.bounty.exempt:' /tmp/packaged-plugin.yml
           grep -q '^  reliquary.item.set:' /tmp/packaged-plugin.yml
+          # Each ultimate has its own permission, and a permission that is not declared is a
+          # permission nobody can grant: these four lines are load-bearing.
+          for ult in summon ragnarok avatar meteor; do
+            grep -q "^  reliquary.item.mjolnir.$ult:" /tmp/packaged-plugin.yml
+          done
 
           # ...and the config the plugin ships must actually contain the knobs it reads.
           unzip -p "$JAR" config.yml > /tmp/packaged-config.yml
@@ -120,6 +130,9 @@ jobs:
           grep -q '^  ghost-hammers: true' /tmp/packaged-config.yml
           grep -q '^  damage-numbers: true' /tmp/packaged-config.yml
           grep -q '^  fx-density:' /tmp/packaged-config.yml
+          for ult in summon ragnarok avatar meteor; do
+            grep -q "^    $ult:" /tmp/packaged-config.yml
+          done
           # Delivery: the shipped default must be a URL clients can actually reach. A default that
           # points at the built-in localhost server is what made every item render as a black box.
           grep -q 'releases/download/pack/Reliquary-ResourcePack.zip' /tmp/packaged-config.yml
@@ -269,8 +282,8 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.13.0
-          name: Reliquary v0.13.0 — sixty items, sixty unique shapes
+          tag_name: v0.14.0
+          name: Reliquary v0.14.0 — ultimates: the sky, the meteor, the avatar
           prerelease: true
           fail_on_unmatched_files: true
           files: |
@@ -284,7 +297,7 @@ jobs:
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.13.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            1. Put `Reliquary-0.14.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `config.yml` and `items.yml`.
             3. That is it: the resource pack is inside the jar and `resource-pack.url` points at the rolling
                `pack` release asset, so clients fetch a permanent URL and nobody installs anything by hand.

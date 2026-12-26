@@ -524,11 +524,14 @@ def vivid(rgb, amount: float):
     return (out(r), out(g), out(b))
 
 
+FRAMES = 3  # animated trim: gem/glow tiles pulse, so nothing in the set is a static image
+
+
 def paint_atlas(aspect: str) -> Image.Image:
     """Four 64 px material tiles in a 256 px row, reusing the hammer's painters."""
     cfg = ASPECTS[aspect]
     metal, accent, gem, grip = cfg['rgb']
-    img = Image.new('RGBA', (ATLAS, ATLAS), (0, 0, 0, 0))
+    img = Image.new('RGBA', (ATLAS, ATLAS * FRAMES), (0, 0, 0, 0))
     painters = {
         'metal': lambda base, rng: atlas_lib.paint_metal(base, rng),
         'accent': lambda base, rng: atlas_lib.paint_gold(base, rng),
@@ -536,14 +539,19 @@ def paint_atlas(aspect: str) -> Image.Image:
         'grip': lambda base, rng: atlas_lib.paint_wood(base, rng),
     }
     for index, (name, base) in enumerate(zip(MATERIALS, (metal, accent, gem, grip))):
-        rng = random.Random(f'reliquary:set:{aspect}:{name}')
-        lift = 1.5 if name == 'metal' else atlas_lib.LIFT.get(
-            'gold' if name == 'accent' else name, 1.0)
-        tile = painters[name](vivid(atlas_lib.shade(base, lift), 1.25), rng)
-        # A 4 px bevel is right for the hammer's big faces; on these much thinner parts it turns
-        # every face into a picture frame, so the set uses half of it.
-        atlas_lib.bevel(tile, atlas_lib.shade(base, 1.05), depth=2)
-        img.paste(tile, (index * TILE, 0))
+        for frame in range(FRAMES):
+            rng = random.Random(f'reliquary:set:{aspect}:{name}')
+            lift = 1.5 if name == 'metal' else atlas_lib.LIFT.get(
+                'gold' if name == 'accent' else name, 1.0)
+            # Gems and trim breathe across the frames; metal and wood stay put so the object does
+            # not look like it is boiling. Frame 0 is the flat brightness, 1 brighter, 2 dimmer.
+            if name in ('gem', 'accent'):
+                lift *= (1.0, 1.22, 0.86)[frame]
+            tile = painters[name](vivid(atlas_lib.shade(base, lift), 1.25), rng)
+            # A 4 px bevel is right for the hammer's big faces; on these much thinner parts it turns
+            # every face into a picture frame, so the set uses half of it.
+            atlas_lib.bevel(tile, atlas_lib.shade(base, 1.05), depth=2)
+            img.paste(tile, (index * TILE, frame * ATLAS))
     return img
 
 
@@ -662,6 +670,8 @@ def main() -> int:
     for aspect in ASPECTS:
         atlas = paint_atlas(aspect)
         if not args.check:
+            (TEXTURES / f'{aspect}_atlas.png.mcmeta').write_text(json.dumps(
+                {'animation': {'frametime': 4, 'interpolate': True}}, indent=2) + '\n')
             atlas.save(TEXTURES / f'{aspect}_atlas.png')
         for archetype in ARCHETYPES:
             model_id = f'{archetype}_{aspect}'

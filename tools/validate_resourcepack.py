@@ -151,6 +151,30 @@ def check_items():
         check_model(ref)
 
 
+def _declared_frames(meta_path):
+    """Frame count a .mcmeta animation implies, or None when it says nothing useful."""
+    try:
+        data = json.loads(meta_path.read_text())
+    except (OSError, ValueError):
+        errors.append(f'{meta_path.name}: not valid JSON')
+        return None
+    animation = data.get('animation')
+    if isinstance(animation, dict):
+        height = animation.get('height')
+        if isinstance(height, int) and height > 0:
+            return height
+    return None
+
+
+def _frames(texture):
+    """How many square frames an image holds: height / width, or 0 when it is not a frame strip."""
+    width, height = texture.size
+    if width <= 0 or height % width != 0:
+        return 0
+    frames = height // width
+    return frames if frames > 1 else 0
+
+
 def check_textures():
     tex_dir = PACK / 'assets' / NS / 'textures' / 'item'
     if not tex_dir.exists():
@@ -163,13 +187,26 @@ def check_textures():
         img = Image.open(png)
         if img.mode not in ('RGBA', 'P'):
             warnings.append(f'{png.name}: mode {img.mode} (RGBA expected for items)')
-        if png.name != 'pack.png' and (img.width & (img.width - 1) or img.height & (img.height - 1)):
-            warnings.append(f'{png.name}: {img.width}x{img.height} is not a power of two')
+        # Animated textures stack square frames vertically, so a 256x768 atlas is three 256x256
+        # frames - measuring the whole strip against "power of two" would flag a perfectly legal
+        # sprite sheet. Judge the frame, not the strip.
+        frames = _frames(img)
+        frame_w, frame_h = img.width, (img.width if frames else img.height)
+        meta = png.with_name(png.name + '.mcmeta')
+        if frames and meta.is_file():
+            if img.height % img.width != 0:
+                errors.append(f'{png.name}: animated texture height must be a multiple of width')
+            declared = _declared_frames(meta)
+            if declared is not None and declared != frames:
+                errors.append(f'{png.name}: .mcmeta declares {declared} frames but the image holds '
+                              f'{frames}')
+        elif png.name != 'pack.png' and (frame_w & (frame_w - 1) or frame_h & (frame_h - 1)):
+            warnings.append(f'{png.name}: {frame_w}x{frame_h} is not a power of two')
         # The material atlases are the model's whole surface. Regression guard: at 128 px the hammer
         # was magnified so hard in first person that every bevel smeared, so anything smaller than
         # 256 px is treated as a mistake rather than a style choice.
-        if 'atlas' in png.name and (img.width < 256 or img.height < 256):
-            errors.append(f'{png.name}: {img.width}x{img.height} is below the 256x256 atlas floor '
+        if 'atlas' in png.name and (frame_w < 256 or frame_h < 256):
+            errors.append(f'{png.name}: {frame_w}x{frame_h} is below the 256x256 atlas floor '
                           f'(regenerate with tools/texture_atlas.py)')
 
 

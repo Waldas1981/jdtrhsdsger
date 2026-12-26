@@ -32,7 +32,20 @@ public final class ControlsListener implements Listener {
         this.plugin = plugin;
     }
 
-    /** F = Skyward, sneak + F = Thunder Dash. */
+    /**
+     * F is the storm key. The hammer reads it differently depending on what the player is doing:
+     *
+     * <pre>
+     *   F                    Skyward (flight)
+     *   Sneak + F            Thunder Dash
+     *   Sprint + F           Ragnarok
+     *   Sneak + Sprint + F   Thunder Avatar
+     *   F (no hammer in hand) Summon Mjolnir back to you
+     * </pre>
+     *
+     * Sprint is the modifier that keeps the two ultimates on the same key without ever colliding
+     * with the two utilities, and every one of them is listed in the item's own lore.
+     */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onSwapHands(PlayerSwapHandItemsEvent event) {
         if (!plugin.config().mjolnir.useSwapKey) {
@@ -41,20 +54,32 @@ public final class ControlsListener implements Listener {
         Player player = event.getPlayer();
         ItemStack main = player.getInventory().getItemInMainHand();
         if (!ItemTags.is(main, Mjolnir.ID)) {
+            // No hammer in hand: F becomes the summon. This is the one binding that works while the
+            // item is elsewhere, which is the whole point of it.
+            if (!player.isSneaking() && plugin.items().get(Mjolnir.ID) instanceof Mjolnir idle) {
+                event.setCancelled(true);
+                idle.summon(player);
+            }
             return; // a hammer in the off-hand may still be swapped normally
         }
         if (!(plugin.items().get(Mjolnir.ID) instanceof Mjolnir mjolnir)) {
             return;
         }
         event.setCancelled(true);
-        if (player.isSneaking()) {
+        if (player.isSprinting() && player.isSneaking()) {
+            mjolnir.avatar(player, main);
+        } else if (player.isSprinting()) {
+            mjolnir.ragnarok(player, main);
+        } else if (player.isSneaking()) {
             mjolnir.dash(player, main);
         } else {
             mjolnir.skyward(player, main);
         }
     }
 
-    /** Q = Storm Ward, sneak + Q = Chain Lightning. */
+    /**
+     * Q is the strike key: Q = Storm Ward, sneak + Q = Chain Lightning, sprint + Q = Meteor.
+     */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
         if (!plugin.config().mjolnir.useDropKey) {
@@ -76,6 +101,8 @@ public final class ControlsListener implements Listener {
         }
         if (player.isSneaking()) {
             mjolnir.chainLightning(player, main);
+        } else if (player.isSprinting()) {
+            mjolnir.meteor(player, main);
         } else {
             mjolnir.ward(player, main);
         }

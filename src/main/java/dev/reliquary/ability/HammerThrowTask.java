@@ -171,6 +171,37 @@ public final class HammerThrowTask extends BukkitRunnable {
         dispose();
     }
 
+    /** True when this player has a hammer in the air right now. */
+    public static boolean isFlying(Player player) {
+        for (HammerThrowTask task : ACTIVE) {
+            if (task.thrower.getUniqueId().equals(player.getUniqueId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Calls the hammer home early. Returns true when there was a throw to recall.
+     *
+     * <p>The throw never removed the item from the inventory (it flies as a display and the wielder
+     * is disarmed instead), so recalling is: kill the flight, drop the disarm, and let the storm
+     * sound do the rest.</p>
+     */
+    public static boolean recall(Player player, ReliquaryPlugin plugin) {
+        boolean found = false;
+        for (HammerThrowTask task : Set.copyOf(ACTIVE)) {
+            if (task.thrower.getUniqueId().equals(player.getUniqueId())) {
+                task.forceCleanup();
+                found = true;
+            }
+        }
+        if (found) {
+            plugin.disarm().clear(player.getUniqueId());
+        }
+        return found;
+    }
+
     /** Cancel every in-flight throw. Used from {@code onDisable}. */
     public static void cancelAll() {
         for (HammerThrowTask task : Set.copyOf(ACTIVE)) {

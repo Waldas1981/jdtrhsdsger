@@ -65,6 +65,10 @@ public final class Mjolnir implements ReliquaryItem {
     public static final String ABILITY_SLAM = "slam";
     public static final String ABILITY_LEAP = "leap";
     public static final String ABILITY_DIVE = "dive";
+    public static final String ABILITY_SUMMON = "summon";
+    public static final String ABILITY_RAGNAROK = "ragnarok";
+    public static final String ABILITY_METEOR = "meteor";
+    public static final String ABILITY_AVATAR = "avatar";
 
     private static final Sound THROW_SOUND =
             Sound.sound(Key.key("minecraft:item.trident.throw"), Sound.Source.PLAYER, 1.0f, 0.8f);
@@ -86,6 +90,15 @@ public final class Mjolnir implements ReliquaryItem {
             Sound.sound(Key.key("minecraft:entity.wind_charge.wind_burst"), Sound.Source.PLAYER, 1.0f, 1.1f);
     private static final Sound DIVE_SOUND =
             Sound.sound(Key.key("minecraft:entity.ravager.roar"), Sound.Source.PLAYER, 0.8f, 1.4f);
+
+    private static final Sound SUMMON_SOUND =
+            Sound.sound(Key.key("minecraft:entity.lightning_bolt.thunder"), Sound.Source.PLAYER, 1.2f, 1.0f);
+    private static final Sound RAGNAROK_SOUND =
+            Sound.sound(Key.key("minecraft:entity.warden.sonic_boom"), Sound.Source.PLAYER, 1.0f, 0.8f);
+    private static final Sound METEOR_SOUND =
+            Sound.sound(Key.key("minecraft:entity.ender_dragon.growl"), Sound.Source.PLAYER, 1.0f, 0.6f);
+    private static final Sound AVATAR_SOUND =
+            Sound.sound(Key.key("minecraft:item.trident.thunder"), Sound.Source.PLAYER, 1.2f, 1.1f);
 
     private final ReliquaryPlugin plugin;
 
@@ -452,6 +465,96 @@ public final class Mjolnir implements ReliquaryItem {
      * <p>Being disarmed after a throw blocks <em>every</em> ability, which is what makes the throw's
      * 3 s window real counterplay instead of a cosmetic number.</p>
      */
+    /**
+     * F when Mjolnir is not in hand: call it back.
+     *
+     * <p>The cooldown lives in {@code TimedFlags} rather than on the item, because the whole point is
+     * that the item is somewhere else. A reclaim that is waiting on an item tag could be reset by
+     * dropping the hammer, which is exactly the state this ability exists to get you out of.</p>
+     */
+    public boolean summon(Player player) {
+        ReliquaryConfig.Summon cfg = plugin.config().mjolnir.summon;
+        if (!cfg.enabled) {
+            return false;
+        }
+        if (!player.hasPermission("reliquary.item.mjolnir.summon")) {
+            player.sendActionBar(Component.text("You cannot summon Mjolnir.", NamedTextColor.RED));
+            return false;
+        }
+        if (!plugin.canUseAbilities(player)) {
+            player.sendActionBar(Component.text("Abilities are disabled here.", NamedTextColor.RED));
+            return false;
+        }
+        if (plugin.flags().active(player.getUniqueId(), SUMMON_COOLDOWN)) {
+            player.sendActionBar(Component.text("Mjolnir is still gathering.", NamedTextColor.GRAY));
+            return false;
+        }
+        if (!dev.reliquary.ability.SummonTask.attempt(plugin, player, cfg)) {
+            return false;
+        }
+        plugin.flags().set(player.getUniqueId(), SUMMON_COOLDOWN, cfg.cooldownMs);
+        playSound(player, SUMMON_SOUND);
+        return true;
+    }
+
+    /** Sprint + F: Ragnarok - the sky opens over the caster. */
+    public boolean ragnarok(Player player, ItemStack stack) {
+        ReliquaryConfig.Ragnarok cfg = plugin.config().mjolnir.ragnarok;
+        if (!ready(player, stack, ABILITY_RAGNAROK, cfg.enabled)) {
+            return false;
+        }
+        if (dev.reliquary.ability.RagnarokTask.isActive(player)) {
+            player.sendActionBar(Component.text("The storm is already yours.", NamedTextColor.GRAY));
+            return false;
+        }
+        plugin.cooldowns().start(player, stack, ABILITY_RAGNAROK, cfg.cooldownMs);
+        playSound(player, RAGNAROK_SOUND);
+        dev.reliquary.ability.RagnarokTask.begin(plugin, player, cfg);
+        return true;
+    }
+
+    /** Sprint + Q: Meteor - Mjolnir falls out of the sky onto what you are looking at. */
+    public boolean meteor(Player player, ItemStack stack) {
+        ReliquaryConfig.Meteor cfg = plugin.config().mjolnir.meteor;
+        if (!ready(player, stack, ABILITY_METEOR, cfg.enabled)) {
+            return false;
+        }
+        Location impact = targetLocation(player, cfg.range);
+        plugin.cooldowns().start(player, stack, ABILITY_METEOR, cfg.cooldownMs);
+        playSound(player, METEOR_SOUND);
+        dev.reliquary.ability.MeteorTask.begin(plugin, player, impact, cfg);
+        player.sendActionBar(Component.text("Mjolnir falls.", NamedTextColor.AQUA));
+        return true;
+    }
+
+    /** Sneak + Sprint + F: Avatar - wings, flight and a damage aura for a while. */
+    public boolean avatar(Player player, ItemStack stack) {
+        ReliquaryConfig.Avatar cfg = plugin.config().mjolnir.avatar;
+        if (!ready(player, stack, ABILITY_AVATAR, cfg.enabled)) {
+            return false;
+        }
+        if (dev.reliquary.ability.AvatarTask.isActive(player)) {
+            player.sendActionBar(Component.text("You are already the storm.", NamedTextColor.GRAY));
+            return false;
+        }
+        plugin.cooldowns().start(player, stack, ABILITY_AVATAR, cfg.cooldownMs);
+        playSound(player, AVATAR_SOUND);
+        dev.reliquary.ability.AvatarTask.begin(plugin, player, cfg);
+        return true;
+    }
+
+    /** The block the player is aiming at, or a point along their look vector when they hit nothing. */
+    private Location targetLocation(Player player, double range) {
+        org.bukkit.block.Block block = player.getTargetBlockExact((int) Math.ceil(range));
+        if (block != null) {
+            return block.getLocation().add(0.5D, 1.0D, 0.5D);
+        }
+        return player.getEyeLocation()
+                .add(player.getEyeLocation().getDirection().multiply(Math.min(range, 24.0D)));
+    }
+
+    private static final String SUMMON_COOLDOWN = "mjolnir-summon";
+
     private boolean ready(Player player, ItemStack stack, String ability, boolean enabled) {
         if (!enabled) {
             return false;

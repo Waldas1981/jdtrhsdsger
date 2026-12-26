@@ -123,6 +123,13 @@ public final class ReliquaryPlugin extends JavaPlugin {
             floatingText.clearAll();
         }
         GenericAbilities.cancelAll(); // lingering zone fields
+        // Ultimates: displays must never outlive the plugin, and a player must never be left in a
+        // storm-darkened sky by a reload.
+        dev.reliquary.ability.RagnarokTask.cancelAll();
+        dev.reliquary.ability.AvatarTask.cancelAll();
+        dev.reliquary.ability.MeteorTask.cancelAll();
+        dev.reliquary.ability.SummonTask.cancelAll();
+        dev.reliquary.service.Spectacle.restoreAll(getServer());
     }
 
     private void registerListeners() {
