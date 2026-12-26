@@ -54,11 +54,13 @@ public final class ControlsListener implements Listener {
         Player player = event.getPlayer();
         ItemStack main = player.getInventory().getItemInMainHand();
         if (!ItemTags.is(main, Mjolnir.ID)) {
-            // No hammer in hand: F becomes the summon. This is the one binding that works while the
-            // item is elsewhere, which is the whole point of it.
+            // No hammer in hand: F can become the summon. Only swallow the keypress if the summon
+            // actually fired - cancelling F for every player who is not holding Mjolnir would break
+            // ordinary off-hand swapping for the whole server.
             if (!player.isSneaking() && plugin.items().get(Mjolnir.ID) instanceof Mjolnir idle) {
-                event.setCancelled(true);
-                idle.summon(player);
+                if (idle.summon(player)) {
+                    event.setCancelled(true);
+                }
             }
             return; // a hammer in the off-hand may still be swapped normally
         }
