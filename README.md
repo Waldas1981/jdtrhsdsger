@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.11.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.11.0)**
+**[Reliquary v0.12.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.12.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.11.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.12.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.11 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.12 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## Item is black / missing model? Run `/reliquary doctor`
@@ -51,7 +51,7 @@ Clear `resource-pack.url` and set `resource-pack.embedded.enabled: true`.
 
 | Path | What it is |
 |---|---|
-| `src/main/java/dev/reliquary/` | **The plugin** (26 classes): Mjölnir item, ability engine, cooldowns, worthy-pickup, built-in pack server, commands |
+| `src/main/java/dev/reliquary/` | **The plugin** (45 classes): Mjölnir item, ability engine, cooldowns, worthy-pickup, built-in pack server, commands |
 | `src/main/resources/plugin.yml`, `config.yml` | Command/permission declarations and every balance value |
 | `build.gradle`, `gradlew` | Gradle 9.9.3 wrapper, Java 25 toolchain, `paper-api:26.3.build.278-stable` |
 | `TESTING.md` | Step-by-step test matrix, including the exploit checks |
@@ -66,6 +66,7 @@ Clear `resource-pack.url` and set `resource-pack.embedded.enabled: true`.
 | `tools/validate_plugin.py` | Static checks: permissions declared, config paths real, imports clean, no `System.out`, package layout |
 | `tools/build_resourcepack.py` | Zips `resourcepack/` with `pack.mcmeta` at the archive root (the Gradle `packZip` task does the same thing for the jar) |
 | `tools/texture_atlas.py` | Re-textures the 3D model: classifies every face colour into a material, paints a 64×64 pixel-art tile per material (brushed streaks, 2 px bevels, rim light, glowing gem) and remaps each face's UV onto it. Reads its colours from `tools/baseline/`, never from its own output, so running it twice changes nothing |
+| `tools/build_item_models.py` | Generates the **60-item set**: ten archetype shapes × six aspect palettes → 60 models, 6 atlases, 60 item definitions and `items.yml`. Re-run after editing a shape or a colour |
 | `tools/build_sprites.py` | Draws the flat `mjolnir` (16 px) and `mjolnir_hd` (32 px) sprites as pixel art - shapes, then an outline pass, then a clean 2× projection |
 | `tools/preview_item_model.py --detail N` | Renders a model with per-texel subdivision, so texture detail is visible without launching the game |
 | `minecraft-hammer.glb` | The source 3D model for Mjölnir |
@@ -111,6 +112,61 @@ path parsing, no directory listing, `GET` only.
 # drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```
+
+## The sixty items
+
+Mjolnir is item #1 and the only bespoke one. Beside it: **ten archetypes × six aspects = 60 items**,
+each with its own 3D model, atlas palette, name and numbers.
+
+| | storm | ember | void | verdant | frost | gilded |
+|---|---|---|---|---|---|---|
+| sword · greatsword · dagger · greataxe · spear · staff · scythe · bow · shield · orb | 10 | 10 | 10 | 10 | 10 | 10 |
+
+![sixty items](docs/images/item_set_contact_sheet.png)
+
+*Every one of the sixty, rendered from its actual model file by `tools/preview_item_model.py`.*
+
+Six aspects are six **materials**, not six tints: electric steel with cyan trim, molten orange,
+violet with pale highlights, living green, pale ice with white trim, and gold. Trim takes the
+aspect's own element colour, so nothing here reads as one sword recoloured six times.
+
+| Behaviour | What it does |
+|---|---|
+| `bolt` | aimed strike at what you are looking at, chains up to 3 targets (60% per hop) |
+| `burst` | self-centred nova over the item's radius |
+| `rush` | charged dash that damages while it passes |
+| `leech` | strike the nearest target and heal for 40% of the damage |
+| `zone` | lingering field: three pulses over 1.5 s |
+
+Bindings are one line: **right-click casts**, and the melee bonus applies while it is held. Nothing
+to memorise, nothing hidden — the item's own lore prints its damage, radius and cooldown.
+
+**Everything is data.** `plugins/Reliquary/items.yml` is written on first start and read on reload:
+
+```yaml
+items:
+  sword_storm:
+    material: IRON_SWORD
+    name: "&bStorm Sabre"
+    lore: ["&8Storm Sword &7- lightning", "&7Right-click: &fBolt &7(6.0 damage, 6 blocks)"]
+    model: "reliquary:sword_storm"
+    rarity: RARE
+    ability: bolt
+    damage: 6.0
+    radius: 6
+    cooldown-ms: 4000
+    damage-bonus: 1
+```
+
+| Command | Effect |
+|---|---|
+| `/reliquary give <player> <id>` | hand out any of the sixty (ids: `sword_storm` … `orb_gilded`) |
+| `/reliquary info` | item count and every id |
+| `/reliquary reload` | re-read `config.yml` **and** `items.yml` |
+
+Permissions: each item is gated by `reliquary.item.<id>`, or grant `reliquary.item.set` for the whole
+set. Everything the set does runs through the same `StormDamage` path as the hammer, so Storm Marks,
+damage numbers and the discharge behave the same whatever you are holding.
 
 ## The ten abilities
 

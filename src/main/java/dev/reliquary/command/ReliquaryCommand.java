@@ -102,7 +102,8 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         List<String> ids = plugin.items().ids();
         sender.sendMessage(Component.text("Reliquary " + plugin.getPluginMeta().getVersion(),
                 NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("Items: " + String.join(", ", ids), NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Items (" + ids.size() + "): " + String.join(", ", ids),
+                NamedTextColor.GRAY));
         sender.sendMessage(Component.text("Bounties: " + (plugin.config().bounties.enabled ? "on" : "off")
                 + " | open contracts: " + plugin.bounties().open().size(), NamedTextColor.GRAY));
         sender.sendMessage(Component.text("Disabled worlds: "

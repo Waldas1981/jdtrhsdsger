@@ -184,6 +184,32 @@ player state, so test them on a throwaway account first.
 | Self-hosted box: clear `url`, `embedded.enabled: true`, set `public-host` | doctor reports **built-in server** with the right url and sha1 |
 | `/reliquary doctor` with 3 players online | one status line per player, no blocking (the probe is async and the server keeps ticking) |
 
+## 2j. The sixty-item set (0.12.0)
+
+| Test | Expected |
+|---|---|
+| Start with the shipped jar | console logs `Custom item set: 60 item(s) loaded from items.yml`, and `plugins/Reliquary/items.yml` exists |
+| `/reliquary info` | `Items (61): mjolnir, sword_storm, sword_ember, ...` - the hammer plus sixty |
+| `/reliquary give <you> sword_storm` | a sabre in hand with the **storm** palette: blue-grey blade, cyan trim, cyan gem, dark navy grip |
+| Same for `sword_frost` / `greataxe_ember` / `orb_gilded` | visibly different **materials**, not one blade in four tints: ice-blue with white trim, molten orange, gold |
+| Every one of the sixty in hand, one after another | 60 distinct 3D silhouettes/palettes, none rendering as a missing model or a flat vanilla item |
+| Right-click with each of the five behaviours (`bolt`, `burst`, `rush`, `leech`, `zone`) | bolt hits/chains what you look at; burst novas around you; rush launches you and damages on the way; leech hits and heals you; zone leaves a field that pulses three times |
+| Cast, then check the action bar | `Bolt in 3.9s` counting down; casting again before it ends does nothing |
+| Relog mid-cooldown | cooldown is still there (it is stored on the item stack, not in memory) |
+| Hit a mob with a set item | melee damage includes the item's `damage-bonus`, and Storm Marks accrue exactly as with the hammer |
+| Hit a mob with a set item's ability | floating damage number appears (same `StormDamage` path as the hammer) |
+| Give a player **no** `reliquary.item.*` | right-click does nothing and the action bar names the missing permission |
+| Grant `reliquary.item.set` only | every set item casts, the hammer still needs `reliquary.item.mjolnir` |
+| Disable the world in `disabled-worlds`, right-click | "Abilities are disabled in this world", no damage |
+| Cast in a `disabled-worlds` world, then walk out mid-zone | the lingering field stops pulsing in the disabled world |
+| Edit `damage: 6.0` to `3.0` for `sword_storm`, `/reliquary reload`, cast | 3.0 damage; no restart needed |
+| Break a row in `items.yml` (unknown material, bad ability name) and reload | a warning naming the item id, the other rows still load, nothing crashes |
+| Cast an ability, then `/reload` (server) or disable the plugin | no `Task ... generated an exception` in console; zone tasks are cancelled |
+| Spam right-click with a `zone` item for a minute | no runaway tasks; at most one field per player at a time |
+| Drop a set item and pick it up | still works (identity is the `reliquary:id` PDC tag, not the display name) |
+| Rename a set item in an anvil, then cast | still casts - the tag survives renaming |
+| Forge the tag onto a random diamond sword (`/data` or NBT editor) | it casts only if the id exists in `items.yml`; no crash, no free ability |
+
 ## 2h. Display-entity effects (ghost hammers, damage numbers, VFX)
 
 | Test | Expected |

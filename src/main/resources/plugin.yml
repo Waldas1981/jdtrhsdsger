@@ -41,6 +41,9 @@ permissions:
   reliquary.command.pack:
     description: Inspect the built-in resource pack server and re-send the pack
     default: op
+  reliquary.item.set:
+    description: Use any item from the 60-item set (each item is also gated by reliquary.item.<id>)
+    default: op
   reliquary.item.mjolnir:
     description: Use Mjolnir's abilities and lift it when worthy
     default: true

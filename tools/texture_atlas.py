@@ -51,12 +51,14 @@ VARIANTS = {
         'texture': TEXTURES / 'mjolnir_atlas.png',
         'baseline': ROOT / 'tools' / 'baseline' / 'mjolnir_atlas.png',
         'baseline_model': ROOT / 'tools' / 'baseline' / 'mjolnir_3d.json',
+        'flip_y': True,
     },
     'mjolnir_3d_steel': {
         'model': MODELS / 'mjolnir_3d_steel.json',
         'texture': TEXTURES / 'mjolnir_atlas_steel.png',
         'baseline': ROOT / 'tools' / 'baseline' / 'mjolnir_atlas_steel.png',
         'baseline_model': ROOT / 'tools' / 'baseline' / 'mjolnir_3d_steel.json',
+        'flip_y': True,
     },
 }
 
@@ -188,7 +190,7 @@ def paint_accent(base, rng: random.Random):
     return img
 
 
-def bevel(img: Image.Image, base):
+def bevel(img: Image.Image, base, depth: int | None = None):
     """A bevel plus a rim light: what makes a cuboid read as a forged object rather than a slab.
 
     The bevel depth scales with the tile (16th of it), so the same code produces a 2 px bevel at
@@ -196,7 +198,8 @@ def bevel(img: Image.Image, base):
     hammer would look flatter the higher the resolution went - the opposite of the point.
     """
     px = img.load()
-    depth = max(2, TILE // 16)
+    if depth is None:
+        depth = max(2, TILE // 16)
     edge_light = shade(base, 1.30) + (255,)
     inner_light = shade(base, 1.10) + (255,)
     inner_dark = shade(base, 0.86) + (255,)
@@ -278,11 +281,37 @@ def build(variant: str, check_only: bool) -> dict:
 
     # The live model must still be the same geometry, otherwise this tool would quietly throw away
     # somebody's shape edit. Fail loudly instead.
+    if cfg['flip_y']:
+        # The supplied GLB is authored head-down (head at low Y, haft climbing). Minecraft's
+        # item/handheld rotates +Y toward the tool tip, so shipping it as-is puts the hammer in hand
+        # upside down. Mirroring in Y here fixes the art once, in the pipeline, instead of shipping
+        # a model that is quietly wrong.
+        for element in model['elements']:
+            low, high = element['from'], element['to']
+            element['from'] = [low[0], 16 - high[1], low[2]]
+            element['to'] = [high[0], 16 - low[1], high[2]]
+
     if cfg['model'].is_file():
         live = json.loads(cfg['model'].read_text())
         live_geo = [(e['from'], e['to']) for e in live.get('elements', [])]
-        base_geo = [(e['from'], e['to']) for e in model['elements']]
-        if live_geo != base_geo:
+        # Accept both the raw baseline geometry and its Y-mirror: flipping the model is this tool's
+        # own job, so a live file that matches either form is ours, and anything else is somebody
+        # else's edit that must not be silently overwritten.
+        def flatten(elements):
+            # compare on a grid finer than any real edit but coarse enough to survive float noise
+            # from the 16 - y mirror arithmetic
+            return tuple((tuple(round(float(v), 2) for v in e['from']),
+                          tuple(round(float(v), 2) for v in e['to']))
+                         for e in elements)
+
+        accepted = {flatten(model['elements'])}
+        if cfg.get('flip_y'):
+            accepted.add(flatten([{'from': [e['from'][0], 16 - e['to'][1], e['from'][2]],
+                                   'to': [e['to'][0], 16 - e['from'][1], e['to'][2]]}
+                                  for e in model['elements']]))
+        live_shape = tuple((tuple(round(float(v), 2) for v in a), tuple(round(float(v), 2) for v in b))
+                           for a, b in live_geo)
+        if live_shape not in accepted:
             raise SystemExit(f"{cfg['model'].name} geometry differs from the baseline - update "
                              f"tools/baseline/{cfg['baseline_model'].name} deliberately first")
 

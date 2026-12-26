@@ -123,9 +123,11 @@ def main(argv=None) -> int:
         r, u = right * math.cos(roll) + up * math.sin(roll), -right * math.sin(roll) + up * math.cos(roll)
         right, up = r, u
 
-    # model space: y is down; convert to y-up, origin at model centre
+    # Model space is Y-UP, the same as block models: item/handheld rotates +Y toward the tip of the
+    # tool, so a sword's blade lives at high Y. This used to negate Y ("y is down"), which mirrored
+    # every preview vertically - the reason an upside-down hammer looked right in the docs for weeks.
     def to_world(p):
-        return np.array([p[0] - 8.0, -p[1] + 8.0, p[2] - 8.0])
+        return np.array([p[0] - 8.0, p[1] - 8.0, p[2] - 8.0])
 
     polys = []
     for el in model['elements']:

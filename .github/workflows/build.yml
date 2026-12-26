@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.11\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.12\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -93,7 +93,12 @@ jobs:
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/GhostHammerTask.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/ParticleFX.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/command/DoctorCommand.class'
-          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 34
+          unzip -l "$JAR" | grep -q 'dev/reliquary/item/CustomItemSpec.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/item/CustomItemCatalog.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/item/impl/GenericItem.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/GenericAbilities.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/listener/GenericItemListener.class'
+          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 45
           unzip -l "$JAR" | grep -q 'pack/Reliquary-ResourcePack.zip'
 
           # The bounty board has its own command and its own permission set; a player who cannot
@@ -103,6 +108,7 @@ jobs:
           grep -q '^  reliquary.bounty.place:' /tmp/packaged-plugin.yml
           grep -q '^  reliquary.bounty.admin:' /tmp/packaged-plugin.yml
           grep -q '^  reliquary.bounty.exempt:' /tmp/packaged-plugin.yml
+          grep -q '^  reliquary.item.set:' /tmp/packaged-plugin.yml
 
           # ...and the config the plugin ships must actually contain the knobs it reads.
           unzip -p "$JAR" config.yml > /tmp/packaged-config.yml
@@ -118,6 +124,33 @@ jobs:
           # points at the built-in localhost server is what made every item render as a black box.
           grep -q 'releases/download/pack/Reliquary-ResourcePack.zip' /tmp/packaged-config.yml
           grep -q '^    enabled: false' /tmp/packaged-config.yml
+          # The item set is data, so "sixty items" is checked against the file the plugin reads and
+          # the pack files each row points at. A row whose model does not exist would be an item
+          # that renders as a missing texture, which is exactly the failure this project exists to
+          # stop shipping.
+          unzip -p "$JAR" items.yml > /tmp/packaged-items.yml
+          python3 - <<'EOF'
+          import pathlib, yaml
+
+          items = yaml.safe_load(pathlib.Path('/tmp/packaged-items.yml').read_text())['items']
+          assert len(items) >= 60, f'only {len(items)} items in items.yml'
+          models = pathlib.Path('resourcepack/assets/reliquary/models/item')
+          defs = pathlib.Path('resourcepack/assets/reliquary/items')
+          missing = []
+          for item_id, row in items.items():
+              model = row.get('model', '')
+              assert model.startswith('reliquary:'), f'{item_id} has no pack model'
+              name = model.split(':', 1)[1]
+              if not (models / f'{name}.json').is_file() or not (defs / f'{name}.json').is_file():
+                  missing.append(name)
+              assert row.get('ability') in {'bolt', 'burst', 'rush', 'leech', 'zone'}, \
+                  f'{item_id} has an unknown ability {row.get("ability")!r}'
+              assert 0 < row.get('cooldown-ms', 0) <= 300000, f'{item_id} has a bad cooldown'
+          assert not missing, f'items point at models that do not exist: {sorted(set(missing))}'
+          names = [row['name'] for row in items.values()]
+          assert len(set(names)) == len(names), 'two items share a display name'
+          print(f'item set verified: {len(items)} items, {len(set(names))} unique names')
+          EOF
           echo "jar contents verified"
 
           # The pack is inside the jar now, so "built in" is a fact CI checks, not a claim: the
@@ -217,18 +250,66 @@ jobs:
           fail_on_unmatched_files: true
           files: dist/Reliquary-ResourcePack.zip
           body: |
-            Always-current resource pack for Reliquary.
+            **Reliquary v0.12.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
-            `https://github.com/Waldas1981/jdtrhsdsger/releases/download/pack/Reliquary-ResourcePack.zip`
+            Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real compilation
+            against `io.papermc.paper:paper-api:26.3.build.278-stable` on Temurin JDK 25.
+            It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
-            This asset is overwritten on every release, so the URL never changes and
-            `resource-pack.url` can point at it permanently.
+            ## Install
+            1. Put `Reliquary-0.12.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            2. Start the server once to generate `plugins/Reliquary/config.yml` and `plugins/Reliquary/items.yml`.
+            3. That is it. The resource pack lives **inside the jar** and `resource-pack.url` already points at
+               the rolling `pack` release asset, so clients fetch a URL that never goes stale and no player
+               installs anything by hand.
 
+            ## New in 0.12.0 — sixty items
+
+            Mjolnir is still item #1 and still the only bespoke one. Beside it there is now a **60-item set**,
+            generated as a matrix rather than hand-modelled one by one:
+
+            | | storm | ember | void | verdant | frost | gilded |
+            |---|---|---|---|---|---|---|
+            | sword, greatsword, dagger, greataxe, spear, staff, scythe, bow, shield, orb | 10 items | 10 | 10 | 10 | 10 | 10 |
+
+            Every item has its own 3D model, its own atlas palette, its own name and its own numbers. Six
+            aspects are six materials — electric steel and cyan trim for storm, molten orange for ember, violet
+            for void, living green for verdant, pale ice for frost, gold for gilded — so the set does not read
+            as one sword recoloured six times.
+
+            - **Five ability behaviours**, parameters per item: `bolt` (aimed strike with chain hops), `burst`
+              (self-centred nova), `rush` (charged dash), `leech` (strike and heal), `zone` (lingering field).
+            - **Everything is data**: `items.yml` (written to the plugin folder on first start) carries material,
+              name, lore, model, rarity, ability, damage, radius, cooldown and melee bonus. Rebalance the set
+              without a recompile, then `/reliquary reload`.
+            - **`/reliquary give <player> <id>`** hands out any of them; `/reliquary info` lists every id.
+            - All set damage goes through the same `StormDamage` path as the hammer, so Storm Marks, floating
+              damage numbers and the discharge behave identically whatever you are holding.
+            - Permissions per item: `reliquary.item.<id>`. Cooldowns are stored on the stack and survive relog.
+
+            ## The hammer (0.5.0 → 0.11.0)
+            - **Ten abilities, ten bindings** — LMB Stormcharge, RMB Throw, Sneak+RMB Stormcall, Sprint+RMB
+              Leap, Sneak+LMB Slam, F Skyward, Sneak+F Dash, Q Ward, Sneak+Q Chain, Sneak-in-air Dive. Each has
+              its own permission, cooldown and config block.
+            - **256x256 material atlas (64 px per material)** with a bevel depth that scales with the tile, and
+              brightness lifted per material so the navy plate is legible in a cave.
+            - **The pack is built in** — embedded in the jar, referenced by permanent URL, offered on join, and
+              `/reliquary doctor` proves from inside the server what each client did with it.
+
+            ## 0.11.0 — the fix that mattered
+            The model was shipped **upside down** for three releases: the supplied GLB is authored head-down and
+            the preview tool had its Y axis inverted, so the docs agreed with the bug. Item model space is Y-up
+            (`item/handheld` rotates +Y toward the tool tip); the pipeline now mirrors the hammer, the previewer
+            renders the axis the game uses, and every item in the set is built Y-up from the start.
+
+            `api-version: '26.3'` is a minimum, so this jar also loads on 26.4 / 26.4.1 servers.
+            Resource pack format 97.1 (Minecraft 26.3), declared up to 104 so 26.4 clients accept it too.
+            The jar has still not been started on a real server — `TESTING.md` lists exactly what to check first.
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.11.0
-          name: Reliquary v0.11.0 — 64 px textures that actually reach the client
+          tag_name: v0.12.0
+          name: Reliquary v0.12.0 — sixty items, six aspects, one matrix
           prerelease: true
           fail_on_unmatched_files: true
           files: |
