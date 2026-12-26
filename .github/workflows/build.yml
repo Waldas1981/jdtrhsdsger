@@ -54,11 +54,24 @@ jobs:
           echo "--- compiler warnings ---"
           grep -E "warning:" build.log || echo "none"
 
-      - name: Show jar contents
+      - name: Verify packaged jar (written to the job summary)
         run: |
           JAR=$(ls build/libs/*.jar | head -n1)
           echo "jar: $JAR"
           unzip -l "$JAR"
+          {
+            echo "## Packaged jar"
+            echo ""
+            echo "\`$(basename "$JAR")\` — $(stat -c%s "$JAR") bytes, $(unzip -l "$JAR" | grep -c '\.class$') class files"
+            echo ""
+            echo "\`\`\`yaml"
+            unzip -p "$JAR" plugin.yml
+            echo "\`\`\`"
+            echo ""
+            echo "\`\`\`"
+            unzip -l "$JAR" | grep -vE '\.class$' | head -20
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package resource pack
         run: python3 tools/build_resourcepack.py
