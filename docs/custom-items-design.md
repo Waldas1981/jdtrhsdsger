@@ -120,6 +120,26 @@ Thunderclap Maul (shockwave/knock-up hammer — Mjölnir now owns the hammer slo
 
 ## 5. Bounty system (the frame the items hang on)
 
+> **Shipped in v0.7.0 (narrower than the design above, on purpose).** The core loop is live:
+> `/bounty place|info|mine|cancel`, persistence to `bounties.yml`, expiry, per-poster cap, cooldown,
+> an exemption permission, and payouts on a PvP kill, with a cosmetic storm claim when the killer
+> holds Mjölnir.
+>
+> Deliberate deviations, and why:
+> - **Experience levels, not money.** There is no economy plugin on the server, and inventing a
+>   currency would mean inventing a shop. Levels leave the poster when the bounty is placed, so the
+>   board is closed (no currency is created) with no economy dependency at all.
+> - **No fee burn.** A fee on top of the reward would make the smallest bounty cost more than it
+>   says; the sink is the expiry instead (`refund-on-expiry: false`).
+> - **YAML, not SQLite/MySQL.** One file, one row per *open* bounty, written atomically. A survival
+>   server with tens of contracts does not need a database, and a database the host does not back up
+>   is worse than a file it does.
+>
+> Still designed, not built: the board GUI, escalation (+10% per kill), Warrant Marks, Infamy, the
+> Hunters opt-in, and the anti-farm rules that need data we do not have yet (IP sharing, combat-log
+> detection, damage attribution). Those matter before bounties carry *money*; with levels capped at
+> 30 per contract the exposure is small, which is why the core could ship first.
+
 - `/bounty place <player> <amount>` — 5% fee burned (money sink), min 100, one active bounty per target, self-bounty allowed only via the Coin.
 - **Escalation:** +10% per PvP kill while the bounty is live, capped at ×3. Broadcast at thresholds.
 - **Claim:** killer gets 90% of the pool, 10% burned; claim requires a *live* bounty and a valid PvP kill.
@@ -152,7 +172,7 @@ Thunderclap Maul (shockwave/knock-up hammer — Mjölnir now owns the hammer slo
 
 1. **v0.1 — Item engine:** identity + component rendering + 3 items (Shiv, Emberbrand, Field Kit) + config + `/reliquary give|reload|debug`. No abilities yet.
 2. **v0.2 — Ability engine:** triggers, cooldowns, Focus HUD, rate limits, world/region guards; Bulwark Aegis + Grappleline.
-3. **v0.3 — Bounty core:** storage (SQLite/MySQL), `/bounty`, board GUI, escalation, claims, anti-farm, Compass hooks.
+3. **Bounty core — shipped in v0.7.0 as a levels-based board** (storage: `bounties.yml`, `/bounty place|info|mine|cancel`, claims, expiry, caps). Board GUI, escalation, anti-farm data and Compass hooks remain.
 4. **v0.4 — Progression & bosses:** Attunement, T2 items, Frostmaw mini-boss in Ice Caves (buff-equipped Frostbite with scripted phases; drops Ice Balls + Rimecleaver fragment).
 5. **v0.5 — Identity:** resource pack (format 104) with 16×16 sprites + `ITEM_MODEL` models, served by the plugin, versioned and bypassable. **Mjölnir art is already done (§10).**
 6. **v1.0 — Hardening:** full exploit test matrix, performance profiling (tick timings), docs (install, permissions, config, troubleshooting), security report.
