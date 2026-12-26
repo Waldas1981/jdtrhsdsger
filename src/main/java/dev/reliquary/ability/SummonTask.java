@@ -117,7 +117,11 @@ public final class SummonTask extends BukkitRunnable {
         ticks++;
         double progress = Math.min(1.0D, ticks / (double) flightTicks);
         Location target = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(0.6D));
-        Location at = from.clone().lerp(target, progress);
+        // Bukkit's Location has no lerp(), so interpolate the three axes by hand.
+        Location at = from.clone();
+        at.setX(from.getX() + (target.getX() - from.getX()) * progress);
+        at.setY(from.getY() + (target.getY() - from.getY()) * progress);
+        at.setZ(from.getZ() + (target.getZ() - from.getZ()) * progress);
         // arc: a real thrown hammer comes in high, not in a straight line
         at.add(0.0D, Math.sin(progress * Math.PI) * 2.2D, 0.0D);
 
