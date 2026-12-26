@@ -1,4 +1,4 @@
-# Reliquary 0.4.0 - Mjolnir
+# Reliquary 0.5.0 - Mjolnir, ten abilities
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
@@ -65,10 +65,22 @@ items:
     model: 'reliquary:mjolnir_3d'
 
     name: '&3Mjölnir'
+    # The tooltip is the manual: every ability, its button and one line on what it does.
     lore:
       - '&7Forged for the one who would hold the sky.'
-      - '&8Right-click: Hammer Throw'
-      - '&8Sneak + right-click: Stormcall'
+      - ''
+      - '&bLeft-click &8- &7Stormcharge: 3 hits, then lightning'
+      - '&bRight-click &8- &7Hammer Throw: flies 20 blocks and returns'
+      - '&bSneak + right-click &8- &7Stormcall: telegraphed strike'
+      - '&bSprint + right-click &8- &7Ride the Storm: long leap'
+      - '&bSneak + left-click &8- &7Ground Slam: shockwave'
+      - '&bF &8- &7Skyward: 6s of real flight'
+      - '&bSneak + F &8- &7Thunder Dash: blink forward'
+      - '&bQ &8- &7Storm Ward: -65% incoming damage'
+      - '&bSneak + Q &8- &7Chain Lightning: up to 3 targets'
+      - '&bSneak in mid-air &8- &7Storm Dive: meteor slam'
+      - ''
+      - '&8/reliquary abilities for cooldowns and details'
 
     # Extra melee damage on top of the mace's own attack damage.
     damage-bonus: 1.0
@@ -101,3 +113,64 @@ items:
       require-open-sky: true
       # Never true by default: lightning that starts fires is a griefing vector.
       ignite: false
+
+    # Extra key bindings. F and Q are cancelled before vanilla sees them, which is what makes them
+    # usable as ability buttons - it also means Q no longer drops the hammer while enabled. Drag it
+    # out of the inventory to hand it over, or set these to false.
+    controls:
+      use-swap-key: true     # F      = Skyward, sneak + F = Thunder Dash
+      use-drop-key: true     # Q      = Storm Ward, sneak + Q = Chain Lightning
+
+    # F: temporary flight. Real flight (steerable), always taken back on expiry/quit/death.
+    skyward:
+      enabled: true
+      cooldown-ms: 45000
+      duration-ms: 6000
+
+    # Sneak + F: short blink forward with a moment of invulnerability.
+    dash:
+      enabled: true
+      cooldown-ms: 8000
+      speed: 1.6
+      invulnerable-ms: 400
+
+    # Q: damage reduction window. A multiplier on the damage event, not a potion effect.
+    ward:
+      enabled: true
+      cooldown-ms: 25000
+      duration-ms: 5000
+      damage-multiplier: 0.35    # 0.35 = 65% of incoming damage removed
+
+    # Sneak + Q: lightning that hops between enemies, weakening with each hop.
+    chain:
+      enabled: true
+      cooldown-ms: 12000
+      radius: 8.0
+      max-targets: 3
+      damage: 4.0
+      falloff: 0.6               # each further hop deals 60% of the previous one
+
+    # Sneak + left-click: shockwave around the victim you hit.
+    slam:
+      enabled: true
+      cooldown-ms: 9000
+      radius: 4.0
+      damage: 5.0
+      knockback: 0.8
+
+    # Sprint + right-click: long jump that cannot kill you on landing.
+    leap:
+      enabled: true
+      cooldown-ms: 7000
+      forward: 1.2
+      upward: 1.0
+      no-fall-ms: 4000
+
+    # Sneak while falling: dive and explode on impact.
+    dive:
+      enabled: true
+      cooldown-ms: 10000
+      speed: 1.4
+      radius: 4.0
+      damage: 7.0
+      knockback: 0.9

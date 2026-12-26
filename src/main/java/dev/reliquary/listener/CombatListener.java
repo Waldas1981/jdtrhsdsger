@@ -48,6 +48,13 @@ public final class CombatListener implements Listener {
             event.setDamage(event.getDamage() + bonus);
         }
 
+        if (attacker.isSneaking()) {
+            // sneak-attack is Ground Slam, not a charge: two different intents, two different buttons
+            mjolnir.slam(attacker, stack, victim);
+            attacker.getInventory().setItemInMainHand(stack);
+            return;
+        }
+
         mjolnir.addCharge(attacker, stack, victim);
         // addCharge mutates the stack's data; write it back so the client sees the new charges
         attacker.getInventory().setItemInMainHand(stack);

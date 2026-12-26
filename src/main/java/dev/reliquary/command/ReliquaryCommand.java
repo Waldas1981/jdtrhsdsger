@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** {@code /reliquary give|info|reload|debug|pack|controls}. */
+/** {@code /reliquary give|info|reload|debug|pack|controls|abilities}. */
 public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
 
     private final ReliquaryPlugin plugin;
@@ -42,6 +42,7 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
             case "debug" -> debug(sender);
             case "pack" -> pack(sender, args);
             case "controls" -> controls(sender);
+            case "abilities" -> abilities(sender);
             default -> help(sender, label);
         }
         return true;
@@ -91,8 +92,8 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
                 NamedTextColor.GREEN));
         target.sendMessage(Component.text("You received " + item.id() + ".", NamedTextColor.AQUA));
         if (Mjolnir.ID.equals(item.id())) {
-            target.sendMessage(Component.text("Right-click: throw | Sneak + right-click: stormcall | "
-                    + "hit things to charge", NamedTextColor.GRAY));
+            target.sendMessage(Component.text("10 abilities on this hammer - run /reliquary controls",
+                    NamedTextColor.GRAY));
         }
     }
 
@@ -168,10 +169,82 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
     /** The exact inputs, because "how do I use it" is the single most asked question in game. */
     private void controls(CommandSender sender) {
         sender.sendMessage(Component.text("Mjölnir controls", NamedTextColor.AQUA));
-        sender.sendMessage(Component.text("Left-click a mob = Stormcharge (passive, stacks to 3)",
+        sender.sendMessage(Component.text("Left-click  Stormcharge (passive)", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Right-click  Hammer Throw", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Sneak + right-click  Stormcall", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Sprint + right-click  Ride the Storm (leap)",
                 NamedTextColor.GRAY));
-        sender.sendMessage(Component.text("Right-click (air or block) = Hammer Throw", NamedTextColor.WHITE));
-        sender.sendMessage(Component.text("Sneak + right-click = Stormcall", NamedTextColor.WHITE));
+        sender.sendMessage(Component.text("Sneak + left-click  Ground Slam", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("F  Skyward (flight)   |   Sneak + F  Thunder Dash",
+                NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Q  Storm Ward         |   Sneak + Q  Chain Lightning",
+                NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Sneak in mid-air  Storm Dive", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("/reliquary abilities for cooldowns and numbers",
+                NamedTextColor.DARK_GRAY));
+    }
+
+    /** All ten abilities with what they do and what they currently cost in cooldown. */
+    private void abilities(CommandSender sender) {
+        var m = plugin.config().mjolnir;
+        sender.sendMessage(Component.text("Mjölnir - 10 abilities", NamedTextColor.AQUA));
+
+        sender.sendMessage(line("Left-click", "Stormcharge",
+                "every hit stacks a charge; at " + m.stormcharge.hitsRequired
+                        + " the next strike calls lightning and " + trim(m.stormcharge.bonusDamage)
+                        + " AoE damage", 0L));
+        sender.sendMessage(line("Right-click", "Hammer Throw",
+                "flies up to " + trim(m.throwSettings.range) + " blocks, " + trim(m.throwSettings.damage)
+                        + " damage, knocks back, returns; disarms you for "
+                        + seconds(m.throwSettings.disarmedMs) + "s (no abilities)",
+                m.throwSettings.cooldownMs));
+        sender.sendMessage(line("Sneak+RMB", "Stormcall",
+                "marks a point under open sky for a " + (m.stormcall.telegraphTicks / 20.0)
+                        + "s telegraph, then lightning: " + trim(m.stormcall.damagePlayers)
+                        + " to players, " + trim(m.stormcall.damageMobs) + " to mobs + Slowness",
+                m.stormcall.cooldownMs));
+        sender.sendMessage(line("Sprint+RMB", "Ride the Storm",
+                "long leap forward; no fall damage for " + seconds(m.leap.noFallMs) + "s",
+                m.leap.cooldownMs));
+        sender.sendMessage(line("Sneak+LMB", "Ground Slam",
+                "shockwave around the target: " + trim(m.slam.damage) + " damage in "
+                        + trim(m.slam.radius) + " blocks + knockback", m.slam.cooldownMs));
+        sender.sendMessage(line("F", "Skyward",
+                trim(m.skyward.durationMs / 1000.0) + "s of real flight (taken back automatically)",
+                m.skyward.cooldownMs));
+        sender.sendMessage(line("Sneak+F", "Thunder Dash",
+                "blink forward " + trim(m.dash.speed) + " and ignore damage for "
+                        + m.dash.invulnerableMs + "ms", m.dash.cooldownMs));
+        sender.sendMessage(line("Q", "Storm Ward",
+                "-" + Math.round((1.0 - m.ward.damageMultiplier) * 100) + "% incoming damage for "
+                        + seconds(m.ward.durationMs) + "s", m.ward.cooldownMs));
+        sender.sendMessage(line("Sneak+Q", "Chain Lightning",
+                "arcs to up to " + m.chain.maxTargets + " enemies within " + trim(m.chain.radius)
+                        + " blocks, " + trim(m.chain.damage) + " damage x"
+                        + trim(m.chain.falloff) + " per hop", m.chain.cooldownMs));
+        sender.sendMessage(line("Sneak (air)", "Storm Dive",
+                "dives at " + trim(m.dive.speed) + " and explodes on landing: " + trim(m.dive.damage)
+                        + " damage in " + trim(m.dive.radius) + " blocks", m.dive.cooldownMs));
+        sender.sendMessage(Component.text("Every ability has its own permission: reliquary.item.mjolnir.<name>",
+                NamedTextColor.DARK_GRAY));
+    }
+
+    private Component line(String input, String name, String description, long cooldownMs) {
+        Component head = Component.text(input + " ", NamedTextColor.WHITE)
+                .append(Component.text(name, NamedTextColor.AQUA));
+        if (cooldownMs > 0) {
+            head = head.append(Component.text(" (" + seconds(cooldownMs) + "s cd)", NamedTextColor.DARK_AQUA));
+        }
+        return head.append(Component.text(" - " + description, NamedTextColor.GRAY));
+    }
+
+    private static String trim(double value) {
+        return value == Math.rint(value) ? String.valueOf((long) value)
+                : String.format(Locale.ROOT, "%.1f", value);
+    }
+
+    private static String seconds(long millis) {
+        return trim(millis / 1000.0D);
     }
 
     private void help(CommandSender sender, String label) {
@@ -183,12 +256,14 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("/" + label + " debug", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " pack [player]", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " controls", NamedTextColor.WHITE));
+        sender.sendMessage(Component.text("/" + label + " abilities", NamedTextColor.WHITE));
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("give", "info", "reload", "debug", "pack", "controls"), args[0]);
+            return filter(List.of("give", "info", "reload", "debug", "pack", "controls", "abilities"),
+                    args[0]);
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("pack"))) {
             List<String> names = new ArrayList<>();

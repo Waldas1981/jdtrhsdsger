@@ -2,11 +2,14 @@ package dev.reliquary.item.impl;
 
 import dev.reliquary.ReliquaryPlugin;
 import dev.reliquary.ability.HammerThrowTask;
+import dev.reliquary.ability.StormArcs;
+import dev.reliquary.ability.StormDiveTask;
 import dev.reliquary.ability.StormcallTask;
 import dev.reliquary.config.ReliquaryConfig;
 import dev.reliquary.item.ItemKeys;
 import dev.reliquary.item.ItemTags;
 import dev.reliquary.item.ReliquaryItem;
+import dev.reliquary.service.TimedFlags;
 import dev.reliquary.util.Text;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -25,11 +28,13 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemRarity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.util.Vector;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -51,6 +56,13 @@ public final class Mjolnir implements ReliquaryItem {
     public static final String ID = "mjolnir";
     public static final String ABILITY_THROW = "throw";
     public static final String ABILITY_STORMCALL = "stormcall";
+    public static final String ABILITY_SKYWARD = "skyward";
+    public static final String ABILITY_DASH = "dash";
+    public static final String ABILITY_WARD = "ward";
+    public static final String ABILITY_CHAIN = "chain";
+    public static final String ABILITY_SLAM = "slam";
+    public static final String ABILITY_LEAP = "leap";
+    public static final String ABILITY_DIVE = "dive";
 
     private static final Sound THROW_SOUND =
             Sound.sound(Key.key("minecraft:item.trident.throw"), Sound.Source.PLAYER, 1.0f, 0.8f);
@@ -58,6 +70,20 @@ public final class Mjolnir implements ReliquaryItem {
             Sound.sound(Key.key("minecraft:entity.lightning_bolt.thunder"), Sound.Source.PLAYER, 0.6f, 1.6f);
     private static final Sound STORMCALL_SOUND =
             Sound.sound(Key.key("minecraft:block.beacon.activate"), Sound.Source.PLAYER, 0.8f, 1.4f);
+    private static final Sound SKYWARD_SOUND =
+            Sound.sound(Key.key("minecraft:item.trident.riptide_2"), Sound.Source.PLAYER, 0.9f, 1.2f);
+    private static final Sound DASH_SOUND =
+            Sound.sound(Key.key("minecraft:entity.phantom.flap"), Sound.Source.PLAYER, 1.0f, 1.6f);
+    private static final Sound WARD_SOUND =
+            Sound.sound(Key.key("minecraft:block.beacon.power_select"), Sound.Source.PLAYER, 0.9f, 1.5f);
+    private static final Sound CHAIN_SOUND =
+            Sound.sound(Key.key("minecraft:entity.lightning_bolt.impact"), Sound.Source.PLAYER, 1.0f, 1.3f);
+    private static final Sound SLAM_SOUND =
+            Sound.sound(Key.key("minecraft:item.mace.smash_ground"), Sound.Source.PLAYER, 1.0f, 1.0f);
+    private static final Sound LEAP_SOUND =
+            Sound.sound(Key.key("minecraft:entity.wind_charge.wind_burst"), Sound.Source.PLAYER, 1.0f, 1.1f);
+    private static final Sound DIVE_SOUND =
+            Sound.sound(Key.key("minecraft:entity.ravager.roar"), Sound.Source.PLAYER, 0.8f, 1.4f);
 
     private final ReliquaryPlugin plugin;
 
@@ -208,6 +234,240 @@ public final class Mjolnir implements ReliquaryItem {
 
         new StormcallTask(plugin, player, target, cfg.stormcall).runTaskTimer(plugin, 1L, 2L);
         return true;
+    }
+
+    /**
+     * F: temporary flight.
+     *
+     * <p>Uses real flight rather than levitation so the player can steer, and the flight is always
+     * taken back by {@code FlightService} - on expiry, on quit, on death, on disable.</p>
+     */
+    public boolean skyward(Player player, ItemStack stack) {
+        ReliquaryConfig.Skyward cfg = plugin.config().mjolnir.skyward;
+        if (!ready(player, stack, ABILITY_SKYWARD, cfg.enabled)) {
+            return false;
+        }
+        plugin.cooldowns().start(player, stack, ABILITY_SKYWARD, cfg.cooldownMs);
+        plugin.flight().grant(player, cfg.durationMs);
+        playSound(player, SKYWARD_SOUND);
+        if (plugin.config().effects.particles) {
+            player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation(), 30, 0.4D, 0.6D, 0.4D, 0.05D);
+        }
+        player.sendActionBar(Component.text("Skyward for " + seconds(cfg.durationMs) + "s",
+                NamedTextColor.AQUA));
+        return true;
+    }
+
+    /** Sneak + F: a short forward blink with a moment of immunity. */
+    public boolean dash(Player player, ItemStack stack) {
+        ReliquaryConfig.Dash cfg = plugin.config().mjolnir.dash;
+        if (!ready(player, stack, ABILITY_DASH, cfg.enabled)) {
+            return false;
+        }
+        plugin.cooldowns().start(player, stack, ABILITY_DASH, cfg.cooldownMs);
+
+        Vector direction = player.getEyeLocation().getDirection().clone();
+        direction.setY(0);
+        if (direction.lengthSquared() < 1.0E-4D) {
+            direction = player.getLocation().getDirection().setY(0);
+        }
+        direction.normalize().multiply(cfg.speed).setY(0.22D);
+        player.setVelocity(direction);
+
+        plugin.flags().set(player.getUniqueId(), TimedFlags.DASH_IMMUNITY, cfg.invulnerableMs);
+        plugin.flags().set(player.getUniqueId(), TimedFlags.FALL_IMMUNITY, Math.max(1_200L, cfg.invulnerableMs + 800L));
+        playSound(player, DASH_SOUND);
+        if (plugin.config().effects.particles) {
+            player.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, player.getLocation(), 20,
+                    0.3D, 0.2D, 0.3D, 0.08D);
+        }
+        player.sendActionBar(Component.text("Thunder Dash", NamedTextColor.AQUA));
+        return true;
+    }
+
+    /** Q: a damage-reduction window, implemented as its own multiplier rather than a potion. */
+    public boolean ward(Player player, ItemStack stack) {
+        ReliquaryConfig.Ward cfg = plugin.config().mjolnir.ward;
+        if (!ready(player, stack, ABILITY_WARD, cfg.enabled)) {
+            return false;
+        }
+        plugin.cooldowns().start(player, stack, ABILITY_WARD, cfg.cooldownMs);
+        plugin.flags().set(player.getUniqueId(), TimedFlags.WARD, cfg.durationMs);
+        playSound(player, WARD_SOUND);
+        if (plugin.config().effects.particles) {
+            StormArcs.drawRing(player.getLocation(), 1.2D, 20, Particle.END_ROD);
+            player.getWorld().spawnParticle(Particle.ENCHANTED_HIT, player.getLocation().add(0.0D, 1.0D, 0.0D),
+                    16, 0.5D, 0.8D, 0.5D, 0.05D);
+        }
+        player.sendActionBar(Component.text("Storm Ward: -" +
+                Math.round((1.0D - cfg.damageMultiplier) * 100) + "% damage for "
+                + seconds(cfg.durationMs) + "s", NamedTextColor.AQUA));
+        return true;
+    }
+
+    /** Sneak + Q: lightning that hops between up to {@code max-targets} enemies, weakening each hop. */
+    public boolean chainLightning(Player player, ItemStack stack) {
+        ReliquaryConfig.Chain cfg = plugin.config().mjolnir.chain;
+        if (!ready(player, stack, ABILITY_CHAIN, cfg.enabled)) {
+            return false;
+        }
+
+        Location origin = player.getEyeLocation();
+        List<LivingEntity> targets = StormArcs.nearby(player.getLocation(), cfg.radius, player);
+        if (targets.isEmpty()) {
+            player.sendActionBar(Component.text("Nothing to chain to.", NamedTextColor.GRAY));
+            return false;
+        }
+
+        plugin.cooldowns().start(player, stack, ABILITY_CHAIN, cfg.cooldownMs);
+        playSound(player, CHAIN_SOUND);
+
+        int hit = 0;
+        Location from = origin;
+        double damage = cfg.damage;
+        plugin.guard().enter();
+        try {
+            for (LivingEntity target : targets) {
+                if (hit >= cfg.maxTargets) {
+                    break;
+                }
+                Location to = target.getLocation().clone().add(0.0D, 1.0D, 0.0D);
+                if (plugin.config().effects.particles) {
+                    StormArcs.drawArc(from, to, 14, 0.35D);
+                }
+                if (damage > 0) {
+                    target.damage(damage, player);
+                }
+                target.getWorld().strikeLightningEffect(target.getLocation());
+                from = to;
+                damage *= cfg.falloff;
+                hit++;
+                if (target.isDead()) {
+                    continue;
+                }
+            }
+        } finally {
+            plugin.guard().exit();
+        }
+
+        player.sendActionBar(Component.text("Chain Lightning: " + hit + " target" + (hit == 1 ? "" : "s"),
+                NamedTextColor.AQUA));
+        return true;
+    }
+
+    /** Sneak + left-click: shockwave around whatever you just hit. */
+    public boolean slam(Player player, ItemStack stack, LivingEntity victim) {
+        ReliquaryConfig.Slam cfg = plugin.config().mjolnir.slam;
+        if (!ready(player, stack, ABILITY_SLAM, cfg.enabled)) {
+            return false;
+        }
+        plugin.cooldowns().start(player, stack, ABILITY_SLAM, cfg.cooldownMs);
+
+        Location centre = victim.getLocation().clone().add(0.0D, 0.3D, 0.0D);
+        plugin.guard().enter();
+        try {
+            for (LivingEntity living : StormArcs.nearby(centre, cfg.radius, player)) {
+                if (living.getUniqueId().equals(victim.getUniqueId())) {
+                    continue;
+                }
+                if (cfg.damage > 0) {
+                    living.damage(cfg.damage, player);
+                }
+            }
+            StormArcs.shockwave(centre, cfg.radius, cfg.knockback, player);
+        } finally {
+            plugin.guard().exit();
+        }
+
+        playSound(player, SLAM_SOUND);
+        if (plugin.config().effects.particles) {
+            StormArcs.drawRing(centre, cfg.radius, 24, Particle.END_ROD);
+            centre.getWorld().spawnParticle(Particle.SMOKE, centre, 18, 0.4D, 0.2D, 0.4D, 0.02D);
+        }
+        player.sendActionBar(Component.text("Ground Slam", NamedTextColor.AQUA));
+        return true;
+    }
+
+    /** Sprint + right-click: a long jump that cannot kill you on landing. */
+    public boolean leap(Player player, ItemStack stack) {
+        ReliquaryConfig.Leap cfg = plugin.config().mjolnir.leap;
+        if (!ready(player, stack, ABILITY_LEAP, cfg.enabled)) {
+            return false;
+        }
+        plugin.cooldowns().start(player, stack, ABILITY_LEAP, cfg.cooldownMs);
+
+        Vector direction = player.getEyeLocation().getDirection().clone();
+        direction.setY(0);
+        if (direction.lengthSquared() < 1.0E-4D) {
+            direction = player.getLocation().getDirection().setY(0);
+        }
+        direction.normalize().multiply(cfg.forward).setY(cfg.upward);
+        player.setVelocity(direction);
+        plugin.flags().set(player.getUniqueId(), TimedFlags.FALL_IMMUNITY, cfg.noFallMs);
+
+        playSound(player, LEAP_SOUND);
+        if (plugin.config().effects.particles) {
+            player.getWorld().spawnParticle(Particle.CLOUD, player.getLocation(), 16, 0.3D, 0.1D, 0.3D, 0.05D);
+            player.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, player.getLocation(), 10,
+                    0.3D, 0.2D, 0.3D, 0.06D);
+        }
+        player.sendActionBar(Component.text("Ride the Storm", NamedTextColor.AQUA));
+        return true;
+    }
+
+    /** Sneak while airborne: dive and explode on impact. */
+    public boolean dive(Player player, ItemStack stack) {
+        ReliquaryConfig.Dive cfg = plugin.config().mjolnir.dive;
+        if (!ready(player, stack, ABILITY_DIVE, cfg.enabled)) {
+            return false;
+        }
+        if (player.isOnGround() || player.isInWater() || player.isInsideVehicle()) {
+            player.sendActionBar(Component.text("Storm Dive needs open air.", NamedTextColor.GRAY));
+            return false;
+        }
+        plugin.cooldowns().start(player, stack, ABILITY_DIVE, cfg.cooldownMs);
+        plugin.flags().set(player.getUniqueId(), TimedFlags.FALL_IMMUNITY, 6_000L);
+        new StormDiveTask(plugin, player, cfg).runTaskTimer(plugin, 1L, 1L);
+        playSound(player, DIVE_SOUND);
+        player.sendActionBar(Component.text("Storm Dive!", NamedTextColor.AQUA));
+        return true;
+    }
+
+    /**
+     * Common gate for the button abilities: enabled, permission, world, disarm, cooldown.
+     *
+     * <p>Being disarmed after a throw blocks <em>every</em> ability, which is what makes the throw's
+     * 3 s window real counterplay instead of a cosmetic number.</p>
+     */
+    private boolean ready(Player player, ItemStack stack, String ability, boolean enabled) {
+        if (!enabled) {
+            return false;
+        }
+        if (!player.hasPermission("reliquary.item.mjolnir." + ability)) {
+            player.sendActionBar(Component.text("You cannot use " + ability + ".", NamedTextColor.RED));
+            return false;
+        }
+        if (!plugin.canUseAbilities(player)) {
+            player.sendActionBar(Component.text("Abilities are disabled here.", NamedTextColor.RED));
+            return false;
+        }
+        long disarmed = plugin.disarm().remainingMillis(player.getUniqueId());
+        if (disarmed > 0) {
+            player.sendActionBar(Component.text("Disarmed for " + seconds(disarmed) + "s",
+                    NamedTextColor.GRAY));
+            return false;
+        }
+        long remaining = plugin.cooldowns().remainingMillis(player, stack, ability);
+        if (remaining > 0) {
+            player.sendActionBar(Component.text(capitalise(ability) + ": " + seconds(remaining) + "s",
+                    NamedTextColor.GRAY));
+            return false;
+        }
+        return true;
+    }
+
+    private static String capitalise(String ability) {
+        return ability.substring(0, 1).toUpperCase(Locale.ROOT) + ability.substring(1);
     }
 
     /**

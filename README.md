@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.4.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.4.0)**
+**[Reliquary v0.5.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.5.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.4.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.5.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,14 +18,14 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.4 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.5 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## What is in here
 
 | Path | What it is |
 |---|---|
-| `src/main/java/dev/reliquary/` | **The plugin** (20 classes): Mjölnir item, ability engine, cooldowns, worthy-pickup, built-in pack server, commands |
+| `src/main/java/dev/reliquary/` | **The plugin** (26 classes): Mjölnir item, ability engine, cooldowns, worthy-pickup, built-in pack server, commands |
 | `src/main/resources/plugin.yml`, `config.yml` | Command/permission declarations and every balance value |
 | `build.gradle`, `gradlew` | Gradle 9.9.3 wrapper, Java 25 toolchain, `paper-api:26.3.build.278-stable` |
 | `TESTING.md` | Step-by-step test matrix, including the exploit checks |
@@ -79,29 +79,43 @@ path parsing, no directory listing, `GET` only.
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.4.0.jar (pack included)
+./gradlew build                 # -> build/libs/Reliquary-0.5.0.jar (pack included)
 # drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```
 
-Mjölnir in-game:
+## The ten abilities
 
-| Input | Ability |
-|---|---|
-| Left-click a mob | **Stormcharge** — 3 charges, then a lightning bolt and 2 AoE damage |
-| Right-click (air or block) | **Hammer Throw** — 20-block throw, 6 dmg + knockback, returns; 3 s disarm window |
-| Sneak + right-click | **Stormcall** — telegraphed lightning, needs open sky, 20 s cooldown |
-| Pickup by a non-owner | refused; after the owner dies it lies unclaimed for 60 s, then chooses a new owner |
+| Input | Ability | What it does | Default cooldown |
+|---|---|---|---|
+| Left-click a mob | **Stormcharge** | each hit stacks a charge; at 3 the next strike calls lightning + AoE damage | — (8 s decay) |
+| Right-click | **Hammer Throw** | flies 20 blocks as a real ItemDisplay, 6 dmg + knockback, returns; disarms you for 3 s | 7 s |
+| Sneak + right-click | **Stormcall** | marks a point under open sky for a 1 s telegraph, then lightning: 3 to players, 5 to mobs + Slowness | 20 s |
+| Sprint + right-click | **Ride the Storm** | long leap forward, no fall damage for 4 s | 7 s |
+| Sneak + left-click | **Ground Slam** | shockwave around your target: 5 dmg in 4 blocks + knockback | 9 s |
+| **F** | **Skyward** | 6 s of *real* flight — steerable, and always taken back on expiry/quit/death | 45 s |
+| **Sneak + F** | **Thunder Dash** | blink forward with 0.4 s of damage immunity | 8 s |
+| **Q** | **Storm Ward** | −65% incoming damage for 5 s, as a damage multiplier (no potion icon) | 25 s |
+| **Sneak + Q** | **Chain Lightning** | arcs to up to 3 enemies within 8 blocks, each hop dealing 60% of the last | 12 s |
+| **Sneak in mid-air** | **Storm Dive** | dives at 1.4 and explodes on landing: 7 dmg in 4 blocks + knockback | 10 s |
+| Pickup by a non-owner | Worthy | refused; after the owner dies it lies unclaimed for 60 s, then chooses a new owner | — |
 
-`/reliquary controls` prints those three inputs in game, and the same hint is whispered to whoever
-is given a hammer. Every ability also gives an action-bar line when it fires, when it is on cooldown
-and when it is refused, so silence never means "broken".
+`F` and `Q` are real key presses, not mouse clicks: the plugin cancels vanilla swap-hands / drop and
+uses them as ability buttons (`items.mjolnir.controls` turns that off, after which Q drops the item
+again like normal). `/reliquary controls` prints the bindings in game, `/reliquary abilities` prints
+each ability with its current numbers, and the item's own tooltip lists all ten.
+
+Balance notes that matter for an SMP: the throw disarms you for 3 s (so it is not a free hit), Skyward
+is time-boxed and revoked on death, Storm Ward multiplies damage instead of granting Resistance, and
+every ability can be disabled or re-priced in `config.yml`.
 
 Visuals are all config-driven under `effects` (`particles`, `sounds`, `trail-particles`); turning
 them off changes nothing but the looks.
 
-Permissions: `reliquary.command.give`, `.reload`, `.debug`, `.pack` (op), `reliquary.item.mjolnir`,
-`reliquary.item.mjolnir.stormcall` (true), `reliquary.bypass.worthy` (op).
+Permissions: commands `reliquary.command.{give,reload,debug,pack}` (op), item use
+`reliquary.item.mjolnir` plus one per ability — `reliquary.item.mjolnir.{stormcall,skyward,dash,ward,chain,slam,leap,dive}`
+(all `true` by default, so you can hand a player the hammer but not, say, the flight), and
+`reliquary.bypass.worthy` (op).
 
 ## Quick start (resource pack)
 

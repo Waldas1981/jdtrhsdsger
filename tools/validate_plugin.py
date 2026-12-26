@@ -112,15 +112,26 @@ def check_permissions(plugin):
         return
     declared = set((plugin.get('permissions') or {}).keys())
     used: set[str] = set()
+    # Prefixes built at run time, e.g. "reliquary.item.mjolnir." + ability. Anything declared under
+    # such a prefix counts as used, and anything used under it counts as declared.
+    prefixes: set[str] = set()
     for file in java_files():
-        used.update(re.findall(r'"(reliquary\.[a-z0-9_.]+)"', read(file)))
+        source = read(file)
+        used.update(re.findall(r'"(reliquary\.[a-z0-9_.]+)"', source))
+        prefixes.update(re.findall(r'"(reliquary\.[a-z0-9_.]+\.)"\s*\+', source))
 
-    missing = sorted(used - declared)
+    def covered_by_prefix(perm):
+        return any(perm.startswith(prefix) for prefix in prefixes)
+
+    missing = sorted(p for p in used - declared if not covered_by_prefix(p))
     for perm in missing:
         errors.append(f'permission "{perm}" is used in code but not declared in plugin.yml')
-    unused = sorted(declared - used)
+    unused = sorted(p for p in declared - used if not covered_by_prefix(p))
     for perm in unused:
         warnings.append(f'permission "{perm}" is declared in plugin.yml but never checked in code')
+    for prefix in sorted(prefixes):
+        if not any(perm.startswith(prefix) for perm in declared):
+            errors.append(f'code checks permissions under "{prefix}" but plugin.yml declares none')
 
 
 def check_commands(plugin, sources: str):

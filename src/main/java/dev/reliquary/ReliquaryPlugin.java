@@ -5,15 +5,20 @@ import dev.reliquary.command.ReliquaryCommand;
 import dev.reliquary.config.ReliquaryConfig;
 import dev.reliquary.item.ItemRegistry;
 import dev.reliquary.item.impl.Mjolnir;
+import dev.reliquary.ability.StormDiveTask;
 import dev.reliquary.listener.CombatListener;
+import dev.reliquary.listener.ControlsListener;
 import dev.reliquary.listener.DeathListener;
 import dev.reliquary.listener.JoinListener;
 import dev.reliquary.listener.PickupListener;
+import dev.reliquary.listener.ProtectionListener;
 import dev.reliquary.listener.UseListener;
 import dev.reliquary.service.AbilityGuard;
 import dev.reliquary.service.CooldownService;
 import dev.reliquary.service.DisarmService;
+import dev.reliquary.service.FlightService;
 import dev.reliquary.service.PackServer;
+import dev.reliquary.service.TimedFlags;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -32,6 +37,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
     private DisarmService disarm;
     private AbilityGuard guard;
     private PackServer packs;
+    private TimedFlags flags;
+    private FlightService flight;
 
     @Override
     public void onEnable() {
@@ -40,6 +47,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
         this.cooldowns = new CooldownService();
         this.disarm = new DisarmService();
         this.guard = new AbilityGuard();
+        this.flags = new TimedFlags();
+        this.flight = new FlightService(this);
         this.config = ReliquaryConfig.load(getConfig(), getLogger());
 
         items.register(new Mjolnir(this));
@@ -59,6 +68,10 @@ public final class ReliquaryPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         HammerThrowTask.cancelAll(); // never orphan an ItemDisplay entity on /reload or shutdown
+        StormDiveTask.cancelAll();
+        if (flight != null) {
+            flight.revokeAll(); // nobody keeps Skyward flight through a /reload
+        }
         if (packs != null) {
             packs.stop(); // release the pack port immediately so a restart can bind it again
         }
@@ -71,6 +84,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
         manager.registerEvents(new PickupListener(this), this);
         manager.registerEvents(new DeathListener(this), this);
         manager.registerEvents(new JoinListener(this), this);
+        manager.registerEvents(new ControlsListener(this), this);
+        manager.registerEvents(new ProtectionListener(this), this);
     }
 
     private void registerCommand() {
@@ -116,6 +131,14 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
     public PackServer packs() {
         return packs;
+    }
+
+    public TimedFlags flags() {
+        return flags;
+    }
+
+    public FlightService flight() {
+        return flight;
     }
 
     /** False in worlds listed under {@code disabled-worlds}. */

@@ -9,7 +9,7 @@ website: https://github.com/Waldas1981/jdtrhsdsger
 commands:
   reliquary:
     description: Reliquary admin and item commands
-    usage: /reliquary <give|info|reload|debug|pack>
+    usage: /reliquary <give|info|reload|debug|pack|abilities|controls>
     aliases: [rel, relic]
 
 permissions:
@@ -29,7 +29,28 @@ permissions:
     description: Use Mjolnir's abilities and lift it when worthy
     default: true
   reliquary.item.mjolnir.stormcall:
-    description: Use Mjolnir's Stormcall ability
+    description: Use Mjolnir's Stormcall ability (sneak + right-click)
+    default: true
+  reliquary.item.mjolnir.skyward:
+    description: Use Mjolnir's Skyward flight (F)
+    default: true
+  reliquary.item.mjolnir.dash:
+    description: Use Mjolnir's Thunder Dash (sneak + F)
+    default: true
+  reliquary.item.mjolnir.ward:
+    description: Use Mjolnir's Storm Ward (Q)
+    default: true
+  reliquary.item.mjolnir.chain:
+    description: Use Mjolnir's Chain Lightning (sneak + Q)
+    default: true
+  reliquary.item.mjolnir.slam:
+    description: Use Mjolnir's Ground Slam (sneak + left-click)
+    default: true
+  reliquary.item.mjolnir.leap:
+    description: Use Mjolnir's Ride the Storm leap (sprint + right-click)
+    default: true
+  reliquary.item.mjolnir.dive:
+    description: Use Mjolnir's Storm Dive (sneak while falling)
     default: true
   reliquary.bypass.worthy:
     description: Lift Mjolnir even when it has another owner

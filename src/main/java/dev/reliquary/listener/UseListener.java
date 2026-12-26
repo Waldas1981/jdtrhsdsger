@@ -61,6 +61,8 @@ public final class UseListener implements Listener {
         if (Mjolnir.ID.equals(id) && plugin.items().get(id) instanceof Mjolnir mjolnir) {
             if (player.isSneaking()) {
                 mjolnir.stormcall(player, stack);
+            } else if (player.isSprinting() && player.isOnGround()) {
+                mjolnir.leap(player, stack);
             } else {
                 mjolnir.throwHammer(player, stack);
             }

@@ -167,9 +167,20 @@ public final class ReliquaryConfig {
         public final Stormcharge stormcharge;
         public final ThrowSettings throwSettings;
         public final Stormcall stormcall;
+        public final boolean useSwapKey;
+        public final boolean useDropKey;
+        public final Skyward skyward;
+        public final Dash dash;
+        public final Ward ward;
+        public final Chain chain;
+        public final Slam slam;
+        public final Leap leap;
+        public final Dive dive;
 
         private Mjolnir(boolean enabled, String model, String name, List<String> lore, double damageBonus,
-                        Stormcharge stormcharge, ThrowSettings throwSettings, Stormcall stormcall) {
+                        Stormcharge stormcharge, ThrowSettings throwSettings, Stormcall stormcall,
+                        boolean useSwapKey, boolean useDropKey, Skyward skyward, Dash dash, Ward ward,
+                        Chain chain, Slam slam, Leap leap, Dive dive) {
             this.enabled = enabled;
             this.model = model;
             this.name = name;
@@ -178,6 +189,15 @@ public final class ReliquaryConfig {
             this.stormcharge = stormcharge;
             this.throwSettings = throwSettings;
             this.stormcall = stormcall;
+            this.useSwapKey = useSwapKey;
+            this.useDropKey = useDropKey;
+            this.skyward = skyward;
+            this.dash = dash;
+            this.ward = ward;
+            this.chain = chain;
+            this.slam = slam;
+            this.leap = leap;
+            this.dive = dive;
         }
 
         static Mjolnir load(FileConfiguration cfg, Logger log) {
@@ -230,7 +250,220 @@ public final class ReliquaryConfig {
                     cfg.getString(base + "name", "&3Mjölnir"),
                     lore,
                     clamp(log, base + "damage-bonus", cfg.getDouble(base + "damage-bonus", 1.0D), 0.0D, 20.0D),
-                    charge, throwSettings, stormcall);
+                    charge, throwSettings, stormcall,
+                    cfg.getBoolean(base + "controls.use-swap-key", true),
+                    cfg.getBoolean(base + "controls.use-drop-key", true),
+                    Skyward.load(cfg, log, base),
+                    Dash.load(cfg, log, base),
+                    Ward.load(cfg, log, base),
+                    Chain.load(cfg, log, base),
+                    Slam.load(cfg, log, base),
+                    Leap.load(cfg, log, base),
+                    Dive.load(cfg, log, base));
+        }
+    }
+
+    /** Temp flight: F. */
+    public static final class Skyward {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final long durationMs;
+
+        private Skyward(boolean enabled, long cooldownMs, long durationMs) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.durationMs = durationMs;
+        }
+
+        static Skyward load(FileConfiguration cfg, Logger log, String base) {
+            return new Skyward(
+                    cfg.getBoolean(base + "skyward.enabled", true),
+                    clamp(log, base + "skyward.cooldown-ms",
+                            cfg.getLong(base + "skyward.cooldown-ms", 45_000L), 1_000L, 3_600_000L),
+                    clamp(log, base + "skyward.duration-ms",
+                            cfg.getLong(base + "skyward.duration-ms", 6_000L), 500L, 60_000L));
+        }
+    }
+
+    /** Forward blink: sneak + F. */
+    public static final class Dash {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final double speed;
+        public final long invulnerableMs;
+
+        private Dash(boolean enabled, long cooldownMs, double speed, long invulnerableMs) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.speed = speed;
+            this.invulnerableMs = invulnerableMs;
+        }
+
+        static Dash load(FileConfiguration cfg, Logger log, String base) {
+            return new Dash(
+                    cfg.getBoolean(base + "dash.enabled", true),
+                    clamp(log, base + "dash.cooldown-ms",
+                            cfg.getLong(base + "dash.cooldown-ms", 8_000L), 500L, 3_600_000L),
+                    clamp(log, base + "dash.speed",
+                            cfg.getDouble(base + "dash.speed", 1.6D), 0.2D, 4.0D),
+                    clamp(log, base + "dash.invulnerable-ms",
+                            cfg.getLong(base + "dash.invulnerable-ms", 400L), 0L, 5_000L));
+        }
+    }
+
+    /** Damage reduction window: Q. */
+    public static final class Ward {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final long durationMs;
+        public final double damageMultiplier;
+
+        private Ward(boolean enabled, long cooldownMs, long durationMs, double damageMultiplier) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.durationMs = durationMs;
+            this.damageMultiplier = damageMultiplier;
+        }
+
+        static Ward load(FileConfiguration cfg, Logger log, String base) {
+            return new Ward(
+                    cfg.getBoolean(base + "ward.enabled", true),
+                    clamp(log, base + "ward.cooldown-ms",
+                            cfg.getLong(base + "ward.cooldown-ms", 25_000L), 500L, 3_600_000L),
+                    clamp(log, base + "ward.duration-ms",
+                            cfg.getLong(base + "ward.duration-ms", 5_000L), 200L, 120_000L),
+                    clamp(log, base + "ward.damage-multiplier",
+                            cfg.getDouble(base + "ward.damage-multiplier", 0.35D), 0.0D, 1.0D));
+        }
+    }
+
+    /** Chained lightning: sneak + Q. */
+    public static final class Chain {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final double radius;
+        public final int maxTargets;
+        public final double damage;
+        public final double falloff;
+
+        private Chain(boolean enabled, long cooldownMs, double radius, int maxTargets,
+                      double damage, double falloff) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.radius = radius;
+            this.maxTargets = maxTargets;
+            this.damage = damage;
+            this.falloff = falloff;
+        }
+
+        static Chain load(FileConfiguration cfg, Logger log, String base) {
+            return new Chain(
+                    cfg.getBoolean(base + "chain.enabled", true),
+                    clamp(log, base + "chain.cooldown-ms",
+                            cfg.getLong(base + "chain.cooldown-ms", 12_000L), 500L, 3_600_000L),
+                    clamp(log, base + "chain.radius",
+                            cfg.getDouble(base + "chain.radius", 8.0D), 2.0D, 24.0D),
+                    (int) clamp(log, base + "chain.max-targets",
+                            cfg.getInt(base + "chain.max-targets", 3), 1L, 10L),
+                    clamp(log, base + "chain.damage",
+                            cfg.getDouble(base + "chain.damage", 4.0D), 0.0D, 30.0D),
+                    clamp(log, base + "chain.falloff",
+                            cfg.getDouble(base + "chain.falloff", 0.6D), 0.1D, 1.0D));
+        }
+    }
+
+    /** Shockwave on a sneak-attack: sneak + left-click. */
+    public static final class Slam {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final double radius;
+        public final double damage;
+        public final double knockback;
+
+        private Slam(boolean enabled, long cooldownMs, double radius, double damage, double knockback) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.radius = radius;
+            this.damage = damage;
+            this.knockback = knockback;
+        }
+
+        static Slam load(FileConfiguration cfg, Logger log, String base) {
+            return new Slam(
+                    cfg.getBoolean(base + "slam.enabled", true),
+                    clamp(log, base + "slam.cooldown-ms",
+                            cfg.getLong(base + "slam.cooldown-ms", 9_000L), 500L, 3_600_000L),
+                    clamp(log, base + "slam.radius",
+                            cfg.getDouble(base + "slam.radius", 4.0D), 1.0D, 12.0D),
+                    clamp(log, base + "slam.damage",
+                            cfg.getDouble(base + "slam.damage", 5.0D), 0.0D, 30.0D),
+                    clamp(log, base + "slam.knockback",
+                            cfg.getDouble(base + "slam.knockback", 0.8D), 0.0D, 4.0D));
+        }
+    }
+
+    /** Long jump: sprint + right-click. */
+    public static final class Leap {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final double forward;
+        public final double upward;
+        public final long noFallMs;
+
+        private Leap(boolean enabled, long cooldownMs, double forward, double upward, long noFallMs) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.forward = forward;
+            this.upward = upward;
+            this.noFallMs = noFallMs;
+        }
+
+        static Leap load(FileConfiguration cfg, Logger log, String base) {
+            return new Leap(
+                    cfg.getBoolean(base + "leap.enabled", true),
+                    clamp(log, base + "leap.cooldown-ms",
+                            cfg.getLong(base + "leap.cooldown-ms", 7_000L), 500L, 3_600_000L),
+                    clamp(log, base + "leap.forward",
+                            cfg.getDouble(base + "leap.forward", 1.2D), 0.1D, 4.0D),
+                    clamp(log, base + "leap.upward",
+                            cfg.getDouble(base + "leap.upward", 1.0D), 0.1D, 3.0D),
+                    clamp(log, base + "leap.no-fall-ms",
+                            cfg.getLong(base + "leap.no-fall-ms", 4_000L), 0L, 30_000L));
+        }
+    }
+
+    /** Meteor fall: sneak in mid-air. */
+    public static final class Dive {
+        public final boolean enabled;
+        public final long cooldownMs;
+        public final double speed;
+        public final double radius;
+        public final double damage;
+        public final double knockback;
+
+        private Dive(boolean enabled, long cooldownMs, double speed, double radius,
+                     double damage, double knockback) {
+            this.enabled = enabled;
+            this.cooldownMs = cooldownMs;
+            this.speed = speed;
+            this.radius = radius;
+            this.damage = damage;
+            this.knockback = knockback;
+        }
+
+        static Dive load(FileConfiguration cfg, Logger log, String base) {
+            return new Dive(
+                    cfg.getBoolean(base + "dive.enabled", true),
+                    clamp(log, base + "dive.cooldown-ms",
+                            cfg.getLong(base + "dive.cooldown-ms", 10_000L), 500L, 3_600_000L),
+                    clamp(log, base + "dive.speed",
+                            cfg.getDouble(base + "dive.speed", 1.4D), 0.2D, 4.0D),
+                    clamp(log, base + "dive.radius",
+                            cfg.getDouble(base + "dive.radius", 4.0D), 1.0D, 12.0D),
+                    clamp(log, base + "dive.damage",
+                            cfg.getDouble(base + "dive.damage", 7.0D), 0.0D, 40.0D),
+                    clamp(log, base + "dive.knockback",
+                            cfg.getDouble(base + "dive.knockback", 0.9D), 0.0D, 4.0D));
         }
     }
 

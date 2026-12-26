@@ -114,6 +114,31 @@ byte array, no file access).
 | `effects.sounds: false` | no ability sounds |
 | `/reliquary controls` | three lines naming left-click, right-click, sneak + right-click |
 
+## 2d. The other seven abilities (0.5.0)
+
+Each row is a separate button and a separate code path. `E` = expected.
+
+| Step | E |
+|---|---|
+| F (skyward) | you fly for 6 s, then flight is removed; `/stop` mid-flight must not leave you flying |
+| F, then quit and rejoin | no flight on rejoin |
+| F while in creative | flight is *not* revoked when the 6 s end (creative keeps its own flight) |
+| Sneak + F (dash) | you shoot forward ~1.6 blocks/tick with sparks; mob damage during the first 0.4 s is cancelled |
+| Q (ward) | action bar reports −65%; incoming hits deal ~35%; sneaking + Q arcs lightning to up to 3 mobs |
+| Q while the hammer is in the **off-hand** | the drop is *not* intercepted (off-hand drops stay vanilla) |
+| Right-click to drop the hammer | nothing happens while `use-drop-key: true`; drag it out of the inventory to give it away |
+| Sneak + left-click a mob (slam) | shockwave: nearby mobs take 5 and get knocked back, the victim is skipped |
+| Sprint + right-click (leap) | you sail forward; falling after it does no damage for 4 s |
+| Sneak while falling (dive) | you accelerate down, then explode on landing: 7 dmg in 4 blocks |
+| Sneak while *rising* (jump) | no dive (the guard requires a real fall) |
+| Dive, then land in water | no explosion damage, task cancels |
+| Spam every button with no permission | each one refuses with an action bar line, nothing throws |
+| `effects.particles: false` | all of the above still work, silently |
+| Disable one ability in config, `/reliquary reload` | that button does nothing, the others still work |
+
+Known gap: this is the least-tested area of the plugin. The flight, dive and dash paths change
+player state, so test them on a throwaway account first.
+
 ## 3. Worthiness
 
 | Step | Expected |
