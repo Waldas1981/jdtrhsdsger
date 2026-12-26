@@ -21,9 +21,10 @@ repositories {
 }
 
 dependencies {
-    // Pinned to the 26.4.1 API line. If this exact version fails to resolve, either bump the
-    // number (e.g. 26.4.1.build.91-beta) or use the range documented in the README.
-    compileOnly 'io.papermc.paper:paper-api:26.4.1-R0.1-SNAPSHOT'
+    // Paper dropped the old "-R0.1-SNAPSHOT" scheme for 26.x: the artifacts are now published
+    // per build (verified against repo.papermc.io's maven-metadata.xml). Pinned on purpose so a
+    // new build cannot change what this plugin compiles against.
+    compileOnly 'io.papermc.paper:paper-api:26.4.1.build.91-beta'
 }
 
 tasks.withType(JavaCompile).configureEach {

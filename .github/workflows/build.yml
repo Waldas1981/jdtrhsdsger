@@ -35,7 +35,18 @@ jobs:
           python3 tools/validate_resourcepack.py
 
       - name: Compile and package
-        run: ./gradlew build --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          if ! ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log; then
+            {
+              echo "## Build failed"
+              echo '```'
+              grep -nE "error:|warning:|FAILURE|What went wrong|Could not|Caused by|Unresolved" -A2 build.log | head -300
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          grep -cE "^warning:|warning:" build.log || true
 
       - name: Show jar contents
         run: |
