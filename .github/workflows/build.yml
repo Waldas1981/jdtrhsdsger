@@ -54,24 +54,24 @@ jobs:
           echo "--- compiler warnings ---"
           grep -E "warning:" build.log || echo "none"
 
-      - name: Verify packaged jar (written to the job summary)
+      - name: Assert jar contents
         run: |
           JAR=$(ls build/libs/*.jar | head -n1)
-          echo "jar: $JAR"
+          echo "jar: $JAR ($(stat -c%s "$JAR") bytes)"
           unzip -l "$JAR"
-          {
-            echo "## Packaged jar"
-            echo ""
-            echo "\`$(basename "$JAR")\` — $(stat -c%s "$JAR") bytes, $(unzip -l "$JAR" | grep -c '\.class$') class files"
-            echo ""
-            echo "\`\`\`yaml"
-            unzip -p "$JAR" plugin.yml
-            echo "\`\`\`"
-            echo ""
-            echo "\`\`\`"
-            unzip -l "$JAR" | grep -vE '\.class$' | head -20
-            echo "\`\`\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+          unzip -p "$JAR" plugin.yml > /tmp/packaged-plugin.yml
+          echo "--- packaged plugin.yml ---"; cat /tmp/packaged-plugin.yml
+
+          # The build only counts as green if the packaged descriptor is actually correct:
+          # the template placeholder must have been expanded, and the entrypoint must exist.
+          grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.1\.0'" /tmp/packaged-plugin.yml
+          grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
+          grep -q "^api-version: '26\.4'" /tmp/packaged-plugin.yml
+          ! grep -q '\${version}' /tmp/packaged-plugin.yml
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ReliquaryPlugin.class'
+          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 19
+          echo "jar contents verified"
 
       - name: Package resource pack
         run: python3 tools/build_resourcepack.py
