@@ -75,9 +75,16 @@ public final class ReliquaryConfig {
         /** The boss-bar HUD showing Stormcharge and the five inputs a player actually watches. */
         public final boolean hud;
         public final int hudIntervalTicks;
+        /** Spectral copies of the hammer orbiting the player while it holds a charge. */
+        public final boolean ghostHammers;
+        /** Floating damage numbers over whatever the hammer hits. */
+        public final boolean damageNumbers;
+        /** Multiplier on every composite particle effect (1.0 = normal, 0.4 = potato client). */
+        public final double fxDensity;
 
         private Effects(boolean particles, boolean sounds, int trailParticles, boolean chargedAura,
-                        int chargedAuraIntervalTicks, boolean hud, int hudIntervalTicks) {
+                        int chargedAuraIntervalTicks, boolean hud, int hudIntervalTicks,
+                        boolean ghostHammers, boolean damageNumbers, double fxDensity) {
             this.particles = particles;
             this.sounds = sounds;
             this.trailParticles = trailParticles;
@@ -85,6 +92,9 @@ public final class ReliquaryConfig {
             this.chargedAuraIntervalTicks = chargedAuraIntervalTicks;
             this.hud = hud;
             this.hudIntervalTicks = hudIntervalTicks;
+            this.ghostHammers = ghostHammers;
+            this.damageNumbers = damageNumbers;
+            this.fxDensity = fxDensity;
         }
 
         static Effects load(FileConfiguration cfg, Logger log) {
@@ -98,7 +108,11 @@ public final class ReliquaryConfig {
                             cfg.getInt("effects.charged-aura-interval-ticks", 10), 2L, 100L),
                     cfg.getBoolean("effects.hud", true),
                     (int) clamp(log, "effects.hud-interval-ticks",
-                            cfg.getInt("effects.hud-interval-ticks", 20), 5L, 200L));
+                            cfg.getInt("effects.hud-interval-ticks", 20), 5L, 200L),
+                    cfg.getBoolean("effects.ghost-hammers", true),
+                    cfg.getBoolean("effects.damage-numbers", true),
+                    clamp(log, "effects.fx-density",
+                            cfg.getDouble("effects.fx-density", 1.0D), 0.0D, 3.0D));
         }
     }
 

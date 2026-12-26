@@ -1,8 +1,13 @@
 package dev.reliquary.service;
 
 import dev.reliquary.ReliquaryPlugin;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+
+import java.util.Locale;
 
 /**
  * The single door every point of Reliquary damage goes through.
@@ -34,8 +39,29 @@ public final class StormDamage {
         }
         double scaled = amount * plugin.marks().multiplier(target);
         target.damage(scaled, source);
-        plugin.marks().apply(target, source.getUniqueId());
+        int stacks = plugin.marks().apply(target, source.getUniqueId());
+        number(plugin, target, scaled, stacks);
         return scaled;
+    }
+
+    /**
+     * The floating number over a hit.
+     *
+     * <p>Colour carries the information the number alone does not: aqua for a normal hammer hit,
+     * white when the hit landed on an already-marked target (so the player can see the mark paying
+     * off), and it prints the mark stack count once there is one.</p>
+     */
+    private static void number(ReliquaryPlugin plugin, LivingEntity target, double damage, int stacks) {
+        if (!plugin.config().effects.damageNumbers || damage <= 0.0D) {
+            return;
+        }
+        Location where = target.getLocation().add(0.0D, target.getHeight() + 0.35D, 0.0D);
+        String text = String.format(Locale.ROOT, "%.1f", damage);
+        Component label = Component.text(text,
+                        stacks > 1 ? NamedTextColor.WHITE : NamedTextColor.AQUA)
+                .append(stacks > 1 ? Component.text(" x" + stacks, NamedTextColor.DARK_AQUA)
+                        : Component.empty());
+        plugin.floatingText().show(where, label);
     }
 
     /**

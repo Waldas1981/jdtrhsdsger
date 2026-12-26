@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.8.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.8.0)**
+**[Reliquary v0.9.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.9.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.8.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.9.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.8 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.9 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## What is in here
@@ -81,7 +81,7 @@ path parsing, no directory listing, `GET` only.
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.8.0.jar (pack included)
+./gradlew build                 # -> build/libs/Reliquary-0.9.0.jar (pack included)
 # drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```
@@ -132,6 +132,29 @@ why "make it look cool" cannot come from the texture alone. Minecraft item model
 channel, so the gem cannot actually glow; the bright core in the texture and the particle effects
 are the whole budget. What sells the hammer in play is motion - the spark trail, the crackling
 charge, the mark ring, the discharge - not the pixels.
+
+## Making Minecraft not look like Minecraft — with only a plugin
+
+A plugin cannot add a shader, a model renderer or a client animation. It *can* spawn **display
+entities** (server-side objects whose only job is to be rendered) and drive their transformation, and
+that is the whole trick behind everything below. All of it ships in the jar; no mod, no datapack.
+
+| Technique | What it buys | Where |
+|---|---|---|
+| `ItemDisplay` + `Transformation` + `teleport_duration` | real 3D objects moving smoothly — **ghost hammers orbit you**, one per Stormcharge | `GhostHammerTask`, `DisplayRig` |
+| `Display.Brightness(15, 15)` | a display that ignores world light — the closest a plugin gets to emissive, so ghosts read in a pitch-black cave | `DisplayRig` |
+| `interpolation_duration` | client-side easing instead of per-tick packets: 10 updates/second looks like smooth motion and costs a third of the bandwidth | `DisplayRig.pose` |
+| `TextDisplay` | **floating damage numbers** — vanilla never shows damage numerically. White with `x3` when the target is marked | `FloatingTextService`, `StormDamage` |
+| `Particle.DUST_COLOR_TRANSITION` | particles that change colour along their life — helixes fade white → storm-teal instead of being one flat colour | `ParticleFX.helix/torus/cone` |
+| `Particle.ITEM` | shards of the weapon's **own texture** on impact — the hammer visibly breaks into pieces of the hammer | `ParticleFX.shards` |
+| `setDisplayWidth/Height` | a display's culling box defaults to 0×0, so a scaled-up one can vanish while still on screen. Set it or lose the effect at distance | `DisplayRig` |
+
+Every display entity the plugin spawns is **non-persistent, silent, gravity-free and removed on
+quit, swap, charge loss and `onDisable`** — a leaked display entity is an invisible object that stays
+in the world forever, and that is the one mistake this design has to avoid.
+
+`effects.ghost-hammers`, `effects.damage-numbers` and `effects.fx-density` (0.4 for a potato client,
+2.0 to show off) control all of it.
 
 ## Storm Marks — a debuff the plugin invented
 

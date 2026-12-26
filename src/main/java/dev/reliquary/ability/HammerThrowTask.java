@@ -36,6 +36,8 @@ public final class HammerThrowTask extends BukkitRunnable {
     private final ItemDisplay display;
     private final Vector direction;
     private final ReliquaryConfig.ThrowSettings settings;
+    /** Kept so the impact can shatter into shards of the actual thrown item. */
+    private final ItemStack hammer;
 
     private double travelled;
     private boolean returning;
@@ -47,6 +49,7 @@ public final class HammerThrowTask extends BukkitRunnable {
         this.plugin = plugin;
         this.thrower = thrower;
         this.settings = settings;
+        this.hammer = hammer;
         this.direction = thrower.getEyeLocation().getDirection().clone().normalize();
 
         Location start = thrower.getEyeLocation().clone().add(direction.clone().multiply(0.6D))
@@ -144,6 +147,10 @@ public final class HammerThrowTask extends BukkitRunnable {
             }
             target.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, target.getLocation(), 20,
                     0.4D, 0.6D, 0.4D, 0.1D);
+            double density = plugin.config().effects.fxDensity;
+            ParticleFX.shards(target.getLocation().add(0.0D, 0.9D, 0.0D), hammer, 12, 0.4D, density);
+            ParticleFX.torus(target.getLocation().add(0.0D, 0.9D, 0.0D), 1.2D, 28,
+                    org.bukkit.Color.WHITE, org.bukkit.Color.fromRGB(0x128186), density);
             thrower.sendActionBar(Component.text("Mjölnir found its mark.", NamedTextColor.AQUA));
         } finally {
             plugin.guard().exit();

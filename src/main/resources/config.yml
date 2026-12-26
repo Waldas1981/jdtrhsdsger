@@ -1,4 +1,4 @@
-# Reliquary 0.8.0 - Mjolnir, ten abilities, storm marks, bounties
+# Reliquary 0.9.0 - Mjolnir, ten abilities, storm marks, bounties, display-entity VFX
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
@@ -43,6 +43,13 @@ effects:
   sounds: true
   # Particles per tick behind a thrown hammer (0 turns the trail off, 16 is a comet).
   trail-particles: 3
+  # Spectral copies of the hammer orbiting the player while it holds a Stormcharge (display
+  # entities, fullbright so they are visible in a cave). Purely cosmetic.
+  ghost-hammers: true
+  # Floating damage numbers over whatever the hammer hits (display entities, capped at 48 on screen).
+  damage-numbers: true
+  # Multiplier on every composite particle effect. 1.0 = normal, 0.4 = potato client, 2.0 = show-off.
+  fx-density: 1.0
   # The boss bar showing Stormcharge and the five inputs worth watching. Cosmetic, never gameplay.
   hud: true
   # How often the HUD redraws. 20 = once a second.

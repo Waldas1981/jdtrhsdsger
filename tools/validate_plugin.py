@@ -40,6 +40,10 @@ ALLOWED_IMPORT_PREFIXES = (
     'com.sun.net.httpserver.',
     'org.bukkit.', 'io.papermc.', 'com.destroystokyo.',
     'net.kyori.', 'org.jetbrains.annotations.',
+    # JOML is not a new dependency: paper-api declares org.joml:joml, because Bukkit's own
+    # org.bukkit.util.Transformation takes Vector3f/Quaternionf in its constructor. Any plugin that
+    # poses a display entity has to import it, and the server bundles it at runtime.
+    'org.joml.',
     'dev.reliquary.',
 )
 

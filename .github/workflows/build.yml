@@ -73,7 +73,7 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.8\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.9\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
@@ -88,7 +88,11 @@ jobs:
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/StormHudTask.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/ability/MarkRenderTask.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/listener/MarkListener.class'
-          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 30
+          unzip -l "$JAR" | grep -q 'dev/reliquary/service/DisplayRig.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/service/FloatingTextService.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/GhostHammerTask.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/ParticleFX.class'
+          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 34
           unzip -l "$JAR" | grep -q 'pack/Reliquary-ResourcePack.zip'
 
           # The bounty board has its own command and its own permission set; a player who cannot
@@ -106,6 +110,9 @@ jobs:
           grep -q '^storm-marks:' /tmp/packaged-config.yml
           grep -q '^  damage-per-stack:' /tmp/packaged-config.yml
           grep -q '^  hud: true' /tmp/packaged-config.yml
+          grep -q '^  ghost-hammers: true' /tmp/packaged-config.yml
+          grep -q '^  damage-numbers: true' /tmp/packaged-config.yml
+          grep -q '^  fx-density:' /tmp/packaged-config.yml
           echo "jar contents verified"
 
           # The pack is inside the jar now, so "built in" is a fact CI checks, not a claim: the
@@ -194,15 +201,15 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.8.0
-          name: Reliquary v0.8.0 — Storm Marks, storm HUD, bounties
+          tag_name: v0.9.0
+          name: Reliquary v0.9.0 — ghost hammers, damage numbers, custom VFX
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.8.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.9.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
             compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
@@ -210,7 +217,7 @@ jobs:
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.8.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            1. Put `Reliquary-0.9.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `plugins/Reliquary/config.yml`.
             3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
                HTTP server (default port 8123) and offers it to players when they join.
@@ -235,7 +242,26 @@ jobs:
             - **Drawn sprites** — the flat `reliquary:mjolnir` / `mjolnir_hd` variants are pixel art
               now, not a downscaled render
 
-            ## New in 0.8.0 — Storm Marks (custom, not vanilla)
+            ## New in 0.9.0 — display-entity VFX (still only a plugin, no client mod)
+
+            Nothing here needs a mod, a shader or a datapack. It is all Paper API + the bundled pack:
+
+            - **Ghost hammers** — spectral copies of Mjölnir orbit you while it holds Stormcharge, one
+              per charge, fullbright so they show in an unlit cave. They are `ItemDisplay` entities
+              driven by `transformation` + `teleport_duration`, so the client interpolates the motion
+              from 10 updates a second.
+            - **Damage numbers** — floating `TextDisplay` numbers over every hammer hit; white with a
+              `x3` stack count when the target is Storm Marked. Hard-capped at 48 on screen, one shared
+              task, removed after 16 ticks.
+            - **Composite particles** — a `ParticleFX` layer: dust helixes and tori with
+              `DUST_COLOR_TRANSITION`, a telegraph dome, and impact shards using `Particle.ITEM` so the
+              hammer shatters into pieces of *its own texture*. Everything scales with
+              `effects.fx-density`.
+            - Every display entity is non-persistent, silent, gravity-free, brightness-overridden and
+              removed on quit, swap, charge loss and `onDisable` — a leaked one is an invisible entity
+              that stays in the world forever.
+
+            ## 0.8.0 — Storm Marks (custom, not vanilla)
             - **Storm Marks**: the hammer's own debuff. Every hit marks the target; marked targets take
               +8% hammer damage per stack (3 stacks, capped at 1.35x). Nothing vanilla can express it -
               it is not a potion effect, not an enchantment, cannot be milked off or copied with

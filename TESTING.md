@@ -170,6 +170,26 @@ player state, so test them on a throwaway account first.
 | `reliquary.bounty.exempt` on a player, then place on them | refused |
 | Hand-edit a broken entry into `bounties.yml` and restart | warning names how many entries were skipped, the rest load |
 
+## 2h. Display-entity effects (ghost hammers, damage numbers, VFX)
+
+| Test | Expected |
+|---|---|
+| Hold Mjolnir, hit a mob once | **one** ghost hammer appears and starts orbiting you; two after two hits |
+| Watch the orbit | smooth rotation, not stuttering teleports (that is `teleport_duration` doing its job) |
+| Charge a mark to release | the ghosts speed up and a dust ring appears around you |
+| Release the charge | the ghost hammers disappear the same tick the charge is spent |
+| Swap to another item while ghosts are out | they vanish immediately, no floating hammer left behind |
+| Walk into a dark cave with ghosts up | they are still clearly visible (brightness override) - if they are black, the fullbright call was removed |
+| Ride a minecart / log out | no orphans after relog; check with `/reliquary debug` (ghost count) |
+| Hit anything with the hammer | a number floats up over the target and fades within a second |
+| Hit a marked target | the number is white and shows `x2`/`x3` |
+| Slam into a group of 10 mobs | numbers appear for each, and **never more than 48 on screen at once** |
+| `effects.damage-numbers: false` | no numbers, everything else unchanged |
+| `effects.fx-density: 0.4` | helixes/tori are visibly sparser, no missing effects |
+| Throw the hammer at a mob | shard particles use the hammer's own texture, not generic grey |
+| `/reload` with ghosts alive | all displays removed (check F3 entity count before/after) |
+| Kill the plugin / stop the server with effects live | nothing left in the world on restart (displays are non-persistent) |
+
 ## 2g. Storm Marks and the HUD
 
 | Test | Expected |

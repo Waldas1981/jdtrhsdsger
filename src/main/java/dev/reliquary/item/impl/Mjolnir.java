@@ -2,6 +2,7 @@ package dev.reliquary.item.impl;
 
 import dev.reliquary.ReliquaryPlugin;
 import dev.reliquary.ability.HammerThrowTask;
+import dev.reliquary.ability.ParticleFX;
 import dev.reliquary.ability.StormArcs;
 import dev.reliquary.ability.StormDiveTask;
 import dev.reliquary.ability.StormcallTask;
@@ -390,6 +391,11 @@ public final class Mjolnir implements ReliquaryItem {
         if (plugin.config().effects.particles) {
             StormArcs.drawRing(centre, cfg.radius, 24, Particle.END_ROD);
             centre.getWorld().spawnParticle(Particle.SMOKE, centre, 18, 0.4D, 0.2D, 0.4D, 0.02D);
+            double density = plugin.config().effects.fxDensity;
+            // A dust torus that reads as the shockwave, plus shards of the hammer's own texture.
+            ParticleFX.torus(centre, cfg.radius, 48, org.bukkit.Color.fromRGB(0x9FD8FF),
+                    org.bukkit.Color.fromRGB(0x2A2A55), density);
+            ParticleFX.shards(centre, stack, 14, 0.45D, density);
         }
         player.sendActionBar(Component.text("Ground Slam", NamedTextColor.AQUA));
         return true;
@@ -508,6 +514,12 @@ public final class Mjolnir implements ReliquaryItem {
             Location centre = victim.getLocation().add(0.0D, 0.9D, 0.0D);
             world.spawnParticle(Particle.ELECTRIC_SPARK, centre, 26, cfg.radius / 2, 0.7D, cfg.radius / 2, 0.25D);
             world.spawnParticle(Particle.ENCHANTED_HIT, centre, 18, 0.5D, 0.6D, 0.5D, 0.35D);
+            double density = plugin.config().effects.fxDensity;
+            // The release: a helix of storm light climbing out of the victim, and the hammer's own
+            // texture shattering off it.
+            ParticleFX.helix(victim.getLocation(), cfg.radius * 0.35D, 2.2D, 54, 3,
+                    org.bukkit.Color.WHITE, org.bukkit.Color.fromRGB(0x128186), density);
+            ParticleFX.shards(centre, stack, 18, 0.5D, density);
         }
 
         plugin.guard().enter();

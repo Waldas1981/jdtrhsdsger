@@ -86,6 +86,11 @@ public final class StormDiveTask extends BukkitRunnable {
             StormArcs.drawRing(centre, settings.radius, 28, Particle.END_ROD);
             StormArcs.drawRing(centre, settings.radius * 0.6D, 18, Particle.ELECTRIC_SPARK);
             centre.getWorld().spawnParticle(Particle.SMOKE, centre, 24, 0.4D, 0.2D, 0.4D, 0.02D);
+            double density = effects.fxDensity;
+            ParticleFX.cone(centre.clone().add(0.0D, 2.4D, 0.0D), settings.radius, 2.2D, 60,
+                    org.bukkit.Color.fromRGB(0x9FD8FF), org.bukkit.Color.fromRGB(0x1B1436), density);
+            ParticleFX.torus(centre, settings.radius * 1.15D, 40,
+                    org.bukkit.Color.fromRGB(0xFFFFFF), org.bukkit.Color.fromRGB(0x2A2A55), density);
         }
 
         plugin.guard().enter();

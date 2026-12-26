@@ -1,6 +1,7 @@
 package dev.reliquary;
 
 import dev.reliquary.ability.ChargedAuraTask;
+import dev.reliquary.ability.GhostHammerTask;
 import dev.reliquary.ability.MarkRenderTask;
 import dev.reliquary.ability.StormHudTask;
 import dev.reliquary.ability.HammerThrowTask;
@@ -23,6 +24,7 @@ import dev.reliquary.service.AbilityGuard;
 import dev.reliquary.service.CooldownService;
 import dev.reliquary.service.DisarmService;
 import dev.reliquary.service.FlightService;
+import dev.reliquary.service.FloatingTextService;
 import dev.reliquary.service.PackServer;
 import dev.reliquary.service.StormMarks;
 import dev.reliquary.service.TimedFlags;
@@ -49,6 +51,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
     private BountyService bounties;
     private StormMarks marks;
     private StormHudTask hud;
+    private GhostHammerTask ghosts;
+    private FloatingTextService floatingText;
 
     @Override
     public void onEnable() {
@@ -64,6 +68,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
         this.bounties.load();
         this.marks = new StormMarks(this);
         this.hud = new StormHudTask(this);
+        this.ghosts = new GhostHammerTask(this);
+        this.floatingText = new FloatingTextService(this);
 
         items.register(new Mjolnir(this));
 
@@ -102,6 +108,12 @@ public final class ReliquaryPlugin extends JavaPlugin {
         if (hud != null) {
             hud.hideAll(); // a boss bar outlives the plugin otherwise and stays on screen
         }
+        if (ghosts != null) {
+            ghosts.clearAll(); // display entities are real entities: never leave them behind
+        }
+        if (floatingText != null) {
+            floatingText.clearAll();
+        }
     }
 
     private void registerListeners() {
@@ -124,6 +136,9 @@ public final class ReliquaryPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, new MarkRenderTask(this), 20L, 10L);
         getServer().getScheduler().runTaskTimer(this, hud, 40L,
                 Math.max(5L, config.effects.hudIntervalTicks));
+        // Ghost hammers move every 2 ticks; the client interpolates between the poses we send.
+        getServer().getScheduler().runTaskTimer(this, ghosts, 30L, 2L);
+        getServer().getScheduler().runTaskTimer(this, floatingText, 40L, 2L);
         // Expiry sweep: once a minute is plenty for a contract lifetime measured in days.
         getServer().getScheduler().runTaskTimer(this, () -> bounties.expire(), 20L * 30L, 20L * 60L);
     }
@@ -203,6 +218,14 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
     public StormHudTask hud() {
         return hud;
+    }
+
+    public GhostHammerTask ghosts() {
+        return ghosts;
+    }
+
+    public FloatingTextService floatingText() {
+        return floatingText;
     }
 
     /** False in worlds listed under {@code disabled-worlds}. */
