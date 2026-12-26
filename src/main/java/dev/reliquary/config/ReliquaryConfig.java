@@ -23,14 +23,16 @@ public final class ReliquaryConfig {
     public final Effects effects;
     public final long claimWindowMs;
     public final Mjolnir mjolnir;
+    public final Bounties bounties;
 
     private ReliquaryConfig(Set<String> disabledWorlds, ResourcePack resourcePack, Effects effects,
-                           long claimWindowMs, Mjolnir mjolnir) {
+                           long claimWindowMs, Mjolnir mjolnir, Bounties bounties) {
         this.disabledWorlds = disabledWorlds;
         this.resourcePack = resourcePack;
         this.effects = effects;
         this.claimWindowMs = claimWindowMs;
         this.mjolnir = mjolnir;
+        this.bounties = bounties;
     }
 
     public static ReliquaryConfig load(FileConfiguration cfg, Logger log) {
@@ -48,7 +50,8 @@ public final class ReliquaryConfig {
                 ResourcePack.load(cfg, log),
                 Effects.load(cfg, log),
                 clamp(log, "worthy.claim-window-ms", cfg.getLong("worthy.claim-window-ms", 60_000L), 0L, 604_800_000L),
-                mjolnir);
+                mjolnir,
+                Bounties.load(cfg, log));
     }
 
     public boolean abilitiesAllowedIn(String worldName) {
@@ -63,11 +66,17 @@ public final class ReliquaryConfig {
         public final boolean particles;
         public final boolean sounds;
         public final int trailParticles;
+        /** Sparks crawling over the hammer while it holds a Stormcharge. */
+        public final boolean chargedAura;
+        public final int chargedAuraIntervalTicks;
 
-        private Effects(boolean particles, boolean sounds, int trailParticles) {
+        private Effects(boolean particles, boolean sounds, int trailParticles, boolean chargedAura,
+                        int chargedAuraIntervalTicks) {
             this.particles = particles;
             this.sounds = sounds;
             this.trailParticles = trailParticles;
+            this.chargedAura = chargedAura;
+            this.chargedAuraIntervalTicks = chargedAuraIntervalTicks;
         }
 
         static Effects load(FileConfiguration cfg, Logger log) {
@@ -75,7 +84,60 @@ public final class ReliquaryConfig {
                     cfg.getBoolean("effects.particles", true),
                     cfg.getBoolean("effects.sounds", true),
                     (int) clamp(log, "effects.trail-particles",
-                            cfg.getInt("effects.trail-particles", 3), 0L, 16L));
+                            cfg.getInt("effects.trail-particles", 3), 0L, 16L),
+                    cfg.getBoolean("effects.charged-aura", true),
+                    (int) clamp(log, "effects.charged-aura-interval-ticks",
+                            cfg.getInt("effects.charged-aura-interval-ticks", 10), 2L, 100L));
+        }
+    }
+
+    /**
+     * The bounty board. Every value is a balance knob and every one of them is enforced in
+     * {@code BountyService}, not just read: min/max clamp what a player may offer, the cooldown and
+     * the per-placer cap stop one player carpeting the board, and the expiry turns unclaimed
+     * contracts into a levels sink instead of a permanent price on somebody's head.
+     */
+    public static final class Bounties {
+        public final boolean enabled;
+        public final int minLevels;
+        public final int maxLevels;
+        public final long expirySeconds;
+        public final boolean refundOnExpiry;
+        public final long cooldownMs;
+        public final int maxActivePerPlacer;
+        public final boolean broadcast;
+        public final boolean allowInDisabledWorlds;
+
+        private Bounties(boolean enabled, int minLevels, int maxLevels, long expirySeconds,
+                         boolean refundOnExpiry, long cooldownMs, int maxActivePerPlacer,
+                         boolean broadcast, boolean allowInDisabledWorlds) {
+            this.enabled = enabled;
+            this.minLevels = minLevels;
+            this.maxLevels = maxLevels;
+            this.expirySeconds = expirySeconds;
+            this.refundOnExpiry = refundOnExpiry;
+            this.cooldownMs = cooldownMs;
+            this.maxActivePerPlacer = maxActivePerPlacer;
+            this.broadcast = broadcast;
+            this.allowInDisabledWorlds = allowInDisabledWorlds;
+        }
+
+        static Bounties load(FileConfiguration cfg, Logger log) {
+            int min = (int) clamp(log, "bounties.min-levels", cfg.getInt("bounties.min-levels", 5), 1L, 100L);
+            long max = clamp(log, "bounties.max-levels", cfg.getInt("bounties.max-levels", 30), min, 100L);
+            return new Bounties(
+                    cfg.getBoolean("bounties.enabled", true),
+                    min,
+                    (int) max,
+                    clamp(log, "bounties.expiry-seconds",
+                            cfg.getLong("bounties.expiry-seconds", 604_800L), 0L, 31_536_000L),
+                    cfg.getBoolean("bounties.refund-on-expiry", false),
+                    clamp(log, "bounties.cooldown-seconds",
+                            cfg.getLong("bounties.cooldown-seconds", 30L), 0L, 86_400L) * 1000L,
+                    (int) clamp(log, "bounties.max-active-per-placer",
+                            cfg.getInt("bounties.max-active-per-placer", 3), 1L, 64L),
+                    cfg.getBoolean("bounties.broadcast", true),
+                    cfg.getBoolean("bounties.allow-in-disabled-worlds", false));
         }
     }
 

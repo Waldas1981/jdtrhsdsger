@@ -11,8 +11,24 @@ commands:
     description: Reliquary admin and item commands
     usage: /reliquary <give|info|reload|debug|pack|abilities|controls>
     aliases: [rel, relic]
+  bounty:
+    description: Post a price on a player's head, and collect it
+    usage: /bounty <list|place|info|mine|cancel|help>
+    aliases: [bounties, price]
 
 permissions:
+  reliquary.command.bounty:
+    description: Use /bounty at all (the board, placing, looking up)
+    default: true
+  reliquary.bounty.place:
+    description: Post a bounty on another player, paying from your own levels
+    default: true
+  reliquary.bounty.admin:
+    description: Cancel any open bounty with /bounty cancel
+    default: op
+  reliquary.bounty.exempt:
+    description: Bounties can never be placed on this player
+    default: false
   reliquary.command.give:
     description: Give Reliquary items to players
     default: op

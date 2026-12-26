@@ -102,6 +102,8 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("Reliquary " + plugin.getPluginMeta().getVersion(),
                 NamedTextColor.AQUA));
         sender.sendMessage(Component.text("Items: " + String.join(", ", ids), NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("Bounties: " + (plugin.config().bounties.enabled ? "on" : "off")
+                + " | open contracts: " + plugin.bounties().open().size(), NamedTextColor.GRAY));
         sender.sendMessage(Component.text("Disabled worlds: "
                 + (plugin.config().disabledWorlds.isEmpty() ? "none"
                 : String.join(", ", plugin.config().disabledWorlds)), NamedTextColor.GRAY));
@@ -257,6 +259,8 @@ public final class ReliquaryCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("/" + label + " pack [player]", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " controls", NamedTextColor.WHITE));
         sender.sendMessage(Component.text("/" + label + " abilities", NamedTextColor.WHITE));
+        sender.sendMessage(Component.text("/bounty", NamedTextColor.WHITE)
+                .append(Component.text(" - put a price on somebody, collect it", NamedTextColor.GRAY)));
     }
 
     @Override

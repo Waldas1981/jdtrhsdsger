@@ -1,4 +1,4 @@
-# Reliquary 0.6.0 - Mjolnir, ten abilities
+# Reliquary 0.7.0 - Mjolnir, ten abilities, bounties
 #
 # Colours use '&' codes. Every number here is a balance knob; nothing is hardcoded in the
 # plugin. After editing run /reliquary reload (world list and resource pack apply on next join).
@@ -43,10 +43,37 @@ effects:
   sounds: true
   # Particles per tick behind a thrown hammer (0 turns the trail off, 16 is a comet).
   trail-particles: 3
+  # Sparks crawling over the hammer while it is holding Stormcharge, so the charge state is visible.
+  charged-aura: true
+  # How often the aura ticks (20 = once a second, 2 = as fast as the server can spare).
+  charged-aura-interval-ticks: 10
 
 # After the owner dies, Mjolnir is unclaimed for this long before anybody may lift it.
 worthy:
   claim-window-ms: 60000
+
+# Bounties: a player puts experience levels on another player's head. The levels leave the poster
+# immediately and go to whoever lands the killing blow, so the board can never create currency -
+# the only levels in a payout are the poster's own. The board lives in
+# plugins/Reliquary/bounties.yml and survives restarts and /reload.
+bounties:
+  enabled: true
+  # Smallest and largest reward a single bounty may carry.
+  min-levels: 5
+  max-levels: 30
+  # How long a contract stays open. 0 = never expires. Default is one week.
+  expiry-seconds: 604800
+  # false: an expired contract's levels are gone (a sink, which keeps the board honest).
+  # true: the poster is refunded, which turns the board into an escrow service.
+  refund-on-expiry: false
+  # Minimum gap between two bounties from the same player, in seconds (0 disables the check).
+  cooldown-seconds: 30
+  # How many contracts one player may have open at once.
+  max-active-per-placer: 3
+  # Announce every placement and every payout to the whole server.
+  broadcast: true
+  # If false, players in a world listed under disabled-worlds cannot be posted as targets.
+  allow-in-disabled-worlds: false
 
 items:
   mjolnir:

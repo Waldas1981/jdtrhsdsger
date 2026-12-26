@@ -38,6 +38,8 @@ jobs:
             || python3 -m pip install --quiet pyyaml pillow
           python3 tools/validate_plugin.py
           python3 tools/validate_resourcepack.py
+          # The 3D model must still be the hammer the owner supplied, not a redraw.
+          python3 tools/verify_glb_source.py
 
       - name: Compile and package
         run: |
@@ -65,14 +67,31 @@ jobs:
           # The build only counts as green if the packaged descriptor is actually correct:
           # the template placeholder must have been expanded, and the entrypoint must exist.
           grep -q "^name: Reliquary" /tmp/packaged-plugin.yml
-          grep -q "^version: '0\.6\.0'" /tmp/packaged-plugin.yml
+          grep -q "^version: '0\.7\.0'" /tmp/packaged-plugin.yml
           grep -q "^main: dev\.reliquary\.ReliquaryPlugin" /tmp/packaged-plugin.yml
           grep -q "^api-version: '26\.3'" /tmp/packaged-plugin.yml
           ! grep -q '\${version}' /tmp/packaged-plugin.yml
           unzip -l "$JAR" | grep -q 'dev/reliquary/ReliquaryPlugin.class'
           unzip -l "$JAR" | grep -q 'dev/reliquary/service/PackServer.class'
-          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 20
+          unzip -l "$JAR" | grep -q 'dev/reliquary/bounty/BountyService.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/bounty/Bounty.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/command/BountyCommand.class'
+          unzip -l "$JAR" | grep -q 'dev/reliquary/ability/ChargedAuraTask.class'
+          test "$(unzip -l "$JAR" | grep -c '\.class$')" -ge 26
           unzip -l "$JAR" | grep -q 'pack/Reliquary-ResourcePack.zip'
+
+          # The bounty board has its own command and its own permission set; a player who cannot
+          # reach /bounty would have no way to use the feature at all.
+          grep -q '^  bounty:' /tmp/packaged-plugin.yml
+          grep -q '^  reliquary.command.bounty:' /tmp/packaged-plugin.yml
+          grep -q '^  reliquary.bounty.place:' /tmp/packaged-plugin.yml
+          grep -q '^  reliquary.bounty.admin:' /tmp/packaged-plugin.yml
+          grep -q '^  reliquary.bounty.exempt:' /tmp/packaged-plugin.yml
+
+          # ...and the config the plugin ships must actually contain the knobs it reads.
+          unzip -p "$JAR" config.yml > /tmp/packaged-config.yml
+          grep -q '^bounties:' /tmp/packaged-config.yml
+          grep -q 'charged-aura: true' /tmp/packaged-config.yml
           echo "jar contents verified"
 
           # The pack is inside the jar now, so "built in" is a fact CI checks, not a claim: the
@@ -161,15 +180,15 @@ jobs:
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.6.0
-          name: Reliquary v0.6.0 — brighter, legible Mjölnir
+          tag_name: v0.7.0
+          name: Reliquary v0.7.0 — bounties, storm aura, the supplied hammer
           prerelease: true
           fail_on_unmatched_files: true
           files: |
             dist/*.jar
             dist/*.zip
           body: |
-            **Reliquary v0.6.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
+            **Reliquary v0.7.0** — custom items for a Minecraft SMP on **Paper 26.3 / Java 25**.
 
             Built by GitHub Actions from `arena/9c43bb60-jdtrhsdsger`, so this jar is a real
             compilation against `io.papermc.paper:paper-api:26.3.build.278-stable` (Paper 26.3 build 278,
@@ -177,7 +196,7 @@ jobs:
             It has **not** been run on a server yet — see `TESTING.md` before putting it on a live world.
 
             ## Install
-            1. Put `Reliquary-0.6.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
+            1. Put `Reliquary-0.7.0.jar` in `plugins/` on Paper 26.3 (build 278 or newer), Java 25.
             2. Start the server once to generate `plugins/Reliquary/config.yml`.
             3. That is it — the resource pack is **inside the jar**. The plugin serves it from a small
                HTTP server (default port 8123) and offers it to players when they join.
@@ -201,6 +220,17 @@ jobs:
               in a cave, and 2 px bevels with rim light on every face
             - **Drawn sprites** — the flat `reliquary:mjolnir` / `mjolnir_hd` variants are pixel art
               now, not a downscaled render
+
+            ## New in 0.7.0 — bounties
+            - `/bounty place <player> <levels>` — the levels leave the poster immediately and go to
+              whoever lands the killing blow, so the board can never create currency
+            - `/bounty`, `/bounty info <player>`, `/bounty mine`, `/bounty cancel <id>`
+            - persists to `plugins/Reliquary/bounties.yml`, survives restarts and `/reload`
+            - expiry (a real sink), per-player cap, cooldown, target exemption permission
+            - a kill with Mjölnir in hand is announced as a storm claim, with lightning on the corpse
+            - **Charged aura** — the hammer crackles while it holds Stormcharge, harder as it fills
+            - `tools/verify_glb_source.py` runs in CI and re-parses `minecraft-hammer.glb` to prove the
+              shipped 3D model is still the supplied model (uniform scale, geometry complete)
             - **Particles** — spark trail on the throw, storm swirl on activation, two-ring
               telegraph plus a lightning column and impact ring on Stormcall, spark ring on
               Stormcharge (all switchable via `effects.particles`)

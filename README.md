@@ -4,11 +4,11 @@ Custom items, abilities and bounties for a Minecraft **SMP** on **Java Edition 2
 
 ## Download
 
-**[Reliquary v0.6.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.6.0)**
+**[Reliquary v0.7.0 — releases page](https://github.com/Waldas1981/jdtrhsdsger/releases/tag/v0.7.0)**
 
 | Asset | What it is |
 |---|---|
-| `Reliquary-0.6.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
+| `Reliquary-0.7.0.jar` | the plugin — drop it in `plugins/`. **The resource pack is inside it** |
 | `Reliquary-ResourcePack.zip` | the same pack, for players/hosts that would rather deliver it another way |
 
 Built by GitHub Actions on Temurin JDK 25 against `io.papermc.paper:paper-api:26.3.build.278-stable`
@@ -18,7 +18,7 @@ The build step asserts the packaged `plugin.yml` (expanded version, main class, 
 the entrypoint class, the class count, and that the embedded pack matches `resourcepack/` file for
 file — so a green check means the jar is structurally correct, not merely that `javac` exited 0.
 
-> **Status:** v0.6 — compiled successfully in CI. **It has not been run on a server yet.**
+> **Status:** v0.7 — compiled successfully in CI. **It has not been run on a server yet.**
 > See [TESTING.md](TESTING.md) for the exact in-game and exploit test steps.
 
 ## What is in here
@@ -32,6 +32,7 @@ file — so a green check means the jar is structurally correct, not merely that
 | `docs/custom-items-design.md` | The design spec: verified 26.4/Paper facts, 18 items, core systems, bounty frame, anti-exploit checklist, roadmap |
 | `docs/images/` | Mjölnir art previews (3D model render, sprite sheet) |
 | `resourcepack/` | Working resource pack (format 104) with Mjölnir as a 16×16 sprite, a 32×32 HD sprite and a real 3D cuboid item model |
+| `tools/verify_glb_source.py` | Proves the shipped 3D model is still `minecraft-hammer.glb`: re-parses the GLB (header, JSON chunk, accessors, node transforms) and checks the model is a uniform scale of it with no geometry missing. Runs in CI |
 | `tools/glb_to_item_model.py` | Converts a box-based `.glb` into a vanilla Minecraft JSON item model (the engine cannot load glTF) |
 | `tools/navy_atlas.py` | Re-colours the hammer atlas from steel to the Reliquary navy palette |
 | `tools/preview_item_model.py` | Renders a JSON item model to a PNG — offline QA without launching the game |
@@ -80,7 +81,7 @@ path parsing, no directory listing, `GET` only.
 ## Build and run the plugin
 
 ```bash
-./gradlew build                 # -> build/libs/Reliquary-0.6.0.jar (pack included)
+./gradlew build                 # -> build/libs/Reliquary-0.7.0.jar (pack included)
 # drop the jar into plugins/ on Paper 26.3 (build 278 is STABLE) + Java 25
 /reliquary give <player> mjolnir
 ```
@@ -117,6 +118,50 @@ Permissions: commands `reliquary.command.{give,reload,debug,pack}` (op), item us
 `reliquary.item.mjolnir` plus one per ability — `reliquary.item.mjolnir.{stormcall,skyward,dash,ward,chain,slam,leap,dive}`
 (all `true` by default, so you can hand a player the hammer but not, say, the flight), and
 `reliquary.bypass.worthy` (op).
+
+## Bounties
+
+A second system, independent of the hammer: players put experience levels on each other's heads.
+
+```
+/bounty                              the board, biggest reward first
+/bounty place <player> <levels>       pay levels from your own total
+/bounty info <player>                 every contract on one player, and when each expires
+/bounty mine                          what you have posted, with ids
+/bounty cancel <id>                   admin only (reliquary.bounty.admin)
+```
+
+**Why it cannot be farmed.** Placing a bounty *removes* the levels from the poster at that moment.
+A payout is exactly those levels, handed to the killer. The plugin never creates currency, so two
+alts passing levels to each other can only lose them to an expiry or to a third player. That is what
+makes a bounty system safe on a survival server with no economy plugin.
+
+| Knob (`config.yml`) | Default | Meaning |
+|---|---|---|
+| `bounties.enabled` | `true` | master switch |
+| `bounties.min-levels` / `max-levels` | `5` / `30` | allowed reward range |
+| `bounties.expiry-seconds` | `604800` | one week; `0` never expires |
+| `bounties.refund-on-expiry` | `false` | `false` turns unclaimed contracts into a sink |
+| `bounties.cooldown-seconds` | `30` | gap between two posts from the same player |
+| `bounties.max-active-per-placer` | `3` | how many you may have open |
+| `bounties.broadcast` | `true` | announce placements and payouts server-wide |
+| `bounties.allow-in-disabled-worlds` | `false` | respect `disabled-worlds` |
+
+Contracts live in `plugins/Reliquary/bounties.yml`, written atomically on every change, so a crash
+cannot lose a contract somebody paid for. `reliquary.bounty.exempt` makes a player un-huntable
+(staff, or the creative plot owner); `reliquary.bounty.place` can be revoked to make bounties
+read-only for a group.
+
+**The storm claim.** If the killer is holding Mjölnir when the victim dies, the payout is announced
+as claimed with the hammer and lightning strikes the corpse. Cosmetic only - it never changes the
+amount, and it is read from the killer's main hand at the moment of death.
+
+## Charged aura
+
+Stormcharge used to be invisible unless you watched the action bar. Now the hammer crackles while it
+holds a charge, with more sparks the closer it is to releasing, and a rune-and-rumble flare on the
+last hit before release. `effects.charged-aura` and `effects.charged-aura-interval-ticks` control it;
+it is one server-wide task, not one per player, and it costs nothing when particles are off.
 
 ## Quick start (resource pack)
 

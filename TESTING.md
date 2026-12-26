@@ -142,6 +142,46 @@ Each row is a separate button and a separate code path. `E` = expected.
 Known gap: this is the least-tested area of the plugin. The flight, dive and dash paths change
 player state, so test them on a throwaway account first.
 
+## 2e. Bounties
+
+| Test | Expected |
+|---|---|
+| `/bounty` with no contracts | "No open bounties" and the usage hint |
+| `/bounty place <online player> 10` with 12 levels | 10 levels leave the poster instantly (`2` left), the target appears on `/bounty`, everyone sees one broadcast line |
+| `/bounty place <yourself> 10` | refused: "cannot put a bounty on yourself" |
+| `/bounty place <player> 2` (below `min-levels`) | refused, message names the allowed range |
+| `/bounty place <player> 1000` | refused, same message - no levels are taken |
+| `/bounty place <player> 10` with 5 levels | refused: "you need 10 levels, you have 5" |
+| Repeat `/bounty place` twice inside `cooldown-seconds` | second refused with the remaining wait |
+| Post a 4th bounty with `max-active-per-placer: 3` | refused |
+| Kill the target as a player | killer gains exactly the total of all contracts on that player, contracts disappear from `/bounty`, one broadcast |
+| Kill the target as the poster | payout to yourself, no loop, board clears |
+| Target dies to a mob / falls | contracts stay open |
+| Kill the target while holding Mjölnir | same payout, message says "claimed with Mjölnir", lightning effect plays |
+| `bounties.broadcast: false`, then place + claim | only the poster/killer/victim see the messages |
+| `/bounty info <player>` | total, each contract with its poster and "expires in ..." |
+| `/bounty mine` | your open contracts with 8-character ids |
+| `/bounty cancel <id>` as a non-op | refused |
+| `/bounty cancel <id>` as op | contract removed, no refund, gone from the board |
+| `expiry-seconds: 5`, wait 70s | contract expires on the next sweep; the placer is **not** refunded (`refund-on-expiry: false`) |
+| `refund-on-expiry: true` and the placer online | levels returned with a message |
+| Restart the server with open contracts | board is intact (check `plugins/Reliquary/bounties.yml`) |
+| `/reliquary reload` | board unchanged, config knobs re-read |
+| `reliquary.bounty.exempt` on a player, then place on them | refused |
+| Hand-edit a broken entry into `bounties.yml` and restart | warning names how many entries were skipped, the rest load |
+
+## 2f. Charged aura and the model
+
+| Test | Expected |
+|---|---|
+| Hit a mob once with Mjolnir, then stand still | faint sparks crawl over the hammer at hand height |
+| Build the charge up | sparks get denser; the last hit before release flares with a low rumble |
+| Wait for `decay-ms` to pass | the aura stops (the charge is gone, not merely hidden) |
+| `effects.particles: false` | no aura at all |
+| `effects.charged-aura: false` | no aura, everything else unchanged |
+| `python3 tools/verify_glb_source.py` | "the shipped 3D model is the supplied hammer, uniformly scaled" |
+| Swap in a hand-redrawn `mjolnir_3d.json` (move one element 2 units) and run the verifier | fails with "not a uniform scale of the GLB" |
+
 ## 3. Worthiness
 
 | Step | Expected |

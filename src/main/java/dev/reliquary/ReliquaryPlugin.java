@@ -1,6 +1,9 @@
 package dev.reliquary;
 
+import dev.reliquary.ability.ChargedAuraTask;
 import dev.reliquary.ability.HammerThrowTask;
+import dev.reliquary.bounty.BountyService;
+import dev.reliquary.command.BountyCommand;
 import dev.reliquary.command.ReliquaryCommand;
 import dev.reliquary.config.ReliquaryConfig;
 import dev.reliquary.item.ItemRegistry;
@@ -24,7 +27,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Reliquary - custom items, abilities and (soon) bounties for a survival server.
+ * Reliquary - custom items, abilities and bounties for a survival server.
  *
  * <p>Entry point only: every behaviour lives in an item, a listener or a service so that adding the
  * next relic does not mean touching this class.</p>
@@ -39,6 +42,7 @@ public final class ReliquaryPlugin extends JavaPlugin {
     private PackServer packs;
     private TimedFlags flags;
     private FlightService flight;
+    private BountyService bounties;
 
     @Override
     public void onEnable() {
@@ -50,6 +54,8 @@ public final class ReliquaryPlugin extends JavaPlugin {
         this.flags = new TimedFlags();
         this.flight = new FlightService(this);
         this.config = ReliquaryConfig.load(getConfig(), getLogger());
+        this.bounties = new BountyService(this);
+        this.bounties.load();
 
         items.register(new Mjolnir(this));
 
@@ -58,11 +64,13 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
         registerListeners();
         registerCommand();
+        startTasks();
 
         getLogger().info("Reliquary enabled | items=" + items.ids()
                 + " | mjolnir model=" + config.mjolnir.model
                 + " | resource pack=" + packs.describe()
-                + " | disabled worlds=" + config.disabledWorlds);
+                + " | disabled worlds=" + config.disabledWorlds
+                + " | bounties=" + (config.bounties.enabled ? "on" : "off"));
     }
 
     @Override
@@ -74,6 +82,9 @@ public final class ReliquaryPlugin extends JavaPlugin {
         }
         if (packs != null) {
             packs.stop(); // release the pack port immediately so a restart can bind it again
+        }
+        if (bounties != null) {
+            bounties.save(); // contracts were paid for - flush them before the server goes down
         }
     }
 
@@ -88,6 +99,14 @@ public final class ReliquaryPlugin extends JavaPlugin {
         manager.registerEvents(new ProtectionListener(this), this);
     }
 
+    /** Repeating work that must survive a {@code /reliquary reload}, so it is started exactly once. */
+    private void startTasks() {
+        long auraTicks = Math.max(2L, config.effects.chargedAuraIntervalTicks);
+        getServer().getScheduler().runTaskTimer(this, new ChargedAuraTask(this), 20L, auraTicks);
+        // Expiry sweep: once a minute is plenty for a contract lifetime measured in days.
+        getServer().getScheduler().runTaskTimer(this, () -> bounties.expire(), 20L * 30L, 20L * 60L);
+    }
+
     private void registerCommand() {
         PluginCommand command = getCommand("reliquary");
         if (command == null) {
@@ -97,12 +116,24 @@ public final class ReliquaryPlugin extends JavaPlugin {
         ReliquaryCommand executor = new ReliquaryCommand(this);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
+
+        PluginCommand bounty = getCommand("bounty");
+        if (bounty == null) {
+            getLogger().severe("Command 'bounty' is missing from plugin.yml - the bounty board is unusable.");
+            return;
+        }
+        BountyCommand bountyExecutor = new BountyCommand(this);
+        bounty.setExecutor(bountyExecutor);
+        bounty.setTabCompleter(bountyExecutor);
     }
 
     /** Re-reads config.yml and swaps in a fresh validated snapshot. */
     public ReliquaryConfig reloadAll() {
         reloadConfig();
         this.config = ReliquaryConfig.load(getConfig(), getLogger());
+        if (bounties != null) {
+            bounties.reload(); // the board is a file, not config - but a reload should re-read it
+        }
         if (packs != null) {
             packs.start(config.resourcePack); // rebinds the port only if the listen address changed
         }
@@ -139,6 +170,10 @@ public final class ReliquaryPlugin extends JavaPlugin {
 
     public FlightService flight() {
         return flight;
+    }
+
+    public BountyService bounties() {
+        return bounties;
     }
 
     /** False in worlds listed under {@code disabled-worlds}. */
